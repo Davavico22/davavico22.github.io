@@ -4,8 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 private val fondo = Color(0xFF121023)
@@ -45,16 +49,19 @@ fun PantallaInicioAuth(onRegistrar: () -> Unit, onAcceder: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFF352954), fondo)))
-            .verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 48.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 28.dp, vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        // Los Spacer de altura fija dan aire a cada bloque y funcionan con el scroll.
+        Spacer(Modifier.height(32.dp))
         Box(
             modifier = Modifier.size(72.dp).background(Color(0xFF5C477B), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Text("♫", color = acento, style = MaterialTheme.typography.headlineLarge)
         }
+        Spacer(Modifier.height(24.dp))
         Text(
             "Tu próxima canción empieza aquí",
             color = Color.White,
@@ -62,17 +69,26 @@ fun PantallaInicioAuth(onRegistrar: () -> Unit, onAcceder: () -> Unit) {
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
-        AccionPrincipal("Crear cuenta", onRegistrar, Modifier.fillMaxWidth())
-        OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
-            Text("Continuar con Google", color = Color(0xFFBAB2C8))
+        Spacer(Modifier.height(40.dp))
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AccionPrincipal("Crear cuenta", onRegistrar, Modifier.fillMaxWidth())
+            // Google y Facebook son opciones visuales. Sus botones están desactivados.
+            OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
+                Text("Continuar con Google", color = Color(0xFFBAB2C8))
+            }
+            OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
+                Text("Continuar con Facebook", color = Color(0xFFBAB2C8))
+            }
         }
-        OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
-            Text("Continuar con Facebook", color = Color(0xFFBAB2C8))
-        }
+        Spacer(Modifier.height(16.dp))
         TextButton(onClick = onAcceder) { Text("Iniciar sesión", color = acento) }
     }
 }
 
+// Registro e inicio de sesión comparten este formulario. onEnviar determina la acción.
 @Composable
 fun FormularioAuth(
     titulo: String,
@@ -81,8 +97,10 @@ fun FormularioAuth(
     cargando: Boolean = false,
     mensaje: String? = null,
     esError: Boolean = false,
+    onEditar: () -> Unit = {},
 ) {
-    var correo by remember { mutableStateOf("") }
+    // Se puede recuperar el correo al recrear la actividad. La contraseña queda en memoria.
+    var correo by rememberSaveable { mutableStateOf("") }
     var clave by remember { mutableStateOf("") }
     val colores = TextFieldDefaults.colors(
         focusedTextColor = Color.White,
@@ -95,18 +113,23 @@ fun FormularioAuth(
         focusedIndicatorColor = acento,
     )
 
+    // imePadding reserva espacio para que el teclado no tape el formulario.
     Column(
         modifier = Modifier.fillMaxSize().background(fondo).imePadding()
             .verticalScroll(rememberScrollState()).padding(28.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         TextButton(onClick = onVolver, enabled = !cargando) {
             Text("‹ Volver", color = acento)
         }
+        Spacer(Modifier.height(24.dp))
         Text("Correo electrónico", color = Color.White, style = MaterialTheme.typography.headlineSmall)
+        Spacer(Modifier.height(8.dp))
         TextField(
             value = correo,
-            onValueChange = { correo = it },
+            onValueChange = {
+                correo = it
+                onEditar()
+            },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Correo electrónico") },
             colors = colores,
@@ -114,10 +137,15 @@ fun FormularioAuth(
             enabled = !cargando,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
         )
+        Spacer(Modifier.height(20.dp))
         Text("Contraseña", color = Color.White, style = MaterialTheme.typography.headlineSmall)
+        Spacer(Modifier.height(8.dp))
         TextField(
             value = clave,
-            onValueChange = { clave = it },
+            onValueChange = {
+                clave = it
+                onEditar()
+            },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Contraseña") },
             colors = colores,
@@ -126,15 +154,32 @@ fun FormularioAuth(
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         )
+        Spacer(Modifier.height(32.dp))
+        // Se recortan los espacios del correo. La contraseña se entrega tal como se escribió.
         AccionPrincipal(
             texto = if (cargando) "Un momento…" else titulo,
             onClick = { onEnviar(correo.trim(), clave) },
             modifier = Modifier.align(Alignment.CenterHorizontally),
             enabled = !cargando && correo.isNotBlank() && clave.isNotEmpty(),
         )
+        // El resultado llega desde la lógica de Firebase y se muestra bajo el botón.
         if (mensaje != null) {
+            Spacer(Modifier.height(12.dp))
             Text(mensaje, color = if (esError) errorColor else acento)
         }
+    }
+}
+
+@Composable
+fun PantallaSesionAuth(correo: String, onCerrarSesion: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize().background(fondo)
+            .verticalScroll(rememberScrollState()).padding(28.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text("Sesión iniciada", color = Color.White, style = MaterialTheme.typography.headlineMedium)
+        Text(correo, color = Color.White)
+        AccionPrincipal("Cerrar sesión", onCerrarSesion)
     }
 }
 
@@ -157,4 +202,37 @@ private fun AccionPrincipal(
             disabledContentColor = Color(0xFFBAB2C8),
         ),
     ) { Text(texto, fontWeight = FontWeight.Bold) }
+}
+
+// Las vistas previas reutilizan las pantallas con acciones vacías.
+@Preview(name = "Inicio", widthDp = 360, heightDp = 720)
+@Composable
+private fun PantallaInicioAuthPreview() {
+    MaterialTheme {
+        PantallaInicioAuth(onRegistrar = {}, onAcceder = {})
+    }
+}
+
+@Preview(name = "Registro", widthDp = 360, heightDp = 720)
+@Composable
+private fun RegistroAuthPreview() {
+    MaterialTheme {
+        FormularioAuth(titulo = "Crear cuenta", onEnviar = { _, _ -> }, onVolver = {})
+    }
+}
+
+@Preview(name = "Inicio de sesión", widthDp = 360, heightDp = 720)
+@Composable
+private fun AccesoAuthPreview() {
+    MaterialTheme {
+        FormularioAuth(titulo = "Iniciar sesión", onEnviar = { _, _ -> }, onVolver = {})
+    }
+}
+
+@Preview(name = "Sesión iniciada", widthDp = 360, heightDp = 720)
+@Composable
+private fun SesionAuthPreview() {
+    MaterialTheme {
+        PantallaSesionAuth(correo = "alumno@example.com", onCerrarSesion = {})
+    }
 }
