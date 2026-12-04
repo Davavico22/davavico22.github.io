@@ -359,25 +359,7 @@ summary { cursor: pointer; color: var(--primary-color); font-weight: 600; }
 }
 .tag-level { background: #dcfce7; color: #166534; }
 .tag-requirement { background: #dbeafe; color: #1e40af; }
-.back-to-index {
-    position: fixed;
-    right: max(20px, env(safe-area-inset-right));
-    bottom: max(20px, env(safe-area-inset-bottom));
-    z-index: 10;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 10px 18px;
-    border-radius: 999px;
-    background: var(--primary-color);
-    color: #fff;
-    font-weight: 600;
-    text-decoration: none;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .2);
-}
-.back-to-index:hover { background: var(--hover-color); }
 .toc { scroll-margin-top: 20px; }
-body:has(.back-to-index) { padding-bottom: 100px; }
 .reading-help { margin-top: 8px; line-height: 1.65; }
 .reading-help li + li { margin-top: 8px; }
 
@@ -600,7 +582,6 @@ body:has(.back-to-index) { padding-bottom: 100px; }
 .reader-page .copy-button:hover { background: #dfebff; }
 .reader-page .lesson-figure { padding: clamp(10px, 3vw, 22px); border: 1px solid #dbe4ef; border-radius: 14px; background: #f7f9fc; }
 .reader-page .lesson-figure img { box-shadow: none; }
-.reader-page:not(:has(.reader-toc:not([hidden]))) .back-to-index { display: none; }
 
 @media (max-width: 860px) {
     .reader-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }

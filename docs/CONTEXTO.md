@@ -20,7 +20,7 @@ HTML, CSS y JavaScript sin framework, gestor de paquetes ni compilación. GitHub
 
 Las páginas de tutorial incluyen un artículo `#contenido` con `data-source="contenido.md"`. El script compartido descarga el Markdown con `fetch`, lo convierte con Marked y elimina su primer `h1`, porque la página ya tiene título.
 
-Después resuelve las imágenes relativas al archivo fuente, crea el índice desde los `h2`, asigna identificadores únicos y añade botones para copiar código. Highlight.js resalta los lenguajes cargados en la página. El botón fijo enlaza a `#indice`.
+Después resuelve las imágenes relativas al archivo fuente, crea el índice desde los `h2`, asigna identificadores únicos y añade botones para copiar código. Highlight.js resalta los lenguajes cargados en la página.
 
 Los enlaces a archivos de texto locales abren `ver-archivo.html` desde cualquier tutorial. El visor muestra el contenido sin interpretar HTML ni Markdown y permite copiarlo o descargar el original. Mantén las rutas relativas al enlazar archivos nuevos. Los enlaces con el atributo `download`, las imágenes y los enlaces externos conservan su destino.
 
@@ -37,7 +37,7 @@ El Markdown de componentes de Flutter conserva la numeración original. Su pági
 - Ko-fi tiene un bloque de apoyo propio después de los recursos.
 - El catálogo se llama «Tutoriales de desarrollo de apps» y abarca Compose y Flutter.
 - Nivel y requisitos son etiquetas de colores, sin acción de botón.
-- El índice de las guías queda fijo al desplazarse en escritorio y se pliega en móvil. Destaca la sección en lectura y conserva el botón inferior derecho para volver al índice.
+- El índice de las guías queda fijo al desplazarse en escritorio y se pliega en móvil. Destaca la sección en lectura.
 - Los títulos no llevan «Composable X» ni numeración redundante. Esto no afecta a las anotaciones Kotlin.
 - Se retiró el ejercicio genérico «Ponlo en práctica» de Compose. En su lugar hay instrucciones al inicio sobre cómo utilizar los ejemplos.
 - Flutter incluye una práctica completa del autor que debe conservarse.

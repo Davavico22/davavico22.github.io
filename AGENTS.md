@@ -14,7 +14,7 @@ Lee primero `README.md` y `docs/CONTEXTO.md`. Revisa `git status --short` y los 
 
 - Las instrucciones del bot van dentro de su tarjeta; las propinas, en un bloque propio.
 - No muestres «Composable X» ni números redundantes en los títulos de las secciones: el índice ya numera las entradas. Conserva `@Composable` en el código.
-- Mantén el botón fijo «↑ Índice», la copia de código y las etiquetas de colores para nivel y requisitos.
+- Mantén el índice lateral en escritorio y plegable en móvil, la copia de código y las etiquetas de colores para nivel y requisitos.
 - Conserva colores de sintaxis diferenciados y legibles.
 - Evita ejercicios genéricos añadidos al final. Conserva las prácticas desarrolladas del autor, como la de Flutter.
 - No reescribas el contenido didáctico sin necesidad. Flutter retira los números al renderizar mediante `data-strip-heading-numbers="true"`.

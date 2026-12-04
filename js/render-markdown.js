@@ -76,7 +76,6 @@
 
         const disclosure = toc.querySelector('details');
         const compact = window.matchMedia('(max-width: 860px)');
-        const returnLink = document.querySelector('.back-to-index');
         toc.hidden = false;
 
         function syncDisclosure() {
@@ -85,9 +84,6 @@
 
         syncDisclosure();
         compact.addEventListener('change', syncDisclosure);
-        returnLink?.addEventListener('click', () => {
-            disclosure.open = true;
-        });
         tocList.addEventListener('click', (event) => {
             if (compact.matches && event.target.closest('a')) {
                 disclosure.open = false;
