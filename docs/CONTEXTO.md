@@ -44,6 +44,7 @@ El Markdown de componentes de Flutter conserva la numeración original. Su pági
 - Las guías de arranque, idiomas y temas de Compose usan Notas personales como ejemplo y documentan en `ejemplo/README.md` cómo incorporar sus archivos a un proyecto Android.
 - La guía de arranque de Flutter usa la misma app de ejemplo e incluye un YAML de `flutter_native_splash`, los PNG y un `main.dart` para comprobar la transición en Android e iOS.
 - Las guías de idiomas y temas de Flutter incluyen ejemplos basados en el contador inicial con `material_ui`. La de idiomas incluye también un formulario de Notas personales con ARB. El formulario y el contador de temas guardan la preferencia con `shared_preferences`.
+- La guía de Firebase Authentication para Compose incluye un ejemplo Kotlin de registro, acceso con correo, invitado y cierre de sesión. Cada lector configura su propia aplicación Firebase.
 
 ## Añadir una guía
 
