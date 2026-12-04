@@ -33,7 +33,7 @@ El Markdown de componentes de Flutter conserva la numeración original. Su pági
 - Las instrucciones del bot se integran en un desplegable dentro de su tarjeta para mantener la portada compacta; separarlas desorientaba al lector.
 - La portada presenta herramienta y aprendizaje en dos columnas (una en móvil), con protagonismo equilibrado.
 - Ambas tarjetas de portada recuperan el estilo anterior de tutoriales: degradado suave, iconos y enlace con flecha, sin botón azul. El área principal es un enlace amplio; los detalles desplegables quedan dentro de la tarjeta pero fuera del enlace. Comparten altura y comportamiento. El bloque de apoyo es una franja cálida con icono y botón propio, visualmente secundaria.
-- El catálogo agrupa las guías en «Componentes de interfaz», «Configuración y personalización» y «Datos e integraciones». Usa un solo formato de tarjeta y distingue cada plataforma con su nombre e icono local en `assets/`.
+- El catálogo agrupa las guías en «Componentes de interfaz» y «Configuración y personalización». Usa un solo formato de tarjeta y distingue cada plataforma con su nombre e icono local en `assets/`.
 - Ko-fi tiene un bloque de apoyo propio después de los recursos.
 - El catálogo se llama «Tutoriales de desarrollo de apps» y abarca Compose y Flutter.
 - Las guías y sus tarjetas del catálogo comparten la etiqueta de nivel. Iniciación usa verde, intermedio usa ámbar y los requisitos de las guías usan azul. Las etiquetas no tienen acción de botón.
@@ -47,7 +47,6 @@ El Markdown de componentes de Flutter conserva la numeración original. Su pági
 - La guía de arranque de Flutter usa la misma app de ejemplo e incluye un YAML de `flutter_native_splash`, los PNG y un `main.dart` para comprobar la transición en Android e iOS.
 - Las guías de idiomas y temas de Flutter incluyen ejemplos basados en el contador inicial con `material_ui`. La de idiomas incluye también un formulario de Notas personales con ARB. El formulario y el contador de temas guardan la preferencia con `shared_preferences`.
 - La guía de Firebase Authentication para Compose ofrece `NavigationWrapper.kt` y `PantallasAuth.kt` con explicaciones desplegables. La práctica inicializa `FirebaseAuth` en `MainActivity.kt` y conecta el inicio de sesión, el registro y la observación de la sesión en `CursoFirebaseApp.kt`. Cada lector configura su propia aplicación Firebase.
-- Las guías de Agenda de barrio incluyen perfil local con foto, mensajes, formularios, ajustes, estado observable con KDoc y mapas con notificaciones. Cada práctica funciona de forma independiente desde un proyecto Compose de plantilla. El mapa requiere una clave propia de Maps SDK for Android.
 
 ## Añadir una guía
 
