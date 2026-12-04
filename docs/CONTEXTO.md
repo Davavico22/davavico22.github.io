@@ -36,7 +36,7 @@ El Markdown de componentes de Flutter conserva la numeración original. Su pági
 - El catálogo agrupa las guías en «Componentes de interfaz» y «Configuración y personalización». Usa un solo formato de tarjeta y distingue cada plataforma con su nombre e icono local en `assets/`.
 - Ko-fi tiene un bloque de apoyo propio después de los recursos.
 - El catálogo se llama «Tutoriales de desarrollo de apps» y abarca Compose y Flutter.
-- Nivel y requisitos son etiquetas de colores, sin acción de botón.
+- Las guías y sus tarjetas del catálogo comparten la etiqueta de nivel. Iniciación usa verde, intermedio usa ámbar y los requisitos de las guías usan azul. Las etiquetas no tienen acción de botón.
 - El índice de las guías queda fijo al desplazarse en escritorio y se pliega en móvil. Destaca la sección en lectura.
 - Los títulos no llevan «Composable X» ni numeración redundante. Esto no afecta a las anotaciones Kotlin.
 - Se retiró el ejercicio genérico «Ponlo en práctica» de Compose. En su lugar hay instrucciones al inicio sobre cómo utilizar los ejemplos.
@@ -53,7 +53,7 @@ El Markdown de componentes de Flutter conserva la numeración original. Su pági
 1. Crea `tutoriales/<nombre>/contenido.md` y `index.html` usando una página existente como referencia.
 2. Adapta título, descripción, requisitos y módulos de lenguaje.
 3. Para esta profundidad, usa `../../css/estilos.css`, `../../js/render-markdown.js` y `data-source="contenido.md"`.
-4. Añade la tarjeta al catálogo y ajusta la portada si procede.
+4. Añade la tarjeta al catálogo con el mismo nivel que muestra la guía y ajusta la portada si procede.
 5. Verifica carga por HTTP, índice, imágenes, enlaces, código y móvil. Evita duplicar números en títulos e índice.
 
 ## Límites y pendientes
