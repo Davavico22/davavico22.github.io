@@ -109,5 +109,6 @@ Comprueba texto, estados seleccionados y botones en ambos modos. Si sigue habien
 ## Archivos y referencias
 
 - [Instrucciones y archivos del ejemplo](ejemplo/README.md). Incluye paletas, selector y persistencia en un solo archivo Kotlin.
+- [MainActivity.kt](ejemplo/MainActivity.kt).
 - [Material 3 en Compose](https://developer.android.com/develop/ui/compose/designsystems/material3).
 - [Idiomas y traducciones en Compose](../compose-idiomas/).

@@ -199,13 +199,19 @@ p.bio {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-.markdown-body pre {
+.markdown-body pre, .raw-text {
     background: #0f172a;
     color: #e2e8f0;
     padding: 16px;
     border-radius: 8px;
     overflow-x: auto;
 }
+
+.raw-viewer h1 { overflow-wrap: anywhere; }
+.raw-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; }
+.raw-actions .copy-button { margin: 0; }
+.raw-text { font: .9rem/1.6 Consolas, 'Courier New', monospace; }
+.raw-viewer #estado:empty { margin: 0; }
 
 .markdown-body code {
     font-family: Consolas, 'Courier New', monospace;

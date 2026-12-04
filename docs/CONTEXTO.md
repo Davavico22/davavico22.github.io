@@ -22,6 +22,8 @@ Las páginas de tutorial incluyen un artículo `#contenido` con `data-source="co
 
 Después resuelve las imágenes relativas al archivo fuente, crea el índice desde los `h2`, asigna identificadores únicos y añade botones para copiar código. Highlight.js resalta los lenguajes cargados en la página. El botón fijo enlaza a `#indice`.
 
+Los enlaces a archivos de texto locales abren `ver-archivo.html` desde cualquier tutorial. El visor muestra el contenido sin interpretar HTML ni Markdown y permite copiarlo o descargar el original. Mantén las rutas relativas al enlazar archivos nuevos. Los enlaces con el atributo `download`, las imágenes y los enlaces externos conservan su destino.
+
 Las guías cargan los lenguajes que usan sus bloques. La de idiomas de Flutter resalta los fragmentos ARB como JSON. Las versiones actuales son Marked 15.0.7 y Highlight.js 11.9.0 desde jsDelivr.
 
 El Markdown de componentes de Flutter conserva la numeración original. Su página activa `data-strip-heading-numbers="true"` para retirarla de los `h2` renderizados. Las guías de configuración tienen títulos sin números en el Markdown.

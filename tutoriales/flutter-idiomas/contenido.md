@@ -318,6 +318,7 @@ En Android 12 y anteriores puedes usar los botones internos del ejemplo para cam
 ## Archivos y referencias
 
 - [Instrucciones y archivos del ejemplo](ejemplo/README.md).
+- [l10n.yaml](ejemplo/l10n.yaml) y [main.dart del formulario](ejemplo/lib/main.dart).
 - [Internacionalización en Flutter](https://docs.flutter.dev/ui/internationalization).
 - [Selección de idioma en MaterialApp](https://api.flutter.dev/flutter/material/MaterialApp/locale.html).
 - [Temas claro y oscuro en Flutter](../flutter-temas/).

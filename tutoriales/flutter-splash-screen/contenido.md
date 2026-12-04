@@ -103,6 +103,7 @@ Si Android 12 muestra el icono del lanzador en lugar del cuaderno, revisa la rut
 ## Archivos y referencias
 
 - [Instrucciones y archivos del ejemplo](ejemplo/README.md).
+- [flutter_native_splash.yaml](ejemplo/flutter_native_splash.yaml) y [main.dart](ejemplo/lib/main.dart).
 - [Pantalla de arranque en Android](https://docs.flutter.dev/platform-integration/android/splash-screen).
 - [Pantalla de arranque en iOS](https://docs.flutter.dev/platform-integration/ios/launch-screen).
 - [Configuración de flutter_native_splash](https://pub.dev/packages/flutter_native_splash).

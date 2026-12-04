@@ -24,6 +24,7 @@ Abre `http://localhost:8000`. No necesitas instalar dependencias del proyecto. L
 | `index.html` | Portada, bot, catálogo y Ko-fi |
 | `css/estilos.css` | Estilos compartidos y colores de código |
 | `js/render-markdown.js` | Markdown, índice, imágenes, resaltado y copia de código |
+| `ver-archivo.html` y `js/ver-archivo.js` | Vista de texto con opciones para copiar y descargar archivos |
 | `tutoriales/index.html` | Catálogo |
 | `tutoriales/compose-componentes/` | Página, Markdown e imágenes de Compose |
 | `tutoriales/compose-splash-screen/`, `compose-idiomas/` y `compose-temas/` | Guías prácticas de Compose con archivos para incorporar a un proyecto Android |
@@ -39,6 +40,7 @@ Abre `http://localhost:8000`. No necesitas instalar dependencias del proyecto. L
 
 ```sh
 node --check js/render-markdown.js
+node --check js/ver-archivo.js
 git diff --check
 ```
 

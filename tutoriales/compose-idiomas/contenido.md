@@ -144,6 +144,8 @@ Cierra y vuelve a abrir la app para comprobar que conserva el idioma elegido. Si
 ## Archivos y referencias
 
 - [Instrucciones y archivos del ejemplo](ejemplo/README.md). Incluye una pantalla de acceso de demostración con los imports.
+- [MainActivity.kt](ejemplo/MainActivity.kt).
+- [Cadenas en español](ejemplo/res/values/strings.xml), [cadenas en inglés](ejemplo/res/values-en/strings.xml) y [resources.properties](ejemplo/res/resources.properties).
 - [Localización de aplicaciones Android](https://developer.android.com/guide/topics/resources/localization).
 - [Recursos en Compose](https://developer.android.com/develop/ui/compose/resources).
 - [Preferencias de idioma por aplicación](https://developer.android.com/guide/topics/resources/app-languages).

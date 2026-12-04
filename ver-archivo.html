@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ver archivo | David Valdivia Vico</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/estilos.css">
+    <script src="js/ver-archivo.js" defer></script>
+</head>
+<body>
+    <main class="page-container wide lesson-page raw-viewer">
+        <a class="back-link" id="volver" href="tutoriales/">← Volver a los tutoriales</a>
+        <h1 id="nombre-archivo">Ver archivo</h1>
+        <p id="estado" role="status">Cargando archivo…</p>
+        <div class="raw-actions">
+            <button type="button" class="copy-button" id="copiar" hidden>Copiar archivo</button>
+            <a id="descargar" download hidden>Descargar archivo</a>
+        </div>
+        <pre class="raw-text" id="texto" tabindex="0" aria-labelledby="nombre-archivo" hidden></pre>
+        <noscript><p>Activa JavaScript para ver el archivo.</p></noscript>
+    </main>
+</body>
+</html>

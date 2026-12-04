@@ -85,6 +85,8 @@ Si ves dos pantallas de inicio, comprueba si queda una actividad de splash antig
 ## Archivos y referencias
 
 - [Instrucciones y archivos del ejemplo](ejemplo/README.md).
+- [MainActivity.kt](ejemplo/MainActivity.kt).
+- [splash_themes.xml](ejemplo/res/values/splash_themes.xml), [colores para el tema claro](ejemplo/res/values/splash_colors.xml) y [colores para el tema oscuro](ejemplo/res/values-night/splash_colors.xml).
 - [SplashScreen en Android](https://developer.android.com/develop/ui/views/launch/splash-screen?hl=es-419#kts).
 - [Migrar una pantalla de arranque existente](https://developer.android.com/develop/ui/views/launch/splash-screen/migrate).
 - [Temas claro y oscuro en Compose](../compose-temas/).

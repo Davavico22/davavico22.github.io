@@ -1,7 +1,28 @@
 (function () {
+    const site = new URL('../', document.currentScript.src);
     const article = document.getElementById('contenido');
     const tocList = document.getElementById('toc-list');
     const source = article?.dataset.source;
+
+    function linkTextFiles(root, base) {
+        const extensions = /\.(?:arb|dart|gradle|java|json|kt|kts|md|properties|toml|txt|xml|ya?ml)$/i;
+
+        root.querySelectorAll('a[href]:not([download])').forEach((link) => {
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('#') || !URL.canParse(href, base)) return;
+
+            const file = new URL(href, base);
+            if (file.origin !== site.origin || !file.pathname.startsWith(site.pathname)
+                || !extensions.test(file.pathname)) return;
+
+            const viewer = new URL('ver-archivo.html', site);
+            viewer.searchParams.set('archivo', file.pathname.slice(site.pathname.length));
+            viewer.searchParams.set('volver', location.pathname.slice(site.pathname.length) + location.search + location.hash);
+            link.href = viewer.href;
+        });
+    }
+
+    linkTextFiles(document, document.baseURI);
 
     if (!article || !source) {
         return;
@@ -112,6 +133,7 @@
                 firstHeading.remove();
             }
             rewriteImagePaths(article);
+            linkTextFiles(article, new URL(source, document.baseURI));
             if (article.dataset.stripHeadingNumbers === 'true') {
                 article.querySelectorAll('h2').forEach((heading) => {
                     heading.textContent = heading.textContent.replace(/^\d+[.:]\s+/, '');
