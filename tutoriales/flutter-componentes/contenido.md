@@ -526,12 +526,14 @@ TextField(
 
 **Resultado esperado:** campo con borde y etiqueta. A diferencia del patrón `value` / `onValueChange` de Compose, `TextField` puede gestionar internamente su edición; `onChanged` permite reflejarla en nuestro modelo.
 
-### Controlador y ciclo de vida
+### Lee el valor del campo
 
-Para limpiar o cambiar el texto desde código, guarda el controlador en `State`, nunca lo crees dentro de `build`:
+Usa `onChanged` para reaccionar a lo que escribe el usuario, por ejemplo, al actualizar una búsqueda. Si necesitas leer el valor al pulsar un botón, rellenarlo desde código o limpiarlo, usa un `TextEditingController`.
+
+Guarda el controlador en `State` para reutilizarlo cuando se ejecute `build`. Llama a `dispose()` al salir de la pantalla.
 
 ```dart
-// Miembros de una clase State:
+// Dentro de la clase State.
 final nombreController = TextEditingController();
 
 @override
@@ -540,11 +542,103 @@ void dispose() {
   super.dispose();
 }
 
-// Dentro de build: TextField(controller: nombreController)
-// Desde una acción: nombreController.clear();
+// En build: TextField(controller: nombreController)
+// Para leer el valor: final nombre = nombreController.text.trim();
+// Para cambiarlo: nombreController.text = 'Ana García';
+// Para limpiarlo: nombreController.clear();
 ```
 
-Para validar usa `Form` con `TextFormField` y un `validator`. La práctica final muestra ese flujo sin controlador.
+Si necesitas observar también las modificaciones programáticas o cambios en la selección, registra un listener con `nombreController.addListener(...)` una sola vez, por ejemplo, en `initState`. `onChanged` responde a la edición del usuario. [Referencia de TextEditingController](https://api.flutter.dev/flutter/widgets/TextEditingController-class.html) · [Referencia de onChanged](https://api.flutter.dev/flutter/material/TextField/onChanged.html).
+
+### Controla el foco entre campos
+
+Un campo tiene el foco cuando recibe lo que se escribe con el teclado. `autofocus: true` le pide a Flutter que lo enfoque al mostrarlo si todavía no hay otro campo enfocado. Para mover el foco desde un botón, asigna un `FocusNode` al campo de destino.
+
+```dart
+// Dentro de State.
+final correoFocus = FocusNode();
+
+@override
+void dispose() {
+  correoFocus.dispose();
+  super.dispose();
+}
+
+// Métodos de State. Coloca ambos widgets en la pantalla.
+Widget campoCorreo() => TextField(
+  focusNode: correoFocus,
+  keyboardType: TextInputType.emailAddress,
+  decoration: const InputDecoration(labelText: 'Correo electrónico'),
+);
+
+Widget botonIrAlCorreo() => FilledButton(
+  onPressed: () => correoFocus.requestFocus(),
+  child: const Text('Ir al correo'),
+);
+```
+
+Si la pantalla ya tiene un `dispose()`, añade ahí la liberación del nodo y del controlador. `FocusScope.of(context).unfocus()` permite retirar el foco cuando acabas. Para recorrer campos en orden desde el teclado, usa `TextInputAction.next`. [Referencia de FocusNode](https://api.flutter.dev/flutter/widgets/FocusNode-class.html).
+
+### Configura el teclado y el envío
+
+| Propiedad | Cuándo usarla |
+| --- | --- |
+| `keyboardType` | Sugiere un teclado de texto, correo electrónico, número, fecha o varias líneas. Para decimales o números con signo, usa `TextInputType.numberWithOptions`. |
+| `textInputAction` | Indica la acción del teclado, como «Siguiente», «Buscar», «Enviar» o «Hecho». |
+| `onSubmitted` | Recibe el texto cuando el usuario pulsa la acción de fin de edición. Por ejemplo, puedes iniciar una búsqueda con el valor recibido. |
+| `onEditingComplete` | Personaliza el fin de edición, incluido el comportamiento predeterminado del foco. Para usar el texto enviado suele bastar `onSubmitted`. |
+| `autocorrect` y `enableSuggestions` | Controlan por separado la corrección automática y las sugerencias del teclado. |
+| `textCapitalization` | Sugiere mayúsculas al inicio de frases (`sentences`), palabras (`words`) o en todos los caracteres (`characters`). |
+
+El teclado numérico facilita la escritura. Si quieres aceptar solo dígitos, incluso al pegar texto, añade un filtro de entrada. Este ejemplo requiere `import 'package:flutter/services.dart';`.
+
+```dart
+TextField(
+  keyboardType: TextInputType.number,
+  textInputAction: TextInputAction.done,
+  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+  maxLength: 5,
+  decoration: const InputDecoration(labelText: 'Código postal'),
+)
+```
+
+`maxLength` establece un límite y muestra un contador por defecto. Si el dato tiene que incluir exactamente cinco dígitos, comprueba también la longitud al validar el formulario. [Referencia de TextInputAction](https://api.flutter.dev/flutter/services/TextInputAction.html) · [Referencia de inputFormatters](https://api.flutter.dev/flutter/material/TextField/inputFormatters.html).
+
+### Ajusta el tamaño y la apariencia
+
+Para una descripción que crezca al escribir, fija `minLines` y `maxLines`. Con `minLines: 2, maxLines: 5` empieza en dos líneas, crece hasta cinco y después permite desplazarse dentro del campo. Si el diseño admite un alto variable sin fijar un máximo de líneas, usa `maxLines: null`.
+
+```dart
+const TextField(
+  minLines: 2,
+  maxLines: 5,
+  keyboardType: TextInputType.multiline,
+  textCapitalization: TextCapitalization.sentences,
+  decoration: InputDecoration(
+    labelText: 'Descripción',
+    hintText: 'Resume tu propuesta',
+    helperText: 'Puedes usar varias líneas',
+    prefixIcon: Icon(Icons.notes),
+    border: OutlineInputBorder(),
+  ),
+)
+```
+
+| Propiedad | Qué cambia |
+| --- | --- |
+| `labelText`, `hintText`, `helperText` | La etiqueta identifica el campo y suele flotar al editar. El indicio propone qué escribir cuando el campo está vacío. El texto auxiliar aparece debajo. |
+| `icon`, `prefixIcon`, `suffixIcon` | `icon` se coloca fuera del borde. Los otros dos se colocan dentro, al inicio o al final. Para texto o widgets junto al valor usa `prefixText`, `suffixText`, `prefix` o `suffix`. |
+| `border`, `labelStyle`, `hintStyle` | Definen el contorno y el estilo de la etiqueta y del indicio. Con `decoration: null` el campo prescinde de la decoración y de su espacio asociado. |
+| `textAlign`, `style` | Alinean y dan estilo al texto que escribe el usuario. |
+| `cursorColor`, `cursorWidth`, `cursorRadius` | Ajustan el color, el ancho y la forma del cursor. |
+
+Para una contraseña usa `obscureText: true` en un campo de una línea. Puedes añadir `autocorrect: false` y `enableSuggestions: false` para ajustar el teclado. [Referencia de TextField](https://api.flutter.dev/flutter/material/TextField-class.html) · [Referencia de InputDecoration](https://api.flutter.dev/flutter/material/InputDecoration-class.html).
+
+### Valida con TextFormField
+
+Dentro de `Form`, usa `TextFormField` y devuelve un mensaje desde `validator` cuando el valor sea inválido o `null` cuando sea válido. Al llamar a `FormState.validate()`, Flutter ejecuta los validadores y muestra sus mensajes. La práctica final muestra ese flujo con un formulario completo.
+
+**Lecturas.** Artículo original de **Deven Joshi** y traducción al español de **Rurick Maqueo**, publicado en Medium como **Rurick M. Poisot**. [Flutter TextField Una Vista Detallada](https://medium.com/comunidad-flutter/flutter-textfield-una-vista-detallada-1833c4488785) · [A Deep Dive Into Flutter TextField](https://medium.com/flutter-community/a-deep-dive-into-flutter-textfields-f0e676aaab7a).
 
 ## 15. Card
 
