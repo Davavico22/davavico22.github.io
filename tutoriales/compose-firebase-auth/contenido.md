@@ -1,19 +1,18 @@
 # Firebase Authentication con Jetpack Compose
 
-Construye el acceso de un catálogo musical. Podrás crear una cuenta con correo y contraseña, volver a entrar, continuar como invitado y cerrar sesión. Una pantalla de prueba te permitirá ver qué usuario reconoce Firebase.
+Construye el acceso de un catálogo musical. Primero montarás las pantallas y la navegación. Después conectarás el registro y el inicio de sesión con correo y contraseña a Firebase.
 
 > **Punto de partida.** Abre un proyecto **Empty Activity** con Kotlin, Compose y Kotlin DSL que ya puedas ejecutar. Para las versiones del ejemplo, usa una plantilla reciente con Kotlin 2.2 o posterior y API 24 como mínimo. Trabaja con un proyecto Firebase de prácticas y cuentas de prueba.
 
 ## Vídeo de referencia
 
-Puedes seguir esta práctica junto al capítulo de Authentication del curso de Mobile Dev by AristiDevs. En el vídeo se configura Firebase antes de empezar con el acceso. Aquí tienes los pasos de configuración necesarios para probar Authentication desde un proyecto vacío. [Ver el capítulo desde 15:48 en YouTube](https://www.youtube.com/watch?v=LxABxtwhrDE&t=948s).
+Puedes seguir esta práctica junto al capítulo de Authentication del curso de Mobile Dev by AristiDevs. En el vídeo se configura Firebase antes de empezar con el acceso. Puedes consultar el código tal como quedó al terminar ese capítulo. [Ver Authentication desde 15:48](https://www.youtube.com/watch?v=LxABxtwhrDE&t=948s) · [Código del capítulo de Authentication](https://github.com/ArisGuimera/Curso-Firebase-Lite/tree/027da4b4aaaec2fc080f0f28543f9be4180f5a87).
 
 ## Registra la aplicación Android
 
 1. Busca el `applicationId` en `app/build.gradle.kts`. Si tienes variantes con identificadores distintos, usa el de la variante que vas a ejecutar.
 2. En la consola de Firebase, crea o abre tu proyecto de prácticas, registra una app de tipo **Android** y escribe ese identificador como nombre de paquete.
-3. Descarga `google-services.json` y cópialo en `app/`, junto a `app/build.gradle.kts`. Usa el nombre exacto del archivo. Para correo y contraseña e invitado puedes dejar en blanco el SHA-1.
-4. En **Authentication → Método de inicio de sesión**, habilita **Correo electrónico/contraseña** y **Anónimo**. Si quieres una experiencia solo con cuentas, puedes quitar el botón de invitado y omitir el proveedor anónimo.
+3. Descarga `google-services.json` y cópialo en `app/`, junto a `app/build.gradle.kts`. Usa el nombre exacto del archivo. Para correo y contraseña puedes dejar en blanco el SHA-1.
 
 Si Gradle avisa de que el JSON no contiene un cliente para el paquete, compara el `applicationId` de la variante instalada con el registrado en Firebase. [Configurar Firebase en Android](https://firebase.google.com/docs/android/setup).
 
@@ -26,13 +25,11 @@ Incorpora estas entradas al catálogo `gradle/libs.versions.toml`, dentro de las
 firebaseBom = "35.2.0"
 googleServices = "4.6.0"
 navigationCompose = "2.9.8"
-coroutinesPlayServices = "1.10.2"
 
 [libraries]
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-auth = { module = "com.google.firebase:firebase-auth" }
 navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutinesPlayServices" }
 
 [plugins]
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
@@ -50,13 +47,12 @@ En el bloque `plugins` de `app/build.gradle.kts`, aplícalo.
 alias(libs.plugins.google.services)
 ```
 
-En `dependencies` de ese mismo archivo, añade las bibliotecas y sincroniza Gradle. `firebase-auth` es el módulo principal y `kotlinx-coroutines-play-services` permite esperar las tareas de Firebase con `await()` sin bloquear la interfaz. [Módulos de Firebase para Kotlin](https://firebase.google.com/docs/android/kotlin-migration) · [Referencia de `Task.await()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-play-services/kotlinx.coroutines.tasks/await.html).
+En `dependencies` de ese mismo archivo, añade las bibliotecas y sincroniza Gradle. `firebase-auth` proporciona las operaciones de autenticación.
 
 ```kotlin
 implementation(platform(libs.firebase.bom))
 implementation(libs.firebase.auth)
 implementation(libs.navigation.compose)
-implementation(libs.coroutines.play.services)
 ```
 
 Comprueba que el manifiesto combinado incluye el permiso de Internet. Si falta, decláralo en `app/src/main/AndroidManifest.xml`, dentro de `<manifest>` y fuera de `<application>`.
@@ -65,245 +61,144 @@ Comprueba que el manifiesto combinado incluye el permiso de Internet. Si falta, 
 <uses-permission android:name="android.permission.INTERNET" />
 ```
 
-## Conecta el formulario con la sesión
+## Prepara la navegación y las pantallas
 
-Copia [AuthUi.kt](ejemplo/AuthUi.kt) junto a `MainActivity.kt` y sustituye `com.example.cursofirebase` por el paquete que aparece al principio de tu actividad.
+Copia estos dos archivos junto a `MainActivity.kt` y cambia la primera línea de ambos por el mismo `package` de tu actividad.
 
-| Acción | Qué hace Firebase |
-| --- | --- |
-| **Crear cuenta** | `createUserWithEmailAndPassword` crea la cuenta y deja la sesión iniciada. |
-| **Iniciar sesión** | `signInWithEmailAndPassword` comprueba las credenciales de una cuenta existente. |
-| **Continuar como invitado** | `signInAnonymously` crea o reutiliza un usuario anónimo con su propio UID. |
-| **Cerrar sesión** | `signOut()` termina la sesión en ese dispositivo. La cuenta sigue existiendo. |
+- [NavigationWrapper.kt](ejemplo/NavigationWrapper.kt) conecta la pantalla inicial con los formularios de registro e inicio de sesión.
+- [PantallasAuth.kt](ejemplo/PantallasAuth.kt) contiene la interfaz. Cada formulario entrega el correo y la contraseña mediante un callback cuando pulsas su botón.
 
-`NavHost` organiza el inicio, el registro y el acceso. El `AuthStateListener` avisa a Compose cuando cambia la sesión. Si hay usuario, se muestra el catálogo de prueba. Si se cierra la sesión, se vuelve al inicio. `DisposableEffect` retira el listener cuando el componente sale de la composición. El formulario mantiene la contraseña en memoria y desactiva los botones mientras espera la respuesta. [API de FirebaseAuth](https://firebase.google.com/docs/reference/android/com/google/firebase/auth/FirebaseAuth).
-
-En `MainActivity.kt`, conserva el tema Compose de tu plantilla. Dentro de ese tema, coloca `CursoFirebaseApp` en el contenido del `Scaffold` y pásale el margen que evita las barras del sistema. Si la plantilla ya tiene un `Scaffold`, sustituye su contenido.
+En `MainActivity.kt`, dentro de `setContent` y del tema de tu plantilla, deja el `Scaffold` y llama a `NavigationWrapper` desde su contenido.
 
 ```kotlin
 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-    CursoFirebaseApp(Modifier.fillMaxSize().padding(innerPadding))
+    NavigationWrapper(modifier = Modifier.fillMaxSize().padding(innerPadding))
 }
 ```
 
-Para ese bloque necesitas los imports de `Scaffold`, `Modifier`, `fillMaxSize` y `padding`. Si alguno no está en la plantilla, Android Studio puede añadirlo con **Alt+Enter**.
+Usa **Alt+Enter** para importar `Scaffold`, `Modifier`, `fillMaxSize` o `padding` si faltan. Ejecuta la app. Debes poder abrir ambos formularios y regresar al inicio. Por ahora los botones de los formularios llaman a funciones vacías.
 
-## Comprueba los cuatro recorridos
+<details>
+<summary>Cómo funciona NavigationWrapper y qué cambia con Navigation 3</summary>
 
-| Prueba | Resultado esperado |
-| --- | --- |
-| Crea una cuenta con un correo nuevo y una contraseña que cumpla la política del proyecto. | Aparece el catálogo y el usuario figura en **Authentication → Usuarios**. |
-| Cierra sesión, vuelve a entrar con ese correo y abre la app de nuevo. | Firebase recupera la sesión y aparece el catálogo. |
-| Intenta entrar con una contraseña incorrecta. | El formulario muestra un aviso y permite reintentar. |
-| Cierra sesión y prueba **Continuar como invitado**. | Aparece «Sesión de invitado» y la consola muestra un usuario anónimo. |
+- `rememberNavController()` conserva el controlador que gestiona el historial de pantallas.
+- `NavHost` dibuja el destino activo y recibe `"initial"` como destino inicial. Cada `composable(...)` asocia una ruta a una pantalla.
+- `navigate("signUp")` abre el registro y `navigate("logIn")` abre el inicio de sesión. `popBackStack()` quita el formulario del historial y vuelve a la pantalla anterior.
 
-Si falta un proveedor, comprueba los dos interruptores en **Método de inicio de sesión** y que instalaste la variante enlazada al proyecto de prácticas. La pantalla del catálogo permite comprobar el estado de sesión. El acceso a datos de Firebase se controla con las reglas del servicio que almacena esos datos. [Correo y contraseña](https://firebase.google.com/docs/auth/android/password-auth) · [Autenticación anónima](https://firebase.google.com/docs/auth/android/anonymous-auth).
+El vídeo y este archivo usan **Navigation 2**, con la dependencia `androidx.navigation:navigation-compose`. **Navigation 3** también está pensado para Compose. Usa otra API. Tu aplicación mantiene la pila de destinos como estado y `NavDisplay` muestra lo que hay en ella. Si sigues esta práctica, conserva la dependencia de Navigation 2 para poder usar el archivo tal cual. [Navigation con Compose](https://developer.android.com/develop/ui/compose/navigation) · [Navigation 3](https://developer.android.com/guide/navigation/navigation-3).
 
-## Archivos que debes modificar
+</details>
 
-| Archivo | Qué debes hacer |
-| --- | --- |
-| `gradle/libs.versions.toml` | Añade las versiones, los alias de las bibliotecas y el plugin. |
-| `build.gradle.kts` | Declara el plugin con `apply false`. |
-| `app/build.gradle.kts` | Aplica el plugin y añade las cuatro dependencias del ejemplo. |
-| `app/google-services.json` | Copia el archivo descargado para tu aplicación Android. |
-| `app/src/main/AndroidManifest.xml` | Añade el permiso de Internet si falta en el manifiesto combinado. |
-| `AuthUi.kt` | Cópialo al paquete de tu actividad y adapta la declaración `package`. |
-| `MainActivity.kt` | Muestra `CursoFirebaseApp` dentro del tema de la plantilla. |
+<details>
+<summary>Qué contiene el diseño de las pantallas</summary>
 
-Además, habilita los proveedores en la consola de Firebase. El ejemplo de la guía incluye los archivos que puedes copiar a tu proyecto. [Instrucciones del ejemplo](ejemplo/README.md).
+- **Inicio.** La adaptación conserva la composición del vídeo con un fondo oscuro degradado, un motivo musical, el botón de registro, las opciones sociales y el enlace de inicio de sesión. Usa colores y un símbolo propios. Google y Facebook aparecen como elementos visuales desactivados.
+- **Registro e inicio de sesión.** Las dos rutas reutilizan `FormularioAuth` con un título y una acción distintos. El formulario incluye una flecha de regreso, campos de correo y contraseña y un botón principal. Usa teclado de correo, oculta la contraseña y activa el botón al completar ambos campos.
+- **Estado de los botones.** El formulario recibe `cargando`, `mensaje` y `esError` para mostrar el resultado de la operación. Firebase se conectará mediante los callbacks `onRegistro` y `onAcceso` de `NavigationWrapper`.
 
-## Código completo de AuthUi.kt
+</details>
 
-Descarga [AuthUi.kt](ejemplo/AuthUi.kt) o copia el bloque completo. Adapta la línea `package` al usarlo.
+## Habilita el acceso por correo y contraseña
+
+En la consola de Firebase, abre **Authentication → Método de inicio de sesión**. Selecciona **Correo electrónico/contraseña**, activa ese método y guarda. La opción de enlace por correo puede quedar desactivada. [Autenticación con contraseña en Android](https://firebase.google.com/docs/auth/android/password-auth).
+
+## Prepara la respuesta de los botones
+
+Crea `CursoFirebaseApp.kt` en el mismo paquete que `MainActivity.kt`. Si tu plantilla tiene otro paquete, cambia la primera línea. Aquí obtienes una instancia de `FirebaseAuth` y preparas el estado que comparten los formularios.
 
 ```kotlin
 package com.example.cursofirebase
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.unit.dp
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import com.google.firebase.FirebaseNetworkException
+import com.google.android.gms.tasks.Task
+import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseAuthWeakPasswordException
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 
 @Composable
 fun CursoFirebaseApp(modifier: Modifier = Modifier) {
     val auth = remember { FirebaseAuth.getInstance() }
-    var usuario by remember(auth) { mutableStateOf(auth.currentUser) }
-
-    DisposableEffect(auth) {
-        val listener = FirebaseAuth.AuthStateListener { usuario = it.currentUser }
-        auth.addAuthStateListener(listener)
-        onDispose { auth.removeAuthStateListener(listener) }
-    }
-
-    val cuenta = usuario
-    if (cuenta == null) {
-        PantallasDeAcceso(auth, modifier)
-    } else {
-        Column(modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Catálogo de prácticas", style = MaterialTheme.typography.headlineMedium)
-            Text(if (cuenta.isAnonymous) "Sesión de invitado" else cuenta.email.orEmpty())
-            TextButton(onClick = { auth.signOut() }) { Text("Cerrar sesión") }
-        }
-    }
-}
-
-@Composable
-private fun PantallasDeAcceso(auth: FirebaseAuth, modifier: Modifier) {
-    val nav = rememberNavController()
-    val scope = rememberCoroutineScope()
     var cargando by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var mensaje by remember { mutableStateOf<String?>(null) }
+    var esError by remember { mutableStateOf(false) }
 
-    fun ejecutar(accion: suspend () -> Unit) {
+    fun ejecutar(
+        operacion: () -> Task<AuthResult>,
+        confirmacion: String,
+        fallo: String,
+    ) {
         if (cargando) return
         cargando = true
-        error = null
-        scope.launch {
-            try {
-                accion()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: FirebaseAuthWeakPasswordException) {
-                error = "La contraseña no cumple la política del proyecto."
-            } catch (e: FirebaseNetworkException) {
-                error = "Comprueba tu conexión e inténtalo de nuevo."
-            } catch (e: Exception) {
-                error = "No se pudo completar la operación. Revisa los datos e inténtalo de nuevo."
-            } finally {
-                cargando = false
-            }
+        mensaje = null
+
+        operacion().addOnCompleteListener { tarea ->
+            cargando = false
+            esError = !tarea.isSuccessful
+            mensaje = if (tarea.isSuccessful) confirmacion else fallo
         }
     }
 
-    fun abrir(ruta: String) {
-        error = null
-        nav.navigate(ruta) { launchSingleTop = true }
-    }
-
-    fun volver() {
-        error = null
-        nav.popBackStack()
-    }
-
-    Column(modifier.imePadding()) {
-        NavHost(nav, startDestination = "inicio", modifier = Modifier.weight(1f)) {
-            composable("inicio") {
-                ColumnaFormulario {
-                    Text("Catálogo musical", style = MaterialTheme.typography.headlineMedium)
-                    Button(onClick = { abrir("registro") }, enabled = !cargando) {
-                        Text("Crear cuenta")
-                    }
-                    OutlinedButton(onClick = { abrir("acceso") }, enabled = !cargando) {
-                        Text("Iniciar sesión")
-                    }
-                    TextButton(
-                        onClick = { ejecutar { auth.signInAnonymously().await() } },
-                        enabled = !cargando,
-                    ) {
-                        Text("Continuar como invitado")
-                    }
-                }
-            }
-            composable("registro") {
-                FormularioAuth("Crear cuenta", cargando, ::volver) { correo, clave ->
-                    ejecutar { auth.createUserWithEmailAndPassword(correo, clave).await() }
-                }
-            }
-            composable("acceso") {
-                FormularioAuth("Iniciar sesión", cargando, ::volver) { correo, clave ->
-                    ejecutar { auth.signInWithEmailAndPassword(correo, clave).await() }
-                }
-            }
-        }
-        if (cargando) {
-            Text("Un momento…", modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
-        }
-        error?.let {
-            Text(
-                it,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ColumnaFormulario(contenido: @Composable () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) { contenido() }
-}
-
-@Composable
-private fun FormularioAuth(
-    titulo: String,
-    cargando: Boolean,
-    volver: () -> Unit,
-    enviar: (String, String) -> Unit,
-) {
-    var correo by remember { mutableStateOf("") }
-    var clave by remember { mutableStateOf("") }
-
-    ColumnaFormulario {
-        TextButton(onClick = volver, enabled = !cargando) { Text("Volver") }
-        Text(titulo, style = MaterialTheme.typography.headlineMedium)
-        OutlinedTextField(
-            value = correo,
-            onValueChange = { correo = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("Correo") },
-            singleLine = true,
-            enabled = !cargando,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-        )
-        OutlinedTextField(
-            value = clave,
-            onValueChange = { clave = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("Contraseña") },
-            singleLine = true,
-            enabled = !cargando,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-        )
-        Button(
-            onClick = { enviar(correo.trim(), clave) },
-            enabled = !cargando && correo.isNotBlank() && clave.isNotEmpty(),
-        ) { Text(titulo) }
-    }
+    NavigationWrapper(
+        modifier = modifier,
+        cargando = cargando,
+        mensaje = mensaje,
+        esError = esError,
+        onCambiarPantalla = { mensaje = null },
+    )
 }
 ```
+
+`addOnCompleteListener` avisa cuando Firebase termina. Mientras espera, el formulario muestra «Un momento…» y desactiva el envío. `isSuccessful` permite elegir el mensaje al recibir la respuesta. Al cambiar de pantalla se borra el mensaje anterior.
+
+En `MainActivity.kt`, sustituye la llamada al interior del `Scaffold` por esta.
+
+```kotlin
+CursoFirebaseApp(modifier = Modifier.fillMaxSize().padding(innerPadding))
+```
+
+## Programa el registro
+
+Dentro de la llamada a `NavigationWrapper` en `CursoFirebaseApp.kt`, añade este argumento. Cuando el usuario pulsa **Crear cuenta**, el formulario entrega su correo y contraseña a `onRegistro`. `createUserWithEmailAndPassword` crea la cuenta y Firebase inicia una sesión para esa cuenta al completar el registro.
+
+```kotlin
+onRegistro = { correo, clave ->
+    ejecutar(
+        operacion = { auth.createUserWithEmailAndPassword(correo, clave) },
+        confirmacion = "Cuenta creada.",
+        fallo = "No se pudo crear la cuenta. Revisa los datos.",
+    )
+},
+```
+
+Ejecuta la app, abre **Crear cuenta** y registra una cuenta de prueba. Comprueba el mensaje en pantalla y busca el correo en **Authentication → Usuarios**.
+
+## Programa el inicio de sesión
+
+En la misma llamada a `NavigationWrapper`, conserva `onRegistro` y añade `onAcceso`. El botón **Iniciar sesión** llama ahora a `signInWithEmailAndPassword` para comprobar los datos de una cuenta existente.
+
+```kotlin
+onAcceso = { correo, clave ->
+    ejecutar(
+        operacion = { auth.signInWithEmailAndPassword(correo, clave) },
+        confirmacion = "Sesión iniciada.",
+        fallo = "No se pudo iniciar sesión. Revisa el correo y la contraseña.",
+    )
+},
+```
+
+Vuelve a la pantalla inicial y abre **Iniciar sesión**. Usa el correo que registraste. Prueba primero una contraseña incorrecta y después la correcta. El resultado se muestra en el propio formulario.
+
+## Archivos que debes modificar
+
+| Archivo | Qué haces |
+| --- | --- |
+| `app/google-services.json` | Lo descargas de Firebase y lo colocas en el módulo `app`. |
+| `gradle/libs.versions.toml`, `build.gradle.kts` y `app/build.gradle.kts` | Configuras el plugin de Google Services y las dependencias de Firebase y Navigation Compose. |
+| `app/src/main/AndroidManifest.xml` | Añades el permiso de Internet si falta en el manifiesto combinado. |
+| [NavigationWrapper.kt](ejemplo/NavigationWrapper.kt) y [PantallasAuth.kt](ejemplo/PantallasAuth.kt) | Copias la navegación y el diseño y ajustas el paquete. |
+| `CursoFirebaseApp.kt` | Programas el registro y el inicio de sesión. |
+| `MainActivity.kt` | Muestras `CursoFirebaseApp` desde el tema y el `Scaffold` de la plantilla. |

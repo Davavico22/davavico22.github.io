@@ -1,7 +1,7 @@
-# Ejemplo de Firebase Authentication con Compose
+# Navegación y pantallas de Firebase Authentication con Compose
 
-Parte de un proyecto **Empty Activity** con Kotlin y Compose. La [guía](../) indica qué añadir a los archivos Gradle, dónde colocar `google-services.json` y cómo habilitar los dos proveedores en Firebase.
+1. Crea un proyecto **Empty Activity** con Compose y configura Firebase Authentication y Navigation Compose según [la guía](../contenido.md).
+2. Copia [NavigationWrapper.kt](NavigationWrapper.kt) y [PantallasAuth.kt](PantallasAuth.kt) junto a `MainActivity.kt` y ajusta el paquete de ambos. Ejecuta la aplicación con `NavigationWrapper` para probar las tres pantallas.
+3. Sigue la guía para crear `CursoFirebaseApp.kt` y conectar primero el registro y después el inicio de sesión con correo y contraseña.
 
-1. Copia [AuthUi.kt](AuthUi.kt) junto a `MainActivity.kt` y adapta su declaración `package`.
-2. Conserva el tema de la plantilla y llama a `CursoFirebaseApp` dentro del `Scaffold`. Pásale `Modifier.fillMaxSize().padding(innerPadding)` para respetar el margen de la plantilla.
-3. Ejecuta el proyecto y comprueba el registro, el inicio de sesión, el acceso anónimo y el cierre de sesión.
+La interfaz es una adaptación del capítulo de Authentication de Mobile Dev by AristiDevs. [Código original del capítulo](https://github.com/ArisGuimera/Curso-Firebase-Lite/tree/027da4b4aaaec2fc080f0f28543f9be4180f5a87).
