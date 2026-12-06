@@ -424,7 +424,66 @@ Scaffold(
 
 **Resultado esperado:** botón de añadir situado por `Scaffold` sobre el contenido. `FloatingActionButton.extended` permite icono y texto.
 
-## 11. AppBar y Scaffold
+## 11. Scaffold
+
+¿Cómo mantenemos visible el botón para añadir alumnos mientras recorremos una lista larga? `Scaffold` organiza la pantalla en zonas independientes. Solo la lista necesita desplazarse.
+
+### Cómo se reparte la pantalla
+
+* **`appBar`** coloca la barra superior con el título y las acciones.
+* **`body`** recibe un único widget. Usa `ListView` para una lista desplazable o `Column` para apilar varios elementos.
+* **`floatingActionButton`** superpone la acción principal al contenido. Con `floatingActionButtonLocation` eliges su posición.
+* **`bottomNavigationBar`** reserva espacio para una barra inferior, como `NavigationBar`.
+* **`drawer`** añade un panel lateral. Si dejas libre el inicio de la `AppBar`, aparecerá el botón para abrirlo.
+
+En Jetpack Compose, el bloque de contenido de `Scaffold` recibe un `innerPadding` que debes aplicar. En Flutter, por defecto, `Scaffold` ya sitúa el `body` entre las barras. El botón flotante sí puede tapar la última fila, así que dejaremos espacio al final de la lista.
+
+### Una lista de alumnos con botón de alta
+
+Vuelve a la primera aplicación de la guía. En `AulaApp`, sustituye todo el argumento `home: Scaffold(...),` por `home: const ListaAlumnos(),`. Añade esta clase al final de `lib/main.dart`, fuera de `AulaApp`.
+
+```dart
+class ListaAlumnos extends StatefulWidget {
+  const ListaAlumnos({super.key});
+
+  @override
+  State<ListaAlumnos> createState() => _ListaAlumnosState();
+}
+
+class _ListaAlumnosState extends State<ListaAlumnos> {
+  int total = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Alumnos ($total)')),
+      body: SafeArea(
+        child: ListView.builder(
+          padding: const EdgeInsets.only(bottom: 88),
+          itemCount: total,
+          itemBuilder: (context, index) => ListTile(
+            leading: const Icon(Icons.person_outline),
+            title: Text('Alumno ${index + 1}'),
+          ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Añadir alumno',
+        onPressed: () => setState(() => total++),
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+```
+
+**Resultado esperado.** Verás «Alumnos (3)» y tres filas. Pulsa **+** una vez. Al incrementar `total` dentro de `setState`, Flutter reconstruye la pantalla con el título «Alumnos (4)» y una fila nueva, «Alumno 4».
+
+Añade filas hasta llenar la pantalla y desliza hacia arriba. El título y el botón permanecen en su sitio. Los 88 píxeles lógicos de espacio inferior permiten desplazar la última fila por encima del botón. Cambia ese valor a cero y compara el resultado.
+
+**Al combinar ejemplos**, si un fragmento ya incluye un `Scaffold`, sustituye el de la pantalla o integra sus propiedades en el que tienes. Anidar dos puede duplicar las barras y los botones.
+
+## 12. AppBar
 
 * **Qué es:** `AppBar` es la barra superior; `Scaffold` organiza la pantalla.
 * **Uso:** título, navegación y acciones.
@@ -455,7 +514,7 @@ Scaffold(
 
 **Resultado esperado:** título y búsqueda en la parte superior. Con navegación, `AppBar` puede inferir un botón de retroceso; no añadas una flecha sin una acción válida.
 
-## 12. Badge
+## 13. Badge
 
 * **Qué es:** indicador superpuesto a otro widget.
 * **Uso:** mensajes pendientes o elementos de un carrito.
@@ -478,7 +537,7 @@ IconButton(
 
 **Resultado esperado:** campana con contador. Comunica su significado mediante una descripción accesible, sin depender solo del color.
 
-## 13. Switch
+## 14. Switch
 
 * **Qué es:** selector binario.
 * **Uso:** activar avisos o preferencias.
@@ -499,7 +558,7 @@ SwitchListTile(
 
 **Resultado esperado:** interruptor con etiqueta y fila pulsable. `Switch` ofrece solo el control; `SwitchListTile` integra texto y selección.
 
-## 14. TextField y TextFormField
+## 15. TextField y TextFormField
 
 * **Qué son:** campos de entrada de texto.
 * **Uso:** formularios y búsquedas.
@@ -640,7 +699,7 @@ Dentro de `Form`, usa `TextFormField` y devuelve un mensaje desde `validator` cu
 
 **Lecturas.** Artículo original de **Deven Joshi** y traducción al español de **Rurick Maqueo**, publicado en Medium como **Rurick M. Poisot**. [Flutter TextField Una Vista Detallada](https://medium.com/comunidad-flutter/flutter-textfield-una-vista-detallada-1833c4488785) · [A Deep Dive Into Flutter TextField](https://medium.com/flutter-community/a-deep-dive-into-flutter-textfields-f0e676aaab7a).
 
-## 15. Card
+## 16. Card
 
 * **Qué es:** contenedor Material para agrupar información.
 * **Uso:** ficha de alumno, producto o noticia.
@@ -669,7 +728,7 @@ const Card(
 
 **Resultado esperado:** ficha con nombre y curso. Para una tarjeta interactiva combina `Card` e `InkWell` con `onTap`; comprueba el recorte del efecto si personalizas su forma.
 
-## 16. ProgressIndicator
+## 17. ProgressIndicator
 
 * **Qué es:** indicador de una operación en curso.
 * **Uso:** carga o subida de datos.
@@ -696,7 +755,7 @@ const Column(
 
 **Resultado esperado:** círculo de espera y barra al 65 %. No inventes un porcentaje si la operación no proporciona progreso medible.
 
-## 17. Checkbox
+## 18. Checkbox
 
 * **Qué es:** casilla de selección independiente.
 * **Uso:** aceptar condiciones o marcar varias opciones.
@@ -718,7 +777,7 @@ CheckboxListTile(
 
 **Resultado esperado:** casilla con texto y fila interactiva. Igual que en Compose, `Checkbox` aislado no incluye una etiqueta; `CheckboxListTile` evita construir manualmente la fila.
 
-## 18. Radio y RadioGroup
+## 19. Radio y RadioGroup
 
 * **Qué son:** opciones excluyentes de un mismo grupo.
 * **Uso:** seleccionar turno o modalidad.
@@ -748,7 +807,7 @@ RadioGroup<String>(
 
 **Resultado esperado:** seleccionar un turno desmarca el otro. Este ejemplo requiere Flutter 3.35 o posterior, que incluye `RadioGroup`. Los tutoriales antiguos pasan `groupValue` y `onChanged` a cada radio, un enfoque deprecado en versiones recientes. Consulta la [migración oficial](https://docs.flutter.dev/release/breaking-changes/radio-api-redesign).
 
-## 19. DatePicker
+## 20. DatePicker
 
 * **Qué es:** selector de fecha, normalmente mostrado como diálogo.
 * **Uso:** reservas, cumpleaños o fechas de matrícula.
@@ -779,7 +838,7 @@ Future<void> elegirFecha() async {
 
 Compose expone la selección mediante su estado del picker; aquí recibimos un resultado asíncrono. Para fechas de calendario no conviertas automáticamente a UTC sin decidir cómo se guardarán y mostrarán.
 
-## 20. TimePickerDialog
+## 21. TimePickerDialog
 
 * **Qué es:** diálogo para elegir una hora.
 * **Uso:** alarmas o tutorías.
@@ -810,7 +869,7 @@ Los textos que escribimos pueden estar en español mientras los controles del fr
 
 ---
 
-## 21. Listas y navegación
+## 22. Listas y navegación
 
 ### ListView.builder frente a LazyColumn
 
@@ -855,7 +914,7 @@ El objetivo es similar a navegar con un `NavController`, pero las API son distin
 
 Referencia: [navegación y rutas](https://docs.flutter.dev/ui/navigation).
 
-## 22. Práctica guiada: ficha de matrícula
+## 23. Práctica guiada: ficha de matrícula
 
 **Objetivo:** reunir entrada de texto, validación, selección, estado, tarjetas y mensajes. Este programa es independiente de los fragmentos anteriores, no necesita imágenes ni paquetes adicionales y se puede copiar completo a `lib/main.dart`.
 
@@ -1023,7 +1082,7 @@ El registro es una simulación en memoria: cada pulsación válida aumenta el co
 5. Implementar pantalla de detalle y navegación de vuelta.
 6. Simular carga con `Future.delayed`, deshabilitar el botón durante la espera y mostrar progreso. Comprobar `mounted` tras el `await`.
 
-## 23. Flutter frente a Jetpack Compose: ventajas e inconvenientes
+## 24. Flutter frente a Jetpack Compose: ventajas e inconvenientes
 
 La comparación se centra en **Flutter y Jetpack Compose para Android**. **Compose Multiplatform** permite compartir interfaces en otras plataformas y debe evaluarse por separado; no sería correcto afirmar que toda la familia Compose está limitada a Android.
 
@@ -1066,7 +1125,7 @@ No hay un ganador universal de rendimiento o productividad. Implementa una panta
 
 Fuentes: [arquitectura de Flutter](https://docs.flutter.dev/resources/architectural-overview), [canales de plataforma](https://docs.flutter.dev/platform-integration/platform-channels), [hot reload y sus límites](https://docs.flutter.dev/tools/hot-reload), [Compose en Android](https://developer.android.com/compose) y [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/).
 
-## 24. Errores frecuentes al venir de Compose
+## 25. Errores frecuentes al venir de Compose
 
 | Error | Motivo y corrección |
 | --- | --- |
@@ -1083,7 +1142,7 @@ Fuentes: [arquitectura de Flutter](https://docs.flutter.dev/resources/architectu
 | Copiar `.dp`, `.sp` o `R.drawable` | Usar unidades lógicas y recursos de `pubspec.yaml` |
 | Suponer que una UI compartida se adapta sola | Probar tamaños, accesibilidad e interacciones por destino |
 
-## 25. Repaso
+## 26. Repaso
 
 Repasa los siguientes conceptos:
 
@@ -1099,6 +1158,7 @@ Para comprobar el proyecto: ejecutar `flutter analyze`, abrir la aplicación y r
 
 ## Referencias de consulta
 
+* [Scaffold en Flutter](https://api.flutter.dev/flutter/material/Scaffold-class.html).
 * [Catálogo oficial de widgets](https://docs.flutter.dev/ui/widgets).
 * [Referencia de componentes Material](https://api.flutter.dev/flutter/material/material-library.html).
 * [Tutorial oficial de Flutter](https://docs.flutter.dev/learn/pathway/tutorial).
