@@ -5,11 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Temas claro y oscuro en Flutter | David Valdivia Vico</title>
     <meta name="description" content="Crea dos esquemas de Material 3 y guarda la preferencia de apariencia.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="canonical" href="https://davavico.es/tutoriales/flutter-temas/">
+    <meta property="og:site_name" content="David Valdivia Vico">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Temas claro y oscuro en Flutter | David Valdivia Vico">
+    <meta property="og:description" content="Crea dos esquemas de Material 3 y guarda la preferencia de apariencia.">
+    <meta property="og:url" content="https://davavico.es/tutoriales/flutter-temas/">
+    <meta property="og:image" content="https://davavico.es/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="David Valdivia Vico. Aprender, crear. Compartir lo útil. Tutoriales de Jetpack Compose y Flutter.">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../../css/estilos.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css">
+    <link rel="stylesheet" href="../../css/vendor/github-dark.min.css">
 </head>
 <body class="reader-page">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <main class="page-container wide lesson-page">
         <a class="back-link" href="../">← Tutoriales de desarrollo de apps</a>
         <header class="lesson-header">
@@ -35,17 +49,350 @@
                     <ol id="toc-list"></ol>
                 </details>
             </nav>
-            <article id="contenido" class="markdown-body" data-source="contenido.md" aria-busy="true">
-                <p class="loading">Cargando tutorial…</p>
+            <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
+                <!-- contenido:inicio -->
+<p>Partimos del contador inicial de Flutter con <code>MyApp</code>, <code>MyHomePage</code> y el botón flotante <strong>+</strong>. Añadiremos un menú de apariencia en la barra superior para elegir <strong>Sistema</strong>, <strong>Claro</strong> u <strong>Oscuro</strong>. Al cambiar el tema se actualizan los colores de la interfaz y el contador conserva su valor.</p>
+<blockquote>
+<p><strong>Punto de partida.</strong> Abre un proyecto Flutter que ya se ejecute en un emulador o dispositivo. El código importa los widgets Material desde el paquete <code>material_ui</code>, que sustituye a <code>package:flutter/material.dart</code> desde Flutter 3.50. Si es tu primer contacto con Flutter, empieza por la <a href="../flutter-componentes/">guía de componentes</a>.</p>
+</blockquote>
+<p>Puedes ir al <a href="#archivos-que-debes-modificar">resumen de archivos</a> o al <a href="#main-dart-completo-para-copiar-y-pegar"><code>main.dart</code> completo</a> si ya conoces <code>ThemeData</code>.</p>
+<h2>Diseña con pares de color</h2>
+<p>En Flutter, <code>ThemeData</code> reúne los colores y los estilos de los componentes. Sus colores se definen en un <code>ColorScheme</code> y se organizan por funciones. Si personalizas el fondo de la barra superior, usa el rol correspondiente para el texto y los iconos que van encima.</p>
+<table>
+<thead>
+<tr>
+<th>Par</th>
+<th>Dónde usarlo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>primary</code> / <code>onPrimary</code></td>
+<td>Fondo y texto de una acción destacada.</td>
+</tr>
+<tr>
+<td><code>primaryContainer</code> / <code>onPrimaryContainer</code></td>
+<td>Fondo y contenido de un bloque destacado, como la barra superior del contador.</td>
+</tr>
+<tr>
+<td><code>surface</code> / <code>onSurface</code></td>
+<td>Superficies de la interfaz y contenido sobre ellas.</td>
+</tr>
+</tbody></table>
+<h2>Crea dos esquemas de Material 3</h2>
+<p><code>ColorScheme.fromSeed</code> genera los roles a partir de un color de marca. Conserva <code>Colors.deepPurple</code> de la plantilla y usa dos valores de <code>Brightness</code> para que cada esquema tenga sus propios fondos y colores de texto.</p>
+<pre><code class="language-dart">const colorSemilla = Colors.deepPurple;
+
+final temaClaro = crearTema(Brightness.light);
+final temaOscuro = crearTema(Brightness.dark);
+
+ThemeData crearTema(Brightness brillo) {
+  return ThemeData(
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: colorSemilla,
+      brightness: brillo,
+    ),
+  );
+}
+</code></pre>
+<p>El color de semilla sirve para calcular la paleta. El valor de <code>primary</code> puede ser distinto en cada modo para adaptarse al fondo y conservar el contraste.</p>
+<h2>Aplica el tema a toda la interfaz</h2>
+<p>En <code>MaterialApp</code>, <code>theme</code> proporciona el tema claro, <code>darkTheme</code> el oscuro y <code>themeMode</code> decide cuál aplicar. <code>ThemeMode.system</code> sigue la apariencia del dispositivo. <code>ThemeMode.light</code> y <code>ThemeMode.dark</code> fuerzan la elección del usuario. <a href="https://pub.dev/documentation/material_ui/latest/material_ui/MaterialApp/themeMode.html">Modos de tema en MaterialApp</a>.</p>
+<pre><code class="language-dart">return MaterialApp(
+  title: &#39;Flutter Demo&#39;,
+  theme: temaClaro,
+  darkTheme: temaOscuro,
+  themeMode: _modo,
+  home: MyHomePage(
+    title: &#39;Flutter Demo Home Page&#39;,
+    modo: _modo,
+    cambiarModo: _cambiarModo,
+  ),
+);
+</code></pre>
+<p>En el <code>build</code> de <code>MyHomePage</code>, consulta <code>Theme.of(context).colorScheme</code> para obtener los roles del esquema activo. Usa el <code>context</code> de un widget que esté dentro de <code>MaterialApp</code>, como el de esta pantalla.</p>
+<pre><code class="language-dart">final colores = Theme.of(context).colorScheme;
+</code></pre>
+<p>El ejemplo aplica <code>colores.primaryContainer</code> al fondo de <code>AppBar</code> y <code>colores.onPrimaryContainer</code> a su título e iconos. El botón flotante y el estilo del contador heredan el tema activo.</p>
+<h2>Añade el menú de apariencia</h2>
+<table>
+<thead>
+<tr>
+<th>Cambio respecto a la plantilla</th>
+<th>Qué aporta</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MyApp</code> pasa a ser un <code>StatefulWidget</code>.</td>
+<td><code>_MyAppState</code> guarda el modo actual y llama a <code>setState</code> para actualizar <code>MaterialApp.themeMode</code>.</td>
+</tr>
+<tr>
+<td><code>MyHomePage</code> conserva su estado y recibe <code>modo</code> y <code>cambiarModo</code>.</td>
+<td>Puede mostrar qué modo está seleccionado y comunicar la elección a <code>MyApp</code>. El número sigue en <code>_MyHomePageState</code>, así que no se reinicia al cambiar de tema.</td>
+</tr>
+<tr>
+<td><code>PopupMenuButton&lt;ThemeMode&gt;</code> en <code>AppBar.actions</code>.</td>
+<td>Abre las opciones <strong>Sistema</strong>, <strong>Claro</strong> y <strong>Oscuro</strong> desde el icono <strong>Cambiar tema</strong>. El propio Flutter ya define <code>ThemeMode</code>.</td>
+</tr>
+</tbody></table>
+<p>Si solo quieres seguir la apariencia del dispositivo, conserva <code>MyApp</code> como <code>StatelessWidget</code>, define <code>theme</code> y <code>darkTheme</code> y usa <code>ThemeMode.system</code>. El menú y el estado que lo controla son necesarios para ofrecer el cambio manual.</p>
+<h2>Guarda la elección al cerrar la app</h2>
+<p>Guardar la elección es opcional. El código completo usa <code>SharedPreferencesAsync</code> para conservarla. Si tu plantilla ya usa <code>material_ui</code>, añade <code>shared_preferences</code> desde la carpeta que contiene <code>pubspec.yaml</code>.</p>
+<pre><code class="language-bash">flutter pub add shared_preferences
+</code></pre>
+<p>El menú llama a <code>_cambiarModo</code>. Este método guarda el nombre del modo y actualiza <code>MaterialApp</code> con <code>setState</code>. <code>MyHomePage</code> lo recibe como parámetro de tipo <code>Future&lt;void&gt; Function(ThemeMode)</code>: una función que recibe un <code>ThemeMode</code> y devuelve un <code>Future</code>, es decir, una operación asíncrona que la pantalla puede esperar con <code>await</code>. Mientras se guarda, la pantalla desactiva el menú para procesar una elección cada vez. Si falla la escritura, muestra un aviso y conserva el tema activo.</p>
+<pre><code class="language-dart">Future&lt;void&gt; _cambiarModo(ThemeMode modo) async {
+  await widget.preferencias?.setString(claveTema, modo.name);
+  if (!mounted) return;
+  setState(() =&gt; _modo = modo);
+}
+</code></pre>
+<p>En <code>main()</code>, inicializa Flutter antes de usar el almacenamiento. Lee <code>modo_tema</code> antes de llamar a <code>runApp()</code> para aplicar la preferencia desde el primer fotograma. Si la clave no existe o contiene un valor desconocido, elige <code>ThemeMode.system</code>. Después, <code>_MyAppState</code> empieza con ese valor gracias a <code>late ThemeMode _modo = widget.temaInicial;</code>. <code>late</code> retrasa la asignación hasta el primer uso del campo, cuando <code>widget</code> ya está disponible.</p>
+<pre><code class="language-dart">Future&lt;void&gt; main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final preferencias = SharedPreferencesAsync();
+  final guardado = await preferencias.getString(claveTema);
+  final inicial = ThemeMode.values.firstWhere(
+    (modo) =&gt; modo.name == guardado,
+    orElse: () =&gt; ThemeMode.system,
+  );
+  runApp(MyApp(preferencias: preferencias, temaInicial: inicial));
+}
+</code></pre>
+<p>Si quieres que el modo dure solo mientras la app está abierta, inicia con <code>runApp(const MyApp())</code>. El constructor conserva el modo <strong>Sistema</strong> como valor inicial y el menú sigue funcionando durante la sesión. Para prescindir también de la dependencia, quita el import de <code>shared_preferences</code>, el parámetro y el campo <code>preferencias</code> de <code>MyApp</code>, y la llamada a <code>setString</code> en <code>_cambiarModo</code>.</p>
+<h2>Comprueba los tres modos</h2>
+<p>Como has cambiado <code>main()</code>, un hot reload no aplica el código nuevo: pulsa <code>R</code> para reiniciar la app o vuelve a ejecutar <code>flutter run</code>. Tras añadir <code>shared_preferences</code>, detén la app y ejecútala de nuevo.</p>
+<table>
+<thead>
+<tr>
+<th>Prueba</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Elige <strong>Oscuro</strong> con el sistema en claro.</td>
+<td>La pantalla, la barra superior y el botón flotante usan el esquema oscuro.</td>
+</tr>
+<tr>
+<td>Elige <strong>Claro</strong> con el sistema en oscuro.</td>
+<td>La app vuelve al esquema claro.</td>
+</tr>
+<tr>
+<td>Elige <strong>Sistema</strong> y cambia el modo del dispositivo.</td>
+<td>La app sigue la apariencia del sistema.</td>
+</tr>
+<tr>
+<td>Pulsa <strong>+</strong> un par de veces y cambia de tema.</td>
+<td>El número del contador se conserva.</td>
+</tr>
+<tr>
+<td>Cierra la app por completo y vuelve a abrirla.</td>
+<td>El menú recupera el último tema guardado con la configuración completa. El contador vuelve a cero.</td>
+</tr>
+</tbody></table>
+<p>Comprueba que el título y el icono del menú se leen bien en ambos modos. Si algún texto pierde contraste, revisa los colores fijos y el par de roles que pinta su superficie.</p>
+<h2>Archivos que debes modificar</h2>
+<table>
+<thead>
+<tr>
+<th>Archivo de tu proyecto</th>
+<th>Qué debes hacer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>lib/main.dart</code></td>
+<td>Sustituye el contador de la plantilla por el código de la sección siguiente. Incluye las dos paletas, el menú y la lectura de la preferencia guardada.</td>
+</tr>
+<tr>
+<td><code>pubspec.yaml</code></td>
+<td>Declara <code>material_ui</code> y <code>shared_preferences</code>. Si la plantilla ya incluye <code>material_ui</code>, basta con ejecutar <code>flutter pub add shared_preferences</code>. Si te faltan los dos, ejecuta <code>flutter pub add material_ui shared_preferences</code>.</td>
+</tr>
+<tr>
+<td><code>pubspec.lock</code></td>
+<td>Flutter lo actualiza al resolver las dependencias.</td>
+</tr>
+</tbody></table>
+<p>El tema de la interfaz se configura desde Dart. Los recursos de Android e iOS se editan por separado si quieres cambiar también el aspecto del arranque. <a href="../flutter-splash-screen/">Guía de splash screen en Flutter</a>.</p>
+<h2>Main Dart completo para copiar y pegar</h2>
+<p>Pega el bloque en <code>lib/main.dart</code> o <a href="ejemplo/lib/main.dart">abre el archivo Dart</a>. Después de añadir las dependencias, ejecuta <code>flutter run</code> y abre <strong>Cambiar tema</strong> desde la barra del contador.</p>
+<pre><code class="language-dart">import &#39;package:material_ui/material_ui.dart&#39;;
+import &#39;package:shared_preferences/shared_preferences.dart&#39;;
+
+const claveTema = &#39;modo_tema&#39;;
+const colorSemilla = Colors.deepPurple;
+
+final temaClaro = crearTema(Brightness.light);
+final temaOscuro = crearTema(Brightness.dark);
+
+ThemeData crearTema(Brightness brillo) {
+  return ThemeData(
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: colorSemilla,
+      brightness: brillo,
+    ),
+  );
+}
+
+Future&lt;void&gt; main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final preferencias = SharedPreferencesAsync();
+  final guardado = await preferencias.getString(claveTema);
+  final inicial = ThemeMode.values.firstWhere(
+    (modo) =&gt; modo.name == guardado,
+    orElse: () =&gt; ThemeMode.system,
+  );
+  runApp(MyApp(preferencias: preferencias, temaInicial: inicial));
+}
+
+class MyApp extends StatefulWidget {
+  const MyApp({
+    super.key,
+    this.preferencias,
+    this.temaInicial = ThemeMode.system,
+  });
+
+  final SharedPreferencesAsync? preferencias;
+  final ThemeMode temaInicial;
+
+  @override
+  State&lt;MyApp&gt; createState() =&gt; _MyAppState();
+}
+
+class _MyAppState extends State&lt;MyApp&gt; {
+  late ThemeMode _modo = widget.temaInicial;
+
+  Future&lt;void&gt; _cambiarModo(ThemeMode modo) async {
+    await widget.preferencias?.setString(claveTema, modo.name);
+    if (!mounted) return;
+    setState(() =&gt; _modo = modo);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Flutter Demo&#39;,
+      theme: temaClaro,
+      darkTheme: temaOscuro,
+      themeMode: _modo,
+      home: MyHomePage(
+        title: &#39;Flutter Demo Home Page&#39;,
+        modo: _modo,
+        cambiarModo: _cambiarModo,
+      ),
+    );
+  }
+}
+
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({
+    super.key,
+    required this.title,
+    required this.modo,
+    required this.cambiarModo,
+  });
+
+  final String title;
+  final ThemeMode modo;
+  final Future&lt;void&gt; Function(ThemeMode) cambiarModo;
+
+  @override
+  State&lt;MyHomePage&gt; createState() =&gt; _MyHomePageState();
+}
+
+class _MyHomePageState extends State&lt;MyHomePage&gt; {
+  int _counter = 0;
+  bool _guardando = false;
+
+  void _incrementCounter() {
+    setState(() =&gt; _counter++);
+  }
+
+  Future&lt;void&gt; _seleccionarModo(ThemeMode modo) async {
+    if (modo == widget.modo || _guardando) return;
+    setState(() =&gt; _guardando = true);
+    try {
+      await widget.cambiarModo(modo);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(&#39;No se pudo guardar el tema.&#39;)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() =&gt; _guardando = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: colores.primaryContainer,
+        foregroundColor: colores.onPrimaryContainer,
+        title: Text(widget.title),
+        actions: [
+          PopupMenuButton&lt;ThemeMode&gt;(
+            tooltip: &#39;Cambiar tema&#39;,
+            icon: const Icon(Icons.brightness_6),
+            initialValue: widget.modo,
+            enabled: !_guardando,
+            onSelected: _seleccionarModo,
+            itemBuilder: (context) =&gt; const [
+              PopupMenuItem(value: ThemeMode.system, child: Text(&#39;Sistema&#39;)),
+              PopupMenuItem(value: ThemeMode.light, child: Text(&#39;Claro&#39;)),
+              PopupMenuItem(value: ThemeMode.dark, child: Text(&#39;Oscuro&#39;)),
+            ],
+          ),
+        ],
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(&#39;You have pushed the button this many times:&#39;),
+            Text(
+              &#39;$_counter&#39;,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _incrementCounter,
+        tooltip: &#39;Increment&#39;,
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+</code></pre>
+<h2>Archivos y referencias</h2>
+<ul>
+<li><a href="ejemplo/README.md">Instrucciones y código del ejemplo</a>.</li>
+<li><a href="https://docs.flutter.dev/cookbook/design/themes">Temas en Flutter</a>.</li>
+<li><a href="https://pub.dev/packages/shared_preferences">Persistencia con shared_preferences</a>.</li>
+<li><a href="../flutter-idiomas/">Idiomas y traducciones en Flutter</a>.</li>
+</ul>
+                <!-- contenido:fin -->
             </article>
         </div>
-        <noscript><p><a href="contenido.md">Lee la guía en Markdown</a> si JavaScript está desactivado.</p></noscript>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/bash.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/dart.min.js"></script>
+    <footer class="site-footer">
+        <nav aria-label="Enlaces del sitio">
+            <a href="../../">Inicio</a>
+            <a href="../../tutoriales/">Tutoriales</a>
+            <a href="https://github.com/Davavico22" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://ko-fi.com/dvalvic" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        </nav>
+        <p>© 2026 David Valdivia Vico</p>
+    </footer>
+
+    <script src="../../js/vendor/marked.umd.js"></script>
+    <script src="../../js/vendor/highlight/highlight.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/bash.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/dart.min.js"></script>
     <script src="../../js/render-markdown.js"></script>
 </body>
 </html>

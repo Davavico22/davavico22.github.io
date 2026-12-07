@@ -4,12 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ver archivo | David Valdivia Vico</title>
+    <meta name="robots" content="noindex">
+    <meta name="color-scheme" content="light dark">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/estilos.css">
     <script src="js/ver-archivo.js" defer></script>
 </head>
 <body>
-    <main class="page-container wide lesson-page raw-viewer">
+    <a class="skip-link" href="#principal">Saltar al contenido</a>
+    <main class="page-container wide lesson-page raw-viewer" id="principal" tabindex="-1">
         <a class="back-link" id="volver" href="tutoriales/">← Volver a los tutoriales</a>
         <h1 id="nombre-archivo">Ver archivo</h1>
         <p id="estado" role="status">Cargando archivo…</p>
@@ -20,5 +23,15 @@
         <pre class="raw-text" id="texto" tabindex="0" aria-labelledby="nombre-archivo" hidden></pre>
         <noscript><p>Activa JavaScript para ver el archivo.</p></noscript>
     </main>
+
+    <footer class="site-footer">
+        <nav aria-label="Enlaces del sitio">
+            <a href="./">Inicio</a>
+            <a href="tutoriales/">Tutoriales</a>
+            <a href="https://github.com/Davavico22" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://ko-fi.com/dvalvic" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        </nav>
+        <p>© 2026 David Valdivia Vico</p>
+    </footer>
 </body>
 </html>

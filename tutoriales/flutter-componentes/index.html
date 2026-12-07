@@ -5,24 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Componentes de Flutter | David Valdivia Vico</title>
     <meta name="description" content="Aprende Flutter desde Jetpack Compose: widgets, Dart, estado, navegación y una práctica guiada.">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <meta name="color-scheme" content="light dark">
+    <link rel="canonical" href="https://davavico.es/tutoriales/flutter-componentes/">
+    <meta property="og:site_name" content="David Valdivia Vico">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Componentes de Flutter | David Valdivia Vico">
+    <meta property="og:description" content="Aprende Flutter desde Jetpack Compose: widgets, Dart, estado, navegación y una práctica guiada.">
+    <meta property="og:url" content="https://davavico.es/tutoriales/flutter-componentes/">
+    <meta property="og:image" content="https://davavico.es/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="David Valdivia Vico. Aprender, crear. Compartir lo útil. Tutoriales de Jetpack Compose y Flutter.">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../../css/estilos.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css">
+    <link rel="stylesheet" href="../../css/vendor/github-dark.min.css">
 </head>
 <body class="reader-page">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <main class="page-container wide lesson-page">
         <a class="back-link" href="../">← Tutoriales de desarrollo de apps</a>
-        <div class="page-header">
+        <header class="lesson-header">
+            <p class="eyebrow">Widgets · Dart</p>
             <h1>Componentes de Flutter</h1>
-            <p>Widgets, estado y navegación con Dart, con comparaciones para quienes conocen Jetpack Compose.</p>
-            <div class="tutorial-meta tutorial-tags" aria-label="Nivel y requisitos">
+            <p class="lesson-deck">Widgets, estado y navegación con Dart, con comparaciones para quienes conocen Jetpack Compose.</p>
+            <div class="tutorial-tags">
                 <span class="tutorial-tag tag-level">Nivel: iniciación</span>
-                <span class="tutorial-tag tag-requirement">Requisito: programación básica</span>
-                <span class="tutorial-tag tag-requirement">Requisito: entorno Flutter instalado</span>
+                <span class="tutorial-tag tag-requirement">Programación básica</span>
+                <span class="tutorial-tag tag-requirement">Entorno Flutter instalado</span>
             </div>
-            <p>Conocer Kotlin o Jetpack Compose te ayudará a seguir las comparaciones. La guía incluye los pasos para preparar el proyecto Flutter.</p>
-            <a class="back-link" href="contenido.md" download>Descargar la guía en Markdown ↓</a>
-        </div>
+            <p class="lesson-note">Conocer Kotlin o Jetpack Compose te ayudará a seguir las comparaciones. La guía incluye los pasos para preparar el proyecto Flutter.</p>
+            <div class="lesson-links">
+                <a href="contenido.md" download>Descargar guía en Markdown ↓</a>
+            </div>
+        </header>
 
         <div class="reader-layout">
             <nav class="toc reader-toc" id="indice" aria-label="Índice" tabindex="-1" hidden>
@@ -32,21 +49,1367 @@
                     <ol id="toc-list"></ol>
                 </details>
             </nav>
-            <article id="contenido" class="markdown-body" data-source="contenido.md" data-strip-heading-numbers="true" aria-busy="true">
-                <p class="loading">Cargando tutorial…</p>
-            </article>
-        </div>
-        <noscript><p>Para ver el tutorial en esta página, activa JavaScript o <a href="contenido.md">lee el contenido en Markdown</a>.</p></noscript>
+            <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-strip-heading-numbers="true" data-prerendered="true">
+                <!-- contenido:inicio -->
+<p><strong>Objetivos:</strong> interpretar un árbol de widgets, distribuir componentes, gestionar estado local y justificar cuándo elegir Flutter o Jetpack Compose.</p>
+<p><strong>No necesitas conocer Compose ni Kotlin.</strong> Cada concepto se explica por sí mismo. Las tablas y notas marcadas como comparación con Compose sirven de apoyo a quien ya lo conoce; puedes saltarlas.</p>
+<p><strong>Cómo utilizar los ejemplos:</strong> los fragmentos visuales se insertan en el <code>body</code> de un <code>Scaffold</code> o en una lista <code>children</code>. Todos utilizan <code>import &#39;package:material_ui/material_ui.dart&#39;;</code>, el paquete de componentes Material. Si no aparece en las dependencias de tu <code>pubspec.yaml</code>, añádelo con <code>flutter pub add material_ui</code>. El código antiguo importa <code>package:flutter/material.dart</code>, que <a href="https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui">quedó obsoleto en Flutter 3.50</a> y ofrece los mismos widgets. Los fragmentos con <code>setState</code> requieren una clase <code>State</code>; sus variables se indican en comentarios. La práctica final incluye un programa completo, sin imágenes ni más paquetes que <code>material_ui</code>.</p>
+<hr>
+<h2>Qué es Flutter</h2>
+<p>Flutter es un SDK para crear aplicaciones con Dart y compartir buena parte del código entre Android, iOS, web y escritorio. Su interfaz se describe mediante <strong>widgets</strong>: objetos que configuran texto, distribución, interacción o decoración.</p>
+<p>La idea central de una interfaz declarativa es la siguiente:</p>
+<pre><code class="language-text">Estado actual → descripción de la interfaz → interacción → nuevo estado
+</code></pre>
+<p>Cada widget es una clase con un método <code>build</code> que devuelve otros widgets. Unos dentro de otros forman un <strong>árbol de widgets</strong>: por ejemplo, una pantalla contiene una columna, la columna contiene un texto y un botón, y el botón contiene otro texto. Los widgets son configuraciones inmutables; cuando algo cambia, Flutter vuelve a llamar a <code>build</code> y compara el árbol nuevo con el anterior para actualizar solo lo necesario. El estado mutable se guarda aparte, en un objeto <code>State</code> (sección 4).</p>
+<p>Los widgets reciben su configuración en el constructor. Un widget con un solo hijo lo recibe en <code>child</code>; uno con varios, en una lista <code>children</code>.</p>
+<p><strong>Comparación con Compose (opcional):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Conocimiento en Compose</th>
+<th>Concepto aproximado en Flutter</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Función <code>@Composable</code></td>
+<td>Widget propio con un método <code>build</code></td>
+</tr>
+<tr>
+<td>Parámetros del composable</td>
+<td>Parámetros del constructor</td>
+</tr>
+<tr>
+<td>Contenido de una lambda</td>
+<td><code>child</code> o lista <code>children</code></td>
+</tr>
+<tr>
+<td><code>Modifier</code></td>
+<td>Parámetros y widgets como <code>Padding</code>, <code>SizedBox</code> o <code>Align</code></td>
+</tr>
+<tr>
+<td><code>remember { mutableStateOf(...) }</code></td>
+<td>Campos de <code>State</code> y <code>setState</code>, para estado local</td>
+</tr>
+<tr>
+<td>Recomposición</td>
+<td>Reconstrucción con <code>build</code>; el mecanismo interno es diferente</td>
+</tr>
+<tr>
+<td>Elevar el estado</td>
+<td>Recibir valores y callbacks desde un ancestro</td>
+</tr>
+<tr>
+<td><code>MaterialTheme</code></td>
+<td><code>ThemeData</code> y <code>Theme.of(context)</code></td>
+</tr>
+<tr>
+<td><code>LazyColumn</code></td>
+<td><code>ListView.builder</code></td>
+</tr>
+<tr>
+<td>Claves de elementos</td>
+<td><code>Key</code>, normalmente <code>ValueKey</code></td>
+</tr>
+</tbody></table>
+<p>Son correspondencias para orientarse, no traducciones automáticas. Una variable normal de Dart no se vuelve observable por utilizarla en <code>build</code>.</p>
+<p>Referencia: <a href="https://docs.flutter.dev/flutter-for/compose-devs">Flutter para desarrolladores de Jetpack Compose</a>.</p>
+<h2>Preparar y ejecutar el proyecto</h2>
+<p>Instala Flutter siguiendo la <a href="https://docs.flutter.dev/install">guía oficial</a>, junto con las herramientas de la plataforma elegida. Puedes usar Android Studio o VS Code con sus extensiones de Flutter y Dart.</p>
+<pre><code class="language-bash">flutter doctor
+flutter create aula_flutter
+cd aula_flutter
+flutter run
+</code></pre>
+<p><code>flutter doctor</code> comprueba el entorno. Si hay varios dispositivos disponibles, usa <code>flutter devices</code> y <code>flutter run -d ID_DEL_DISPOSITIVO</code>.</p>
+<p>Con la app en marcha, guarda el archivo o pulsa <code>r</code> en la terminal para aplicar los cambios de Dart sin perder el estado (<strong>hot reload</strong>). Pulsa <code>R</code> para reiniciar la app (<strong>hot restart</strong>) cuando cambies <code>main()</code>, <code>initState</code> o los valores iniciales de los campos: el hot reload no vuelve a ejecutarlos. Los cambios en <code>pubspec.yaml</code> o en los archivos nativos exigen detener la app y ejecutar <code>flutter run</code> de nuevo.</p>
+<table>
+<thead>
+<tr>
+<th>Archivo o carpeta</th>
+<th>Función</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>lib/main.dart</code></td>
+<td>Punto de entrada y código inicial</td>
+</tr>
+<tr>
+<td><code>pubspec.yaml</code></td>
+<td>Dependencias, recursos y configuración del paquete</td>
+</tr>
+<tr>
+<td><code>test/</code></td>
+<td>Pruebas de Dart y widgets</td>
+</tr>
+<tr>
+<td>Carpetas de plataforma, como <code>android/</code> e <code>ios/</code></td>
+<td>Configuración e integración específicas</td>
+</tr>
+</tbody></table>
+<p>Para compilar iOS localmente se necesita macOS y Xcode. Compartir código no elimina los requisitos de compilación, firma y publicación de cada plataforma.</p>
+<h3>Primera aplicación completa</h3>
+<p>Sustituye <code>lib/main.dart</code> por este código:</p>
+<pre><code class="language-dart">import &#39;package:material_ui/material_ui.dart&#39;;
 
-        <div class="footer">
+void main() =&gt; runApp(const AulaApp());
+
+class AulaApp extends StatelessWidget {
+  const AulaApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: &#39;Aula Flutter&#39;,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+      ),
+      home: Scaffold(
+        appBar: AppBar(title: const Text(&#39;Hola, Flutter&#39;)),
+        body: const SafeArea(
+          child: Center(child: Text(&#39;Una interfaz declarativa con Flutter&#39;)),
+        ),
+      ),
+    );
+  }
+}
+</code></pre>
+<ul>
+<li><strong><code>main</code> y <code>runApp</code>:</strong> inician la aplicación. <code>=&gt;</code> es una forma corta de escribir una función que solo devuelve una expresión.</li>
+<li><strong><code>StatelessWidget</code> y <code>build</code>:</strong> <code>AulaApp</code> es un widget propio. Flutter llama a su método <code>build</code> para saber qué dibujar. <code>@override</code> indica que sustituye un método de la clase padre.</li>
+<li><strong><code>MaterialApp</code>:</strong> configura el tema, la navegación y otros servicios de una aplicación Material.</li>
+<li><strong><code>Scaffold</code>:</strong> distribuye barra superior, contenido y botón flotante.</li>
+<li><strong><code>BuildContext</code>:</strong> identifica una ubicación en el árbol. Permite consultar el tema o el navegador de los ancestros; no equivale al <code>Context</code> de Android.</li>
+<li><strong><code>super.key</code>:</strong> permite identificar el widget al actualizar el árbol; no guarda datos por sí solo.</li>
+<li><strong><code>SafeArea</code>:</strong> aplica separaciones frente a zonas del sistema, como la muesca de la cámara o la barra de estado.</li>
+<li><strong><code>const</code>:</strong> crea el widget una sola vez porque nunca cambia (sección 3).</li>
+</ul>
+<h2>Dart imprescindible</h2>
+<p>Dart se parece a Java, Kotlin, C# o TypeScript: tipos estáticos, clases, funciones y null safety. La tabla incluye la equivalencia en Kotlin como referencia.</p>
+<table>
+<thead>
+<tr>
+<th>Kotlin</th>
+<th>Dart</th>
+<th>Observación</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>val nombre = &quot;Ana&quot;</code></td>
+<td><code>final nombre = &#39;Ana&#39;;</code></td>
+<td>Referencia asignable una sola vez</td>
+</tr>
+<tr>
+<td><code>var contador = 0</code></td>
+<td><code>var contador = 0;</code></td>
+<td>Variable reasignable con tipo inferido</td>
+</tr>
+<tr>
+<td><code>String?</code></td>
+<td><code>String?</code></td>
+<td>Tipo que admite <code>null</code></td>
+</tr>
+<tr>
+<td><code>nombre ?: &quot;Sin nombre&quot;</code></td>
+<td><code>nombre ?? &#39;Sin nombre&#39;</code></td>
+<td>Alternativa si es nulo</td>
+</tr>
+<tr>
+<td><code>usuario?.nombre</code></td>
+<td><code>usuario?.nombre</code></td>
+<td>Acceso seguro</td>
+</tr>
+<tr>
+<td><code>fun sumar(a: Int, b: Int): Int</code></td>
+<td><code>int sumar(int a, int b)</code></td>
+<td>Declaración de función</td>
+</tr>
+<tr>
+<td><code>onClick = { guardar() }</code></td>
+<td><code>onPressed: () { guardar(); }</code></td>
+<td>Callback</td>
+</tr>
+<tr>
+<td><code>listOf(&quot;Ana&quot;, &quot;Luis&quot;)</code></td>
+<td><code>[&#39;Ana&#39;, &#39;Luis&#39;]</code></td>
+<td>En Dart la lista no es inmutable por defecto</td>
+</tr>
+<tr>
+<td><code>&quot;Hola $nombre&quot;</code></td>
+<td><code>&#39;Hola $nombre&#39;</code></td>
+<td>Interpolación; <code>${...}</code> para expresiones</td>
+</tr>
+</tbody></table>
+<h3>Clases y constructores de widgets</h3>
+<p>Todos los widgets de esta guía siguen el mismo patrón:</p>
+<pre><code class="language-dart">class Tarjeta extends StatelessWidget {
+  const Tarjeta({super.key, required this.titulo, this.subtitulo = &#39;&#39;});
+
+  final String titulo;
+  final String subtitulo;
+
+  @override
+  Widget build(BuildContext context) =&gt; Text(&#39;$titulo $subtitulo&#39;);
+}
+
+// Uso: const Tarjeta(titulo: &#39;Ana&#39;, subtitulo: &#39;2.º DAM&#39;)
+</code></pre>
+<ul>
+<li><strong><code>{ ... }</code> en el constructor:</strong> parámetros <strong>nombrados</strong>. Al llamar al constructor se escribe el nombre: <code>titulo: &#39;Ana&#39;</code>.</li>
+<li><strong><code>required</code>:</strong> el parámetro es obligatorio. Los demás necesitan un valor por defecto o admitir <code>null</code>.</li>
+<li><strong><code>this.titulo</code>:</strong> asigna el argumento directamente al campo <code>titulo</code>.</li>
+<li><strong><code>super.key</code>:</strong> pasa la clave opcional al constructor de la clase padre.</li>
+<li><strong>Nombres que empiezan por <code>_</code>:</strong> son privados del archivo, como <code>_ContadorState</code> en la sección 4.</li>
+</ul>
+<h3><code>final</code>, <code>const</code> y parámetros nombrados</h3>
+<pre><code class="language-dart">final ahora = DateTime.now(); // Valor obtenido durante la ejecución.
+const separacion = 16.0;     // Constante evaluable en compilación.
+
+String saludar({required String nombre, int veces = 1}) {
+  return List.filled(veces, &#39;Hola, $nombre&#39;).join(&#39;\n&#39;);
+}
+
+// Uso: saludar(nombre: &#39;Ana&#39;, veces: 2);
+</code></pre>
+<p><code>final</code> no vuelve inmutable el objeto al que apunta. <code>const</code> exige un valor constante y permite reutilizar instancias constantes. Usa constructores <code>const</code> para widgets estáticos; no se pueden usar con datos que cambian durante la ejecución.</p>
+<p>Dart tiene null safety. Evita añadir <code>!</code> indiscriminadamente: afirma que algo no es nulo y puede fallar en ejecución. <code>late</code> tampoco significa «nullable»: leer una variable <code>late</code> antes de inicializarla produce un error.</p>
+<h3>Asincronía</h3>
+<pre><code class="language-dart">Future&lt;String&gt; cargarSaludo() async {
+  await Future&lt;void&gt;.delayed(const Duration(seconds: 1));
+  return &#39;Datos cargados&#39;;
+}
+</code></pre>
+<p><code>Future&lt;T&gt;</code> representa un resultado futuro. <code>async</code> y <code>await</code> permiten esperarlo, pero no sustituyen toda la estructura de coroutines, scopes y cancelación de Kotlin. <code>await</code> no mueve automáticamente un cálculo pesado a otro hilo; para trabajo intensivo puede ser necesario un isolate.</p>
+<p>Referencias: <a href="https://dart.dev/language/variables">variables</a>, <a href="https://dart.dev/null-safety">null safety</a> y <a href="https://dart.dev/language/async">asincronía en Dart</a>.</p>
+<h2>Widgets y estado</h2>
+<ul>
+<li><strong><code>StatelessWidget</code>:</strong> no tiene un objeto <code>State</code> mutable propio. Puede reconstruirse al cambiar sus parámetros o dependencias; no significa «interfaz que nunca cambia».</li>
+<li><strong><code>StatefulWidget</code>:</strong> también es inmutable, pero crea un objeto <code>State</code> que conserva datos mientras siga asociado a la misma ubicación e identidad en el árbol.</li>
+<li><strong><code>setState</code>:</strong> modifica estado local y marca el elemento para reconstrucción. Su callback debe ser síncrono.</li>
+</ul>
+<h3>Un contador con estado</h3>
+<pre><code class="language-dart">class Contador extends StatefulWidget {
+  const Contador({super.key});
+
+  @override
+  State&lt;Contador&gt; createState() =&gt; _ContadorState();
+}
+
+class _ContadorState extends State&lt;Contador&gt; {
+  int cuenta = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton(
+      onPressed: () =&gt; setState(() =&gt; cuenta++),
+      child: Text(&#39;Pulsaciones: $cuenta&#39;),
+    );
+  }
+}
+</code></pre>
+<p><code>Contador</code> es el widget y <code>_ContadorState</code> guarda sus datos. <code>createState</code> los une: Flutter crea el <code>State</code> una vez y lo conserva mientras el widget siga en la misma posición del árbol. Al pulsar, <code>setState</code> cambia <code>cuenta</code> y avisa a Flutter de que debe volver a llamar a <code>build</code>. Si cambiaras <code>cuenta</code> sin <code>setState</code>, el número no se actualizaría en pantalla.</p>
+<p>Dentro del <code>State</code>, la propiedad <code>widget</code> da acceso a los parámetros del widget. Por ejemplo, si <code>Contador</code> recibiera <code>final String titulo;</code>, en <code>build</code> escribirías <code>widget.titulo</code>.</p>
+<details>
+<summary>Comparación con Compose (opcional)</summary><pre><code class="language-kotlin">@Composable
+fun Contador() {
+    var cuenta by remember { mutableStateOf(0) }
+    Button(onClick = { cuenta++ }) {
+        Text(&quot;Pulsaciones: $cuenta&quot;)
+    }
+}
+</code></pre>
+<p>En Compose el estado vive dentro de la función gracias a <code>remember</code>. En Flutter vive en un objeto <code>State</code> separado del widget.</p>
+</details><p>No declares <code>cuenta</code> dentro de <code>build</code>: se reiniciaría en cada ejecución. Tampoco hagas peticiones de red ni cambies estado directamente en <code>build</code>; puede ejecutarse muchas veces. Una reconstrucción no implica volver a crear o dibujar todo lo que aparece en pantalla.</p>
+<h3>Elevar el estado</h3>
+<p>Cuando dos widgets necesitan el mismo dato, se guarda en el ancestro común. <strong>Los valores bajan y los eventos suben:</strong> el padre pasa el valor actual al hijo y el hijo avisa de los cambios con un callback (una función que recibe como parámetro). Este patrón se llama elevar el estado:</p>
+<pre><code class="language-dart">class PreferenciaAvisos extends StatelessWidget {
+  const PreferenciaAvisos({
+    super.key,
+    required this.activa,
+    required this.onChanged,
+  });
+
+  final bool activa;
+  final ValueChanged&lt;bool&gt; onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile(
+      title: const Text(&#39;Recibir avisos&#39;),
+      value: activa,
+      onChanged: onChanged,
+    );
+  }
+}
+</code></pre>
+<p>El padre guarda el booleano y pasa <code>onChanged: (valor) =&gt; setState(() =&gt; avisos = valor)</code>. Así el componente es reutilizable.</p>
+<p><code>setState</code> basta para esta práctica. En aplicaciones mayores se puede separar la lógica en modelos y utilizar mecanismos como <code>ChangeNotifier</code> u otras soluciones de estado. No hay una única solución obligatoria: cada equipo elige la suya.</p>
+<p><code>State</code> no garantiza persistencia tras cerrar el proceso. Los datos duraderos requieren almacenamiento y la restauración de interfaz requiere un diseño específico.</p>
+<p>Referencia: <a href="https://docs.flutter.dev/data-and-backend/state-mgmt/declarative">estado e interfaz declarativa</a>.</p>
+<h2>Distribución: contenedores y layouts</h2>
+<p>En Flutter, el espaciado, el tamaño o el fondo no se configuran con propiedades del propio widget, sino envolviéndolo en otro widget. Flutter combina widgets de un solo hijo (<code>child</code>) y widgets con varios hijos (<code>children</code>). Por ejemplo, <code>Padding</code> recibe un hijo; <code>Column</code> recibe una lista.</p>
+<ul>
+<li><strong><code>Column</code> y <code>Row</code>:</strong> colocan sus hijos en vertical u horizontal.</li>
+<li><strong><code>Padding</code>:</strong> añade espacio alrededor de su hijo.</li>
+<li><strong><code>SizedBox</code>:</strong> fija un tamaño o deja un hueco vacío entre elementos.</li>
+<li><strong><code>Expanded</code>:</strong> hace que un hijo de <code>Row</code> o <code>Column</code> ocupe el espacio sobrante.</li>
+<li><strong><code>Stack</code>:</strong> superpone sus hijos; <code>Center</code> y <code>Align</code> colocan un hijo dentro del espacio disponible.</li>
+<li><strong><code>ColoredBox</code> y <code>Container</code>:</strong> pintan un fondo o una decoración.</li>
+</ul>
+<p><strong>Comparación con Compose (opcional):</strong> en Compose estas tareas se hacen con <code>Modifier</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Compose</th>
+<th>Flutter</th>
+<th>Precaución</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Modifier.padding(16.dp)</code></td>
+<td><code>Padding(padding: EdgeInsets.all(16), child: ...)</code></td>
+<td>El orden de anidación importa</td>
+</tr>
+<tr>
+<td><code>Modifier.size(48.dp)</code></td>
+<td><code>SizedBox(width: 48, height: 48, child: ...)</code></td>
+<td>El padre sigue imponiendo restricciones</td>
+</tr>
+<tr>
+<td><code>Modifier.fillMaxWidth()</code></td>
+<td><code>SizedBox(width: double.infinity, child: ...)</code></td>
+<td>Requiere ancho máximo acotado</td>
+</tr>
+<tr>
+<td><code>Modifier.background(...)</code></td>
+<td><code>ColoredBox</code> o decoración de <code>Container</code></td>
+<td>Elige según la decoración necesaria</td>
+</tr>
+<tr>
+<td><code>Modifier.clip(...)</code></td>
+<td><code>ClipRRect</code> o <code>ClipOval</code></td>
+<td>Recortar es distinto de dibujar un borde</td>
+</tr>
+<tr>
+<td><code>Row</code> / <code>Column</code></td>
+<td><code>Row</code> / <code>Column</code></td>
+<td>Alineación por ejes principal y transversal</td>
+</tr>
+<tr>
+<td><code>Box</code></td>
+<td><code>Stack</code>, <code>Align</code> o <code>Center</code></td>
+<td>Según superposición o alineación</td>
+</tr>
+<tr>
+<td><code>Modifier.weight(1f)</code></td>
+<td><code>Expanded(flex: 1, child: ...)</code></td>
+<td>Dentro de <code>Row</code>, <code>Column</code> o <code>Flex</code></td>
+</tr>
+<tr>
+<td>Separación fija</td>
+<td><code>SizedBox(height: 8)</code> o <code>SizedBox(width: 8)</code></td>
+<td>Según el eje</td>
+</tr>
+</tbody></table>
+<pre><code class="language-dart">Padding(
+  padding: const EdgeInsets.all(16),
+  child: Row(
+    children: [
+      const Icon(Icons.school),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: const [
+            Text(&#39;Desarrollo de aplicaciones&#39;),
+            Text(&#39;Ahora también con Flutter&#39;),
+          ],
+        ),
+      ),
+    ],
+  ),
+)
+</code></pre>
+<p>En <code>Row</code>, el eje principal es horizontal; en <code>Column</code>, vertical. <code>mainAxisAlignment</code> distribuye en el principal y <code>crossAxisAlignment</code> alinea en el transversal.</p>
+<h3>Restricciones y unidades</h3>
+<p>El padre transmite restricciones; el hijo elige un tamaño permitido; el padre lo coloca. <code>double.infinity</code> no funciona en cualquier contexto. Una lista dentro de una <code>Column</code> suele necesitar <code>Expanded</code> para recibir una altura acotada. No pongas un <code>Expanded</code> vertical dentro de un scroll de altura ilimitada.</p>
+<p>Flutter usa píxeles lógicos: se escribe <code>16</code>, sin <code>.dp</code>. <code>TextStyle(fontSize: 24)</code> también usa valores lógicos y <code>Text</code> aplica el escalado de texto del entorno. No multipliques manualmente por la densidad ni desactives el escalado para que «quepa» la interfaz.</p>
+<p>El anidamiento cambia el resultado: <code>Padding(child: ColoredBox(...))</code> deja separación fuera del fondo; <code>ColoredBox(child: Padding(...))</code> colorea también esa separación.</p>
+<p>Referencias: <a href="https://docs.flutter.dev/ui/layout">layouts</a> y <a href="https://docs.flutter.dev/ui/layout/constraints">restricciones</a>.</p>
+<hr>
+<h2>Text</h2>
+<ul>
+<li><strong>Qué es:</strong> widget que muestra una cadena de texto.</li>
+<li><strong>Uso:</strong> títulos, mensajes y etiquetas.</li>
+<li><strong>Equivalente en Compose:</strong> <code>Text</code>.</li>
+</ul>
+<h3>Parámetros principales</h3>
+<ul>
+<li><strong>Primer argumento:</strong> contenido textual; es posicional, no <code>text:</code>.</li>
+<li><strong><code>style</code>:</strong> <code>TextStyle</code> con <code>fontSize</code>, <code>fontWeight</code> y <code>color</code>.</li>
+<li><strong><code>textAlign</code>:</strong> alineación dentro del espacio disponible.</li>
+<li><strong><code>maxLines</code> y <code>overflow</code>:</strong> limitan líneas y definen el desbordamiento.</li>
+</ul>
+<pre><code class="language-dart">const Padding(
+  padding: EdgeInsets.all(16),
+  child: Text(
+    &#39;¡Bienvenidos al módulo de DAM!&#39;,
+    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+  ),
+)
+</code></pre>
+<p><strong>Resultado esperado:</strong> título en negrita, con separación y un máximo de dos líneas. Para utilizar estilos del tema: <code>Theme.of(context).textTheme.titleLarge</code>.</p>
+<h2>Icon e IconButton</h2>
+<ul>
+<li><strong>Qué es:</strong> <code>Icon</code> muestra un símbolo; <code>IconButton</code> lo convierte en una acción.</li>
+<li><strong>Uso:</strong> favoritos, búsqueda y navegación.</li>
+<li><strong>Equivalentes:</strong> <code>Icon</code> e <code>IconButton</code>.</li>
+</ul>
+<h3>Parámetros principales</h3>
+<ul>
+<li><strong>Primer argumento de <code>Icon</code>:</strong> un <code>IconData</code>, por ejemplo <code>Icons.favorite</code>.</li>
+<li><strong><code>size</code> y <code>color</code>:</strong> tamaño y color.</li>
+<li><strong><code>semanticLabel</code>:</strong> descripción del icono cuando aporta información.</li>
+<li><strong><code>onPressed</code> y <code>tooltip</code> de <code>IconButton</code>:</strong> acción y etiqueta de ayuda.</li>
+</ul>
+<pre><code class="language-dart">IconButton(
+  tooltip: &#39;Añadir a favoritos&#39;,
+  onPressed: () { /* Guardar favorito. */ },
+  icon: const Icon(Icons.favorite_border, color: Colors.red, size: 32),
+)
+</code></pre>
+<p><strong>Resultado esperado:</strong> favorito pulsable con etiqueta descriptiva. Evita duplicar innecesariamente la etiqueta del botón en su icono interior.</p>
+<p>Los <code>VectorDrawable</code> XML de Android no se cargan directamente como iconos de Flutter. <code>Icons</code> ofrece su catálogo integrado; otros formatos, como SVG, pueden requerir paquetes o conversión. No traslades automáticamente las recomendaciones sobre dependencias de iconos de Compose a Flutter.</p>
+<h2>Image</h2>
+<ul>
+<li><strong>Qué es:</strong> widget que muestra imágenes.</li>
+<li><strong>Uso:</strong> fotografías, avatares y banners.</li>
+<li><strong>Equivalente:</strong> <code>Image</code>; <code>fit</code> cumple una función similar a <code>contentScale</code>.</li>
+</ul>
+<h3>Recursos locales</h3>
+<p>Crea <code>assets/imagenes/perfil.png</code> y declara la carpeta dentro del bloque <code>flutter</code> existente en <code>pubspec.yaml</code>. Conserva el resto de su configuración y respeta la indentación:</p>
+<pre><code class="language-yaml">flutter:
+  uses-material-design: true
+  assets:
+    - assets/imagenes/
+</code></pre>
+<p>Ejecuta <code>flutter pub get</code> después de modificar la configuración. Añade una imagen llamada <code>perfil.png</code> a la carpeta indicada antes de ejecutar el ejemplo.</p>
+<pre><code class="language-dart">ClipOval(
+  child: Image.asset(
+    &#39;assets/imagenes/perfil.png&#39;,
+    width: 100,
+    height: 100,
+    fit: BoxFit.cover,
+    semanticLabel: &#39;Fotografía del alumno&#39;,
+  ),
+)
+</code></pre>
+<h3>Parámetros y comparación</h3>
+<table>
+<thead>
+<tr>
+<th>Compose</th>
+<th>Flutter</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ContentScale.Crop</code></td>
+<td><code>BoxFit.cover</code></td>
+<td>Rellena manteniendo proporción y recorta sobrante</td>
+</tr>
+<tr>
+<td><code>ContentScale.Fit</code></td>
+<td><code>BoxFit.contain</code></td>
+<td>Muestra la imagen entera; puede dejar huecos</td>
+</tr>
+<tr>
+<td><code>ContentScale.FillBounds</code></td>
+<td><code>BoxFit.fill</code></td>
+<td>Estira y puede deformar</td>
+</tr>
+<tr>
+<td><code>ContentScale.FillWidth</code></td>
+<td><code>BoxFit.fitWidth</code></td>
+<td>Ajusta por ancho</td>
+</tr>
+<tr>
+<td><code>contentDescription</code></td>
+<td><code>semanticLabel</code></td>
+<td>Describe una imagen informativa</td>
+</tr>
+<tr>
+<td>Descripción <code>null</code> para decoración</td>
+<td><code>excludeFromSemantics: true</code></td>
+<td>Excluye la imagen decorativa del árbol semántico</td>
+</tr>
+</tbody></table>
+<p><strong>Resultado esperado:</strong> avatar circular. <code>Image.network</code> carga imágenes remotas; contempla carga y errores con <code>loadingBuilder</code> y <code>errorBuilder</code>. La plataforma y las políticas del servidor también condicionan el acceso.</p>
+<p>Referencia: <a href="https://docs.flutter.dev/ui/assets/assets-and-images">recursos e imágenes</a>.</p>
+<h2>Buttons</h2>
+<ul>
+<li><strong>Qué son:</strong> widgets para ejecutar acciones.</li>
+<li><strong>Uso:</strong> guardar, confirmar o cancelar.</li>
+<li><strong>Equivalentes:</strong> <code>Button</code>, <code>OutlinedButton</code>, <code>TextButton</code> y <code>ElevatedButton</code>.</li>
+</ul>
+<h3>Parámetros principales</h3>
+<ul>
+<li><strong><code>onPressed</code>:</strong> callback; con <code>null</code> queda deshabilitado.</li>
+<li><strong><code>child</code>:</strong> contenido, normalmente un <code>Text</code>.</li>
+<li><strong><code>style</code>:</strong> personalización con <code>ButtonStyle</code> o <code>styleFrom</code>.</li>
+</ul>
+<pre><code class="language-dart">SizedBox(
+  width: double.infinity,
+  child: FilledButton(
+    onPressed: () { /* Guardar datos. */ },
+    style: FilledButton.styleFrom(
+      backgroundColor: Colors.indigo,
+      foregroundColor: Colors.white,
+    ),
+    child: const Text(&#39;Guardar datos&#39;),
+  ),
+)
+</code></pre>
+<p><strong>Resultado esperado:</strong> botón relleno que ocupa el ancho disponible. Para deshabilitar según un formulario: <code>onPressed: formularioValido ? guardar : null</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Intención</th>
+<th>Flutter</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Acción destacada con relleno</td>
+<td><code>FilledButton</code></td>
+</tr>
+<tr>
+<td>Acción con elevación</td>
+<td><code>ElevatedButton</code></td>
+</tr>
+<tr>
+<td>Acción con contorno</td>
+<td><code>OutlinedButton</code></td>
+</tr>
+<tr>
+<td>Acción de texto</td>
+<td><code>TextButton</code></td>
+</tr>
+</tbody></table>
+<h2>FloatingActionButton</h2>
+<ul>
+<li><strong>Qué es:</strong> botón destacado para la acción principal de la pantalla.</li>
+<li><strong>Uso:</strong> añadir un alumno o crear un registro.</li>
+<li><strong>Equivalente:</strong> <code>FloatingActionButton</code> dentro de <code>Scaffold</code>.</li>
+</ul>
+<h3>Parámetros principales</h3>
+<p><code>onPressed</code> ejecuta la acción; <code>tooltip</code> la describe; <code>backgroundColor</code> y <code>foregroundColor</code> controlan colores; <code>child</code> contiene el icono.</p>
+<pre><code class="language-dart">Scaffold(
+  appBar: AppBar(title: const Text(&#39;Alumnos&#39;)),
+  body: const Center(child: Text(&#39;Listado de alumnos&#39;)),
+  floatingActionButton: FloatingActionButton(
+    tooltip: &#39;Añadir alumno&#39;,
+    onPressed: () { /* Abrir formulario. */ },
+    child: const Icon(Icons.add),
+  ),
+)
+</code></pre>
+<p><strong>Resultado esperado:</strong> botón de añadir situado por <code>Scaffold</code> sobre el contenido. <code>FloatingActionButton.extended</code> permite icono y texto.</p>
+<h2>Scaffold</h2>
+<p>¿Cómo mantenemos visible el botón para añadir alumnos mientras recorremos una lista larga? <code>Scaffold</code> organiza la pantalla en zonas independientes. Solo la lista necesita desplazarse.</p>
+<h3>Cómo se reparte la pantalla</h3>
+<ul>
+<li><strong><code>appBar</code></strong> coloca la barra superior con el título y las acciones.</li>
+<li><strong><code>body</code></strong> recibe un único widget. Usa <code>ListView</code> para una lista desplazable o <code>Column</code> para apilar varios elementos.</li>
+<li><strong><code>floatingActionButton</code></strong> superpone la acción principal al contenido. Con <code>floatingActionButtonLocation</code> eliges su posición.</li>
+<li><strong><code>bottomNavigationBar</code></strong> reserva espacio para una barra inferior, como <code>NavigationBar</code>.</li>
+<li><strong><code>drawer</code></strong> añade un panel lateral. Si dejas libre el inicio de la <code>AppBar</code>, aparecerá el botón para abrirlo.</li>
+</ul>
+<p>En Jetpack Compose, el bloque de contenido de <code>Scaffold</code> recibe un <code>innerPadding</code> que debes aplicar. En Flutter, por defecto, <code>Scaffold</code> ya sitúa el <code>body</code> entre las barras. El botón flotante sí puede tapar la última fila, así que dejaremos espacio al final de la lista.</p>
+<h3>Una lista de alumnos con botón de alta</h3>
+<p>Vuelve a la primera aplicación de la guía. En <code>AulaApp</code>, sustituye todo el argumento <code>home: Scaffold(...),</code> por <code>home: const ListaAlumnos(),</code>. Añade esta clase al final de <code>lib/main.dart</code>, fuera de <code>AulaApp</code>.</p>
+<pre><code class="language-dart">class ListaAlumnos extends StatefulWidget {
+  const ListaAlumnos({super.key});
+
+  @override
+  State&lt;ListaAlumnos&gt; createState() =&gt; _ListaAlumnosState();
+}
+
+class _ListaAlumnosState extends State&lt;ListaAlumnos&gt; {
+  int total = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(&#39;Alumnos ($total)&#39;)),
+      body: SafeArea(
+        child: ListView.builder(
+          padding: const EdgeInsets.only(bottom: 88),
+          itemCount: total,
+          itemBuilder: (context, index) =&gt; ListTile(
+            leading: const Icon(Icons.person_outline),
+            title: Text(&#39;Alumno ${index + 1}&#39;),
+          ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: &#39;Añadir alumno&#39;,
+        onPressed: () =&gt; setState(() =&gt; total++),
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+</code></pre>
+<p><strong>Resultado esperado.</strong> Verás «Alumnos (3)» y tres filas. Pulsa <strong>+</strong> una vez. Al incrementar <code>total</code> dentro de <code>setState</code>, Flutter reconstruye la pantalla con el título «Alumnos (4)» y una fila nueva, «Alumno 4».</p>
+<p>Añade filas hasta llenar la pantalla y desliza hacia arriba. El título y el botón permanecen en su sitio. Los 88 píxeles lógicos de espacio inferior permiten desplazar la última fila por encima del botón. Cambia ese valor a cero y compara el resultado.</p>
+<p><strong>Al combinar ejemplos</strong>, si un fragmento ya incluye un <code>Scaffold</code>, sustituye el de la pantalla o integra sus propiedades en el que tienes. Anidar dos puede duplicar las barras y los botones.</p>
+<h2>AppBar</h2>
+<ul>
+<li><strong>Qué es:</strong> <code>AppBar</code> es la barra superior; <code>Scaffold</code> organiza la pantalla.</li>
+<li><strong>Uso:</strong> título, navegación y acciones.</li>
+<li><strong>Equivalentes:</strong> <code>TopAppBar</code> y <code>Scaffold</code>.</li>
+</ul>
+<h3>Parámetros principales</h3>
+<ul>
+<li><strong><code>title</code>:</strong> widget del título.</li>
+<li><strong><code>leading</code>:</strong> acción al inicio, similar a <code>navigationIcon</code>.</li>
+<li><strong><code>actions</code>:</strong> lista de widgets al final.</li>
+<li><strong><code>backgroundColor</code> y <code>foregroundColor</code>:</strong> colores de la barra y su contenido.</li>
+</ul>
+<pre><code class="language-dart">Scaffold(
+  appBar: AppBar(
+    title: const Text(&#39;Listado de alumnos&#39;),
+    actions: [
+      IconButton(
+        tooltip: &#39;Buscar alumno&#39;,
+        onPressed: () { /* Abrir búsqueda. */ },
+        icon: const Icon(Icons.search),
+      ),
+    ],
+  ),
+  body: const SafeArea(child: Center(child: Text(&#39;Contenido&#39;))),
+)
+</code></pre>
+<p><strong>Resultado esperado:</strong> título y búsqueda en la parte superior. Con navegación, <code>AppBar</code> puede inferir un botón de retroceso; no añadas una flecha sin una acción válida.</p>
+<h2>Badge</h2>
+<ul>
+<li><strong>Qué es:</strong> indicador superpuesto a otro widget.</li>
+<li><strong>Uso:</strong> mensajes pendientes o elementos de un carrito.</li>
+<li><strong>Equivalente:</strong> combinación <code>BadgedBox</code> y <code>Badge</code>.</li>
+</ul>
+<h3>Parámetros principales</h3>
+<p><code>label</code> contiene el contador; <code>child</code>, el widget decorado; <code>isLabelVisible</code> controla la visibilidad. <code>Badge.count</code> simplifica un contador numérico.</p>
+<pre><code class="language-dart">IconButton(
+  tooltip: &#39;Notificaciones: 3 pendientes&#39;,
+  onPressed: () { /* Abrir notificaciones. */ },
+  icon: const Badge(
+    label: Text(&#39;3&#39;),
+    child: Icon(Icons.notifications),
+  ),
+)
+</code></pre>
+<p><strong>Resultado esperado:</strong> campana con contador. Comunica su significado mediante una descripción accesible, sin depender solo del color.</p>
+<h2>Switch</h2>
+<ul>
+<li><strong>Qué es:</strong> selector binario.</li>
+<li><strong>Uso:</strong> activar avisos o preferencias.</li>
+<li><strong>Equivalente:</strong> <code>Switch</code>.</li>
+</ul>
+<h3>Parámetros principales</h3>
+<p><code>value</code> representa el estado y <code>onChanged</code> recibe el nuevo valor. El widget no actualiza por sí solo la variable del padre.</p>
+<pre><code class="language-dart">// Campo del State: bool avisos = false;
+SwitchListTile(
+  title: const Text(&#39;Recibir notificaciones&#39;),
+  value: avisos,
+  onChanged: (valor) =&gt; setState(() =&gt; avisos = valor),
+)
+</code></pre>
+<p><strong>Resultado esperado:</strong> interruptor con etiqueta y fila pulsable. <code>Switch</code> ofrece solo el control; <code>SwitchListTile</code> integra texto y selección.</p>
+<h2>TextField y TextFormField</h2>
+<ul>
+<li><strong>Qué son:</strong> campos de entrada de texto.</li>
+<li><strong>Uso:</strong> formularios y búsquedas.</li>
+<li><strong>Equivalentes:</strong> <code>TextField</code> y <code>OutlinedTextField</code>; en Flutter el borde se configura con <code>InputDecoration</code>.</li>
+</ul>
+<h3>Parámetros principales</h3>
+<ul>
+<li><strong><code>onChanged</code>:</strong> recibe el texto al editarlo.</li>
+<li><strong><code>controller</code>:</strong> permite leer y modificar texto, selección y otros datos de edición.</li>
+<li><strong><code>decoration</code>:</strong> etiqueta, ayuda, iconos y borde.</li>
+<li><strong><code>keyboardType</code>:</strong> teclado sugerido; no valida la entrada.</li>
+<li><strong><code>obscureText</code>:</strong> oculta visualmente una contraseña.</li>
+</ul>
+<pre><code class="language-dart">// Campo del State: String nombre = &#39;&#39;;
+TextField(
+  decoration: const InputDecoration(
+    labelText: &#39;Nombre completo&#39;,
+    border: OutlineInputBorder(),
+  ),
+  onChanged: (valor) =&gt; setState(() =&gt; nombre = valor),
+)
+</code></pre>
+<p><strong>Resultado esperado:</strong> campo con borde y etiqueta. A diferencia del patrón <code>value</code> / <code>onValueChange</code> de Compose, <code>TextField</code> puede gestionar internamente su edición; <code>onChanged</code> permite reflejarla en nuestro modelo.</p>
+<h3>Lee el valor del campo</h3>
+<p>Usa <code>onChanged</code> para reaccionar a lo que escribe el usuario, por ejemplo, al actualizar una búsqueda. Si necesitas leer el valor al pulsar un botón, rellenarlo desde código o limpiarlo, usa un <code>TextEditingController</code>.</p>
+<p>Guarda el controlador en <code>State</code> para reutilizarlo cuando se ejecute <code>build</code>. Llama a <code>dispose()</code> al salir de la pantalla.</p>
+<pre><code class="language-dart">// Dentro de la clase State.
+final nombreController = TextEditingController();
+
+@override
+void dispose() {
+  nombreController.dispose();
+  super.dispose();
+}
+
+// En build: TextField(controller: nombreController)
+// Para leer el valor: final nombre = nombreController.text.trim();
+// Para cambiarlo: nombreController.text = &#39;Ana García&#39;;
+// Para limpiarlo: nombreController.clear();
+</code></pre>
+<p>Si necesitas observar también las modificaciones programáticas o cambios en la selección, registra un listener con <code>nombreController.addListener(...)</code> una sola vez, por ejemplo, en <code>initState</code>. <code>onChanged</code> responde a la edición del usuario. <a href="https://api.flutter.dev/flutter/widgets/TextEditingController-class.html">Referencia de TextEditingController</a> · <a href="https://api.flutter.dev/flutter/material/TextField/onChanged.html">Referencia de onChanged</a>.</p>
+<h3>Controla el foco entre campos</h3>
+<p>Un campo tiene el foco cuando recibe lo que se escribe con el teclado. <code>autofocus: true</code> le pide a Flutter que lo enfoque al mostrarlo si todavía no hay otro campo enfocado. Para mover el foco desde un botón, asigna un <code>FocusNode</code> al campo de destino.</p>
+<pre><code class="language-dart">// Dentro de State.
+final correoFocus = FocusNode();
+
+@override
+void dispose() {
+  correoFocus.dispose();
+  super.dispose();
+}
+
+// Métodos de State. Coloca ambos widgets en la pantalla.
+Widget campoCorreo() =&gt; TextField(
+  focusNode: correoFocus,
+  keyboardType: TextInputType.emailAddress,
+  decoration: const InputDecoration(labelText: &#39;Correo electrónico&#39;),
+);
+
+Widget botonIrAlCorreo() =&gt; FilledButton(
+  onPressed: () =&gt; correoFocus.requestFocus(),
+  child: const Text(&#39;Ir al correo&#39;),
+);
+</code></pre>
+<p>Si la pantalla ya tiene un <code>dispose()</code>, añade ahí la liberación del nodo y del controlador. <code>FocusScope.of(context).unfocus()</code> permite retirar el foco cuando acabas. Para recorrer campos en orden desde el teclado, usa <code>TextInputAction.next</code>. <a href="https://api.flutter.dev/flutter/widgets/FocusNode-class.html">Referencia de FocusNode</a>.</p>
+<h3>Configura el teclado y el envío</h3>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Cuándo usarla</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>keyboardType</code></td>
+<td>Sugiere un teclado de texto, correo electrónico, número, fecha o varias líneas. Para decimales o números con signo, usa <code>TextInputType.numberWithOptions</code>.</td>
+</tr>
+<tr>
+<td><code>textInputAction</code></td>
+<td>Indica la acción del teclado, como «Siguiente», «Buscar», «Enviar» o «Hecho».</td>
+</tr>
+<tr>
+<td><code>onSubmitted</code></td>
+<td>Recibe el texto cuando el usuario pulsa la acción de fin de edición. Por ejemplo, puedes iniciar una búsqueda con el valor recibido.</td>
+</tr>
+<tr>
+<td><code>onEditingComplete</code></td>
+<td>Personaliza el fin de edición, incluido el comportamiento predeterminado del foco. Para usar el texto enviado suele bastar <code>onSubmitted</code>.</td>
+</tr>
+<tr>
+<td><code>autocorrect</code> y <code>enableSuggestions</code></td>
+<td>Controlan por separado la corrección automática y las sugerencias del teclado.</td>
+</tr>
+<tr>
+<td><code>textCapitalization</code></td>
+<td>Sugiere mayúsculas al inicio de frases (<code>sentences</code>), palabras (<code>words</code>) o en todos los caracteres (<code>characters</code>).</td>
+</tr>
+</tbody></table>
+<p>El teclado numérico facilita la escritura. Si quieres aceptar solo dígitos, incluso al pegar texto, añade un filtro de entrada. Este ejemplo requiere <code>import &#39;package:flutter/services.dart&#39;;</code>.</p>
+<pre><code class="language-dart">TextField(
+  keyboardType: TextInputType.number,
+  textInputAction: TextInputAction.done,
+  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+  maxLength: 5,
+  decoration: const InputDecoration(labelText: &#39;Código postal&#39;),
+)
+</code></pre>
+<p><code>maxLength</code> establece un límite y muestra un contador por defecto. Si el dato tiene que incluir exactamente cinco dígitos, comprueba también la longitud al validar el formulario. <a href="https://api.flutter.dev/flutter/services/TextInputAction.html">Referencia de TextInputAction</a> · <a href="https://api.flutter.dev/flutter/material/TextField/inputFormatters.html">Referencia de inputFormatters</a>.</p>
+<h3>Ajusta el tamaño y la apariencia</h3>
+<p>Para una descripción que crezca al escribir, fija <code>minLines</code> y <code>maxLines</code>. Con <code>minLines: 2, maxLines: 5</code> empieza en dos líneas, crece hasta cinco y después permite desplazarse dentro del campo. Si el diseño admite un alto variable sin fijar un máximo de líneas, usa <code>maxLines: null</code>.</p>
+<pre><code class="language-dart">const TextField(
+  minLines: 2,
+  maxLines: 5,
+  keyboardType: TextInputType.multiline,
+  textCapitalization: TextCapitalization.sentences,
+  decoration: InputDecoration(
+    labelText: &#39;Descripción&#39;,
+    hintText: &#39;Resume tu propuesta&#39;,
+    helperText: &#39;Puedes usar varias líneas&#39;,
+    prefixIcon: Icon(Icons.notes),
+    border: OutlineInputBorder(),
+  ),
+)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Qué cambia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>labelText</code>, <code>hintText</code>, <code>helperText</code></td>
+<td>La etiqueta identifica el campo y suele flotar al editar. El indicio propone qué escribir cuando el campo está vacío. El texto auxiliar aparece debajo.</td>
+</tr>
+<tr>
+<td><code>icon</code>, <code>prefixIcon</code>, <code>suffixIcon</code></td>
+<td><code>icon</code> se coloca fuera del borde. Los otros dos se colocan dentro, al inicio o al final. Para texto o widgets junto al valor usa <code>prefixText</code>, <code>suffixText</code>, <code>prefix</code> o <code>suffix</code>.</td>
+</tr>
+<tr>
+<td><code>border</code>, <code>labelStyle</code>, <code>hintStyle</code></td>
+<td>Definen el contorno y el estilo de la etiqueta y del indicio. Con <code>decoration: null</code> el campo prescinde de la decoración y de su espacio asociado.</td>
+</tr>
+<tr>
+<td><code>textAlign</code>, <code>style</code></td>
+<td>Alinean y dan estilo al texto que escribe el usuario.</td>
+</tr>
+<tr>
+<td><code>cursorColor</code>, <code>cursorWidth</code>, <code>cursorRadius</code></td>
+<td>Ajustan el color, el ancho y la forma del cursor.</td>
+</tr>
+</tbody></table>
+<p>Para una contraseña usa <code>obscureText: true</code> en un campo de una línea. Puedes añadir <code>autocorrect: false</code> y <code>enableSuggestions: false</code> para ajustar el teclado. <a href="https://api.flutter.dev/flutter/material/TextField-class.html">Referencia de TextField</a> · <a href="https://api.flutter.dev/flutter/material/InputDecoration-class.html">Referencia de InputDecoration</a>.</p>
+<h3>Valida con TextFormField</h3>
+<p>Dentro de <code>Form</code>, usa <code>TextFormField</code> y devuelve un mensaje desde <code>validator</code> cuando el valor sea inválido o <code>null</code> cuando sea válido. Al llamar a <code>FormState.validate()</code>, Flutter ejecuta los validadores y muestra sus mensajes. La práctica final muestra ese flujo con un formulario completo.</p>
+<p><strong>Lecturas.</strong> Artículo original de <strong>Deven Joshi</strong> y traducción al español de <strong>Rurick Maqueo</strong>, publicado en Medium como <strong>Rurick M. Poisot</strong>. <a href="https://medium.com/comunidad-flutter/flutter-textfield-una-vista-detallada-1833c4488785">Flutter TextField Una Vista Detallada</a> · <a href="https://medium.com/flutter-community/a-deep-dive-into-flutter-textfields-f0e676aaab7a">A Deep Dive Into Flutter TextField</a>.</p>
+<h2>Card</h2>
+<ul>
+<li><strong>Qué es:</strong> contenedor Material para agrupar información.</li>
+<li><strong>Uso:</strong> ficha de alumno, producto o noticia.</li>
+<li><strong>Equivalente:</strong> <code>Card</code>.</li>
+</ul>
+<h3>Parámetros principales</h3>
+<p><code>child</code> contiene la información; <code>elevation</code> controla elevación; <code>shape</code> configura el contorno; <code>margin</code> separa la tarjeta de su entorno. Para espacio interior añade <code>Padding</code>.</p>
+<pre><code class="language-dart">const Card(
+  elevation: 2,
+  child: Padding(
+    padding: EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(&#39;Ana García&#39;, style: TextStyle(fontWeight: FontWeight.bold)),
+        SizedBox(height: 8),
+        Text(&#39;2.º de DAM&#39;),
+      ],
+    ),
+  ),
+)
+</code></pre>
+<p><strong>Resultado esperado:</strong> ficha con nombre y curso. Para una tarjeta interactiva combina <code>Card</code> e <code>InkWell</code> con <code>onTap</code>; comprueba el recorte del efecto si personalizas su forma.</p>
+<h2>ProgressIndicator</h2>
+<ul>
+<li><strong>Qué es:</strong> indicador de una operación en curso.</li>
+<li><strong>Uso:</strong> carga o subida de datos.</li>
+<li><strong>Equivalentes:</strong> <code>CircularProgressIndicator</code> y <code>LinearProgressIndicator</code>.</li>
+</ul>
+<h3>Parámetros principales</h3>
+<p><code>value: null</code> indica progreso indeterminado; un valor entre <code>0.0</code> y <code>1.0</code> representa una fracción conocida. <code>semanticsLabel</code> y <code>semanticsValue</code> ayudan a comunicarlo a lectores de pantalla.</p>
+<pre><code class="language-dart">const Column(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    CircularProgressIndicator(semanticsLabel: &#39;Cargando alumnos&#39;),
+    SizedBox(height: 16),
+    LinearProgressIndicator(
+      value: 0.65,
+      semanticsLabel: &#39;Subiendo archivo&#39;,
+      semanticsValue: &#39;65 por ciento&#39;,
+    ),
+  ],
+)
+</code></pre>
+<p><strong>Resultado esperado:</strong> círculo de espera y barra al 65 %. No inventes un porcentaje si la operación no proporciona progreso medible.</p>
+<h2>Checkbox</h2>
+<ul>
+<li><strong>Qué es:</strong> casilla de selección independiente.</li>
+<li><strong>Uso:</strong> aceptar condiciones o marcar varias opciones.</li>
+<li><strong>Equivalente:</strong> <code>Checkbox</code>.</li>
+</ul>
+<h3>Parámetros principales</h3>
+<p><code>value</code> indica selección; <code>onChanged</code> recibe un <code>bool?</code>. Con <code>tristate: true</code> también se permite el estado nulo. Para un modelo binario podemos resolver el nullable con <code>?? false</code>.</p>
+<pre><code class="language-dart">// Campo del State: bool aceptado = false;
+CheckboxListTile(
+  title: const Text(&#39;Acepto los términos&#39;),
+  value: aceptado,
+  controlAffinity: ListTileControlAffinity.leading,
+  onChanged: (valor) =&gt; setState(() =&gt; aceptado = valor ?? false),
+)
+</code></pre>
+<p><strong>Resultado esperado:</strong> casilla con texto y fila interactiva. Igual que en Compose, <code>Checkbox</code> aislado no incluye una etiqueta; <code>CheckboxListTile</code> evita construir manualmente la fila.</p>
+<h2>Radio y RadioGroup</h2>
+<ul>
+<li><strong>Qué son:</strong> opciones excluyentes de un mismo grupo.</li>
+<li><strong>Uso:</strong> seleccionar turno o modalidad.</li>
+<li><strong>Equivalente:</strong> varios <code>RadioButton</code> controlados por una selección.</li>
+</ul>
+<h3>Parámetros principales</h3>
+<p>En la API actual, <code>RadioGroup&lt;T&gt;</code> centraliza <code>groupValue</code> y <code>onChanged</code>; cada <code>Radio</code> o <code>RadioListTile</code> declara su <code>value</code>. El tipo genérico debe coincidir en todo el grupo.</p>
+<pre><code class="language-dart">// Campo del State: String turno = &#39;mañana&#39;;
+RadioGroup&lt;String&gt;(
+  groupValue: turno,
+  onChanged: (valor) {
+    if (valor != null) {
+      setState(() =&gt; turno = valor);
+    }
+  },
+  child: const Column(
+    children: [
+      RadioListTile&lt;String&gt;(value: &#39;mañana&#39;, title: Text(&#39;Mañana&#39;)),
+      RadioListTile&lt;String&gt;(value: &#39;tarde&#39;, title: Text(&#39;Tarde&#39;)),
+    ],
+  ),
+)
+</code></pre>
+<p><strong>Resultado esperado:</strong> seleccionar un turno desmarca el otro. Este ejemplo requiere Flutter 3.35 o posterior, que incluye <code>RadioGroup</code>. Los tutoriales antiguos pasan <code>groupValue</code> y <code>onChanged</code> a cada radio, un enfoque deprecado en versiones recientes. Consulta la <a href="https://docs.flutter.dev/release/breaking-changes/radio-api-redesign">migración oficial</a>.</p>
+<h2>DatePicker</h2>
+<ul>
+<li><strong>Qué es:</strong> selector de fecha, normalmente mostrado como diálogo.</li>
+<li><strong>Uso:</strong> reservas, cumpleaños o fechas de matrícula.</li>
+<li><strong>Equivalente:</strong> <code>DatePicker</code> dentro de un diálogo. Flutter también ofrece <code>CalendarDatePicker</code> para integrarlo en la pantalla.</li>
+</ul>
+<h3>Parámetros principales</h3>
+<p><code>showDatePicker</code> recibe <code>context</code>, <code>firstDate</code>, <code>lastDate</code> e <code>initialDate</code>. La fecha inicial debe estar dentro del intervalo. Devuelve <code>Future&lt;DateTime?&gt;</code>: <code>null</code> significa cancelación.</p>
+<pre><code class="language-dart">// Campo del State: DateTime? fecha;
+// Método de la clase State:
+Future&lt;void&gt; elegirFecha() async {
+  final elegida = await showDatePicker(
+    context: context,
+    initialDate: fecha ?? DateTime(2026, 9, 1),
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2035, 12, 31),
+  );
+  if (!mounted || elegida == null) return;
+  setState(() =&gt; fecha = elegida);
+}
+
+// Widget: FilledButton(onPressed: elegirFecha, child: const Text(&#39;Elegir fecha&#39;))
+</code></pre>
+<p><strong>Resultado esperado:</strong> diálogo con calendario; al confirmar se guarda la fecha. Tras el <code>await</code>, <code>mounted</code> comprueba que este <code>State</code> sigue en el árbol antes de actualizarlo.</p>
+<p>Compose expone la selección mediante su estado del picker; aquí recibimos un resultado asíncrono. Para fechas de calendario no conviertas automáticamente a UTC sin decidir cómo se guardarán y mostrarán.</p>
+<h2>TimePickerDialog</h2>
+<ul>
+<li><strong>Qué es:</strong> diálogo para elegir una hora.</li>
+<li><strong>Uso:</strong> alarmas o tutorías.</li>
+<li><strong>Equivalente:</strong> <code>TimePicker</code> alojado en un diálogo.</li>
+</ul>
+<h3>Parámetros principales</h3>
+<p><code>showTimePicker</code> recibe <code>context</code> e <code>initialTime</code>. Devuelve <code>Future&lt;TimeOfDay?&gt;</code>; cancelar devuelve <code>null</code>.</p>
+<pre><code class="language-dart">// Campo del State: TimeOfDay? hora;
+// Método de la clase State:
+Future&lt;void&gt; elegirHora() async {
+  final elegida = await showTimePicker(
+    context: context,
+    initialTime: hora ?? const TimeOfDay(hour: 12, minute: 30),
+  );
+  if (!mounted || elegida == null) return;
+  setState(() =&gt; hora = elegida);
+}
+
+// En build: Text(hora?.format(context) ?? &#39;Sin hora seleccionada&#39;)
+</code></pre>
+<p><strong>Resultado esperado:</strong> selector de hora según la configuración correspondiente del entorno. <code>TimeOfDay</code> representa hora y minuto, no una fecha completa ni una zona horaria.</p>
+<p>Los textos que escribimos pueden estar en español mientras los controles del framework estén en otro idioma. Para localizar la aplicación configura <code>flutter_localizations</code>, <code>localizationsDelegates</code> y <code>supportedLocales</code> siguiendo la <a href="https://docs.flutter.dev/ui/internationalization">guía de internacionalización</a>.</p>
+<hr>
+<h2>Listas y navegación</h2>
+<h3>ListView.builder frente a LazyColumn</h3>
+<p>Construye elementos bajo demanda, útil para listados largos:</p>
+<pre><code class="language-dart">// Campo de la clase State (o de un StatelessWidget, si la lista no cambia):
+final alumnos = [&#39;Ana&#39;, &#39;Luis&#39;, &#39;Marta&#39;];
+
+// Dentro de build, como body del Scaffold:
+ListView.builder(
+  itemCount: alumnos.length,
+  itemBuilder: (context, index) {
+    return ListTile(
+      leading: const Icon(Icons.person),
+      title: Text(alumnos[index]),
+    );
+  },
+)
+</code></pre>
+<p>Si está dentro de una <code>Column</code>, normalmente envuélvelo en <code>Expanded</code>. Para listas editables añade claves basadas en un identificador estable, no en el índice ni en un nombre que pueda repetirse.</p>
+<h3>Navegar a otra pantalla</h3>
+<p>Para dos pantallas sencillas podemos empezar con <code>Navigator.push</code> y <code>Navigator.pop</code>:</p>
+<pre><code class="language-dart">// Desde un onPressed, con un context bajo MaterialApp:
+Navigator.of(context).push(
+  MaterialPageRoute&lt;void&gt;(
+    builder: (context) =&gt; Scaffold(
+      appBar: AppBar(title: const Text(&#39;Detalle del alumno&#39;)),
+      body: const Center(child: Text(&#39;Información del alumno&#39;)),
+    ),
+  ),
+);
+
+// Para volver desde el detalle: Navigator.of(context).pop();
+</code></pre>
+<p><code>push</code> apila una pantalla nueva sobre la actual y <code>pop</code> la retira para volver. Para enlaces profundos, URL de navegador y navegación compleja estudia <code>Router</code> o una solución como <code>go_router</code>.</p>
+<p>Referencia: <a href="https://docs.flutter.dev/ui/navigation">navegación y rutas</a>.</p>
+<h2>Práctica guiada: ficha de matrícula</h2>
+<p><strong>Objetivo:</strong> reunir entrada de texto, validación, selección, estado, tarjetas y mensajes. Este programa es independiente de los fragmentos anteriores, no necesita imágenes ni paquetes adicionales y se puede copiar completo a <code>lib/main.dart</code>.</p>
+<pre><code class="language-dart">import &#39;package:material_ui/material_ui.dart&#39;;
+
+void main() =&gt; runApp(const AulaApp());
+
+class AulaApp extends StatelessWidget {
+  const AulaApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: &#39;Matrícula DAM&#39;,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+      ),
+      home: const MatriculaPage(),
+    );
+  }
+}
+
+class MatriculaPage extends StatefulWidget {
+  const MatriculaPage({super.key});
+
+  @override
+  State&lt;MatriculaPage&gt; createState() =&gt; _MatriculaPageState();
+}
+
+class _MatriculaPageState extends State&lt;MatriculaPage&gt; {
+  final _formKey = GlobalKey&lt;FormState&gt;();
+  String _nombre = &#39;&#39;;
+  bool _avisos = true;
+  bool _aceptado = false;
+  int _matriculas = 0;
+
+  void _guardar() {
+    final valido = _formKey.currentState?.validate() ?? false;
+    if (!valido || !_aceptado) return;
+
+    setState(() =&gt; _matriculas++);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(&#39;Matrícula registrada: ${_nombre.trim()}&#39;)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(&#39;Matrícula DAM&#39;),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 20),
+            child: Semantics(
+              label: &#39;$_matriculas matrículas registradas&#39;,
+              excludeSemantics: true,
+              child: Badge(
+                isLabelVisible: _matriculas &gt; 0,
+                label: Text(&#39;$_matriculas&#39;),
+                child: const Icon(Icons.school),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  &#39;Ficha del alumno&#39;,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  decoration: const InputDecoration(
+                    labelText: &#39;Nombre completo&#39;,
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (valor) =&gt; setState(() =&gt; _nombre = valor),
+                  validator: (valor) {
+                    if (valor == null || valor.trim().isEmpty) {
+                      return &#39;Introduce el nombre del alumno&#39;;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                SwitchListTile(
+                  title: const Text(&#39;Recibir avisos del curso&#39;),
+                  value: _avisos,
+                  onChanged: (valor) =&gt; setState(() =&gt; _avisos = valor),
+                ),
+                CheckboxListTile(
+                  title: const Text(&#39;Acepto las condiciones de matrícula&#39;),
+                  value: _aceptado,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  onChanged: (valor) {
+                    setState(() =&gt; _aceptado = valor ?? false);
+                  },
+                ),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _nombre.trim().isEmpty
+                              ? &#39;Alumno sin nombre&#39;
+                              : _nombre.trim(),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(_avisos ? &#39;Avisos activados&#39; : &#39;Avisos desactivados&#39;),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: _aceptado ? _guardar : null,
+                  icon: const Icon(Icons.save),
+                  label: const Text(&#39;Registrar matrícula&#39;),
+                ),
+                if (!_aceptado) ...[
+                  const SizedBox(height: 8),
+                  const Text(
+                    &#39;Acepta las condiciones para habilitar el registro.&#39;,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+</code></pre>
+<h3>Piezas nuevas en esta práctica</h3>
+<ul>
+<li><strong><code>Form</code> y <code>GlobalKey&lt;FormState&gt;</code>:</strong> <code>Form</code> agrupa los campos. La clave da acceso a su estado para llamar a <code>validate()</code>, que ejecuta todos los <code>validator</code>.</li>
+<li><strong><code>ScaffoldMessenger</code> y <code>SnackBar</code>:</strong> muestran un mensaje temporal en la parte inferior de la pantalla.</li>
+<li><strong><code>SingleChildScrollView</code>:</strong> permite desplazar el formulario cuando no cabe, por ejemplo al abrir el teclado.</li>
+<li><strong><code>Semantics</code>:</strong> da al badge una descripción para lectores de pantalla. <code>excludeSemantics: true</code> evita que también se lea el número suelto.</li>
+<li><strong><code>FilledButton.icon</code>:</strong> variante de <code>FilledButton</code> con icono y texto.</li>
+<li><strong><code>if (...) ...[ ]</code> dentro de <code>children</code>:</strong> incluye esos widgets solo cuando se cumple la condición. Los tres puntos insertan los elementos de la lista.</li>
+</ul>
+<h3>Comportamiento de la aplicación</h3>
+<ol>
+<li>El nombre actualiza la tarjeta al escribir: cambia el estado y se reconstruye la interfaz.</li>
+<li>El interruptor actualiza el resumen de avisos.</li>
+<li>El botón permanece deshabilitado hasta aceptar las condiciones.</li>
+<li>Registrar un nombre vacío muestra el mensaje del <code>validator</code>; devolver <code>null</code> significa que el campo es válido.</li>
+<li>Un registro válido incrementa el badge y muestra un <code>SnackBar</code>.</li>
+<li>El formulario puede desplazarse al reducir la ventana o mostrar el teclado.</li>
+</ol>
+<p>El registro es una simulación en memoria: cada pulsación válida aumenta el contador y no escribe en una base de datos.</p>
+<h3>Ampliaciones propuestas</h3>
+<ol>
+<li>Añadir turno con <code>RadioGroup</code> y mostrarlo en la tarjeta.</li>
+<li>Añadir fecha y hora de tutoría con los selectores anteriores.</li>
+<li>Extraer la tarjeta a un <code>StatelessWidget</code> que reciba datos por constructor.</li>
+<li>Crear una lista de matrículas con identificadores estables y <code>ListView.builder</code>.</li>
+<li>Implementar pantalla de detalle y navegación de vuelta.</li>
+<li>Simular carga con <code>Future.delayed</code>, deshabilitar el botón durante la espera y mostrar progreso. Comprobar <code>mounted</code> tras el <code>await</code>.</li>
+</ol>
+<h2>Flutter frente a Jetpack Compose: ventajas e inconvenientes</h2>
+<p>La comparación se centra en <strong>Flutter y Jetpack Compose para Android</strong>. <strong>Compose Multiplatform</strong> permite compartir interfaces en otras plataformas y debe evaluarse por separado; no sería correcto afirmar que toda la familia Compose está limitada a Android.</p>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Flutter</th>
+<th>Jetpack Compose para Android</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Lenguaje</td>
+<td>Dart; añade un lenguaje al aprendizaje</td>
+<td>Kotlin; reutiliza el conocimiento previo</td>
+</tr>
+<tr>
+<td>Destinos</td>
+<td>SDK orientado a móvil, web y escritorio</td>
+<td>Toolkit para Android; para compartir UI se estudia Compose Multiplatform</td>
+</tr>
+<tr>
+<td>Interfaz</td>
+<td>Motor de renderizado y widgets propios; admite integración de vistas nativas</td>
+<td>UI declarativa integrada con Android</td>
+</tr>
+<tr>
+<td>Acceso a la plataforma</td>
+<td>Plugins y código específico mediante canales u otros mecanismos</td>
+<td>Acceso directo a las API de Android desde Kotlin</td>
+</tr>
+<tr>
+<td>Diseño</td>
+<td>Facilita compartir diseño; ofrece widgets Material y Cupertino</td>
+<td>Material y personalización en el ecosistema Android</td>
+</tr>
+<tr>
+<td>Distribución</td>
+<td>Árbol de widgets, restricciones y contenedores</td>
+<td>Composables, restricciones y <code>Modifier</code></td>
+</tr>
+<tr>
+<td>Estado local</td>
+<td><code>State</code> y <code>setState</code>, entre otras herramientas</td>
+<td>Estado observable y recomposición</td>
+</tr>
+<tr>
+<td>Iteración</td>
+<td>Hot reload para muchos cambios de Dart en desarrollo</td>
+<td>Previews y herramientas de actualización de Android Studio, según versión y cambio</td>
+</tr>
+<tr>
+<td>Dependencias</td>
+<td>Paquetes de pub.dev; verificar soporte por plataforma</td>
+<td>Librerías Kotlin/Android; verificar compatibilidad y mantenimiento</td>
+</tr>
+<tr>
+<td>Rendimiento</td>
+<td>Depende de construcción, layout, pintura, datos y plataforma</td>
+<td>Depende de recomposición, layout, dibujo, datos y dispositivo</td>
+</tr>
+</tbody></table>
+<h3>Ventajas prácticas de Flutter</h3>
+<ul>
+<li><strong>Compartir interfaz y lógica:</strong> puede reducir duplicación cuando se necesitan varias plataformas con una experiencia común.</li>
+<li><strong>Control visual:</strong> facilita interfaces personalizadas y animaciones coherentes entre destinos.</li>
+<li><strong>Iteración rápida:</strong> hot reload permite revisar muchos cambios conservando estado, dentro de sus límites.</li>
+<li><strong>Transferencia de conocimientos:</strong> composición, estado elevado y callbacks resultan familiares para quien conoce Compose.</li>
+</ul>
+<h3>Inconvenientes y costes de Flutter</h3>
+<ul>
+<li><strong>Aprendizaje adicional:</strong> Dart, restricciones, ciclo de vida, herramientas y empaquetado por plataforma.</li>
+<li><strong>Integración específica:</strong> algunas funciones necesitan un plugin mantenido o código Kotlin/Swift; no todos los paquetes cubren los mismos destinos.</li>
+<li><strong>Tamaño y recursos:</strong> incluir motor y recursos tiene costes; mide compilaciones de producción equivalentes antes de decidir.</li>
+<li><strong>Adaptación:</strong> compartir widgets no resuelve automáticamente accesibilidad, teclado, ratón, permisos, navegación ni convenciones de cada sistema.</li>
+<li><strong>Mantenimiento:</strong> una actualización común puede afectar varios destinos; hay que probar cada uno.</li>
+</ul>
+<h3>Cuándo elegir cada opción</h3>
+<ul>
+<li><strong>Solo Android y mucha integración con el sistema:</strong> Compose suele encajar por el acceso directo al ecosistema y al código Kotlin existente.</li>
+<li><strong>Android e iOS con diseño común y equipo compartido:</strong> Flutter puede reducir duplicación si los plugins y requisitos de cada plataforma encajan.</li>
+<li><strong>Equipo con una base importante en Kotlin que quiere compartir UI:</strong> evaluar también Compose Multiplatform.</li>
+<li><strong>Web orientada a documentos y posicionamiento en buscadores:</strong> evaluar tecnologías web convencionales antes de asumir que compartir toda la UI con Flutter compensa.</li>
+</ul>
+<p>No hay un ganador universal de rendimiento o productividad. Implementa una pantalla representativa y mide en dispositivos objetivo con modos de producción o perfilado adecuados; debug no sirve para clasificar tecnologías.</p>
+<p>Fuentes: <a href="https://docs.flutter.dev/resources/architectural-overview">arquitectura de Flutter</a>, <a href="https://docs.flutter.dev/platform-integration/platform-channels">canales de plataforma</a>, <a href="https://docs.flutter.dev/tools/hot-reload">hot reload y sus límites</a>, <a href="https://developer.android.com/compose">Compose en Android</a> y <a href="https://www.jetbrains.com/compose-multiplatform/">Compose Multiplatform</a>.</p>
+<h2>Errores frecuentes (sobre todo si vienes de Compose)</h2>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Motivo y corrección</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Buscar <code>Modifier</code> en todos los widgets</td>
+<td>Combinar parámetros y contenedores</td>
+</tr>
+<tr>
+<td>Cambiar una variable y esperar una actualización</td>
+<td>Utilizar <code>setState</code> o el mecanismo observable elegido</td>
+</tr>
+<tr>
+<td>Guardar estado dentro de <code>build</code></td>
+<td>Moverlo al objeto <code>State</code> o a un modelo externo</td>
+</tr>
+<tr>
+<td>Creer que <code>StatelessWidget</code> no se reconstruye</td>
+<td>También responde a parámetros y dependencias</td>
+</tr>
+<tr>
+<td>Crear un controlador en cada <code>build</code></td>
+<td>Crearlo una vez en <code>State</code> y liberarlo en <code>dispose</code></td>
+</tr>
+<tr>
+<td>Ejecutar peticiones desde <code>build</code></td>
+<td>Iniciarlas en el ciclo de vida o como respuesta a eventos</td>
+</tr>
+<tr>
+<td>Actualizar estado tras desmontar la pantalla</td>
+<td>Comprobar <code>mounted</code> tras una espera y cancelar recursos cuando proceda</td>
+</tr>
+<tr>
+<td>Usar <code>Expanded</code> dentro de un scroll vertical</td>
+<td>Revisar restricciones: ese eje no tiene altura máxima finita</td>
+</tr>
+<tr>
+<td>Texto largo en un <code>Row</code> sin espacio flexible</td>
+<td>Usar <code>Expanded</code> o <code>Flexible</code> según el diseño</td>
+</tr>
+<tr>
+<td>Esperar que hot reload reinicie todo</td>
+<td>No vuelve a ejecutar <code>main</code> ni <code>initState</code>; algunos cambios requieren reinicio</td>
+</tr>
+<tr>
+<td>Copiar <code>.dp</code>, <code>.sp</code> o <code>R.drawable</code></td>
+<td>Usar unidades lógicas y recursos de <code>pubspec.yaml</code></td>
+</tr>
+<tr>
+<td>Suponer que una UI compartida se adapta sola</td>
+<td>Probar tamaños, accesibilidad e interacciones por destino</td>
+</tr>
+</tbody></table>
+<h2>Repaso</h2>
+<p>Repasa los siguientes conceptos:</p>
+<ul>
+<li>La diferencia entre el widget inmutable y su objeto <code>State</code>.</li>
+<li>Qué hace <code>setState</code> y por qué cambiar una variable sin él no actualiza la pantalla.</li>
+<li>Cómo conseguir espaciado, tamaño y fondo anidando widgets.</li>
+<li>Por qué una lista en una columna necesita altura acotada.</li>
+<li>Cómo se deshabilita un botón y quién actualiza un <code>Switch</code>.</li>
+<li>Qué ocurre al cancelar un selector de fecha.</li>
+<li>Qué código se comparte y qué trabajo sigue siendo específico de plataforma.</li>
+</ul>
+<p>Para comprobar el proyecto: ejecutar <code>flutter analyze</code>, abrir la aplicación y recorrer los seis comportamientos de la práctica. Revisar también ventana estrecha, texto ampliado y accesibilidad. Si se conserva el test de <code>flutter create</code>, habrá que adaptarlo a esta pantalla: el contador de la plantilla ya no existe.</p>
+<h2>Referencias de consulta</h2>
+<ul>
+<li><a href="https://api.flutter.dev/flutter/material/Scaffold-class.html">Scaffold en Flutter</a>.</li>
+<li><a href="https://docs.flutter.dev/ui/widgets">Catálogo oficial de widgets</a>.</li>
+<li><a href="https://api.flutter.dev/flutter/material/material-library.html">Referencia de componentes Material</a>.</li>
+<li><a href="https://docs.flutter.dev/learn/pathway/tutorial">Tutorial oficial de Flutter</a>.</li>
+<li><a href="https://dart.dev/language">Lenguaje Dart</a>.</li>
+</ul>
+                <!-- contenido:fin -->
+            </article>
         </div>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/kotlin.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/dart.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/yaml.min.js"></script>
+    <footer class="site-footer">
+        <nav aria-label="Enlaces del sitio">
+            <a href="../../">Inicio</a>
+            <a href="../../tutoriales/">Tutoriales</a>
+            <a href="https://github.com/Davavico22" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://ko-fi.com/dvalvic" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        </nav>
+        <p>© 2026 David Valdivia Vico</p>
+    </footer>
+
+    <script src="../../js/vendor/marked.umd.js"></script>
+    <script src="../../js/vendor/highlight/highlight.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/kotlin.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/dart.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/yaml.min.js"></script>
     <script src="../../js/render-markdown.js"></script>
 </body>
 </html>

@@ -60,10 +60,10 @@ En Android puedes revisar los cambios en `android/app/src/main/res/`. En iOS, re
 
 ## Da paso a la primera pantalla de Flutter
 
-Si estás trabajando en un proyecto de prueba, sustituye `lib/main.dart` por este ejemplo. Sigue el tema del sistema y usa para la primera pantalla el mismo color de fondo que la splash. Así puedes comprobar la transición a «Mis notas».
+Si estás trabajando en un proyecto de prueba, sustituye `lib/main.dart` por este ejemplo. Sigue el tema del sistema y usa para la primera pantalla el mismo color de fondo que la splash. Así puedes comprobar la transición a «Mis notas». Importa los widgets Material desde `material_ui`; si tu proyecto no tiene ese paquete, añádelo con `flutter pub add material_ui`.
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const NotasApp());

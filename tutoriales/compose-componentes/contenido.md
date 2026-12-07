@@ -1,6 +1,142 @@
 # Componentes Fundamentales de Jetpack Compose
 
-Esta guía de estudio detalla los elementos principales que utilizaremos para construir interfaces declarativas en Android. 
+Esta guía de estudio detalla los elementos principales que utilizaremos para construir interfaces declarativas en Android. Si nunca has usado Compose, empieza por la primera sección: explica las piezas que aparecen en todos los ejemplos.
+
+## Fundamentos de Compose
+
+En Compose describes la interfaz con funciones de Kotlin. No creas vistas ni las modificas a mano: escribes cómo debe verse la pantalla para el estado actual y Compose la vuelve a dibujar cuando ese estado cambia.
+
+```text
+Estado actual → funciones @Composable → interfaz → el usuario interactúa → nuevo estado
+```
+
+### Crea y ejecuta un proyecto
+
+En Android Studio, elige **New Project → Empty Activity** con Kotlin y Kotlin DSL, y pulsa **Run** con un emulador abierto. La plantilla genera estos archivos:
+
+| Archivo | Para qué sirve |
+| --- | --- |
+| `MainActivity.kt` | Punto de entrada. `setContent { ... }` indica qué interfaz de Compose se muestra. |
+| `ui/theme/Theme.kt` | Define el tema de la app, una función con un nombre como `MiAppTheme`. |
+| `res/` | Recursos: imágenes en `drawable/`, textos en `values/strings.xml` y el tema XML en `values/themes.xml`. |
+| `app/build.gradle.kts` | Dependencias del módulo. Después de cambiarlo, pulsa **Sync Now**. |
+
+Copia cada ejemplo de esta guía en `MainActivity.kt`, fuera de la clase, o en un archivo `.kt` nuevo del mismo paquete. Después llámalo desde `setContent`:
+
+```kotlin
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MiAppTheme {         // Usa el nombre del tema de tu plantilla.
+                Saludo("Ana")    // El ejemplo que quieres probar.
+            }
+        }
+    }
+}
+```
+
+Cuando falte un import, coloca el cursor sobre el nombre en rojo y pulsa **Alt+Enter** (**Option+Enter** en macOS). Si Android Studio ofrece dos opciones, elige la de `androidx.compose.material3`, no la de `androidx.compose.material`.
+
+### Funciones @Composable
+
+Una función con la anotación `@Composable` describe un trozo de interfaz. No devuelve nada: los componentes que llama dentro, como `Text` o `Button`, son los que aparecen en pantalla. Solo se puede llamar desde otra función `@Composable`, y por convención su nombre empieza en mayúscula.
+
+```kotlin
+@Composable
+fun Saludo(nombre: String) {
+    Text("¡Hola, $nombre!")
+}
+```
+
+Para ver el resultado sin ejecutar la app, añade una vista previa y abre el modo **Split** del editor:
+
+```kotlin
+@Preview(showBackground = true)
+@Composable
+fun SaludoPreview() {
+    Saludo("Ana")
+}
+```
+
+### Lambdas y bloques de contenido
+
+Muchos parámetros reciben una lambda de Kotlin, es decir, un bloque de código entre llaves. Algunas son acciones, como `onClick = { ... }`. Otras son el contenido del componente. Cuando el último parámetro es una lambda, Kotlin permite escribirla fuera de los paréntesis:
+
+```kotlin
+Button(onClick = { /* Acción al pulsar */ }) {
+    Text("Guardar")   // Contenido del botón.
+}
+```
+
+Si una lambda recibe un único valor, puedes llamarlo `it` o darle un nombre: `{ nuevoTexto -> nombre = nuevoTexto }`.
+
+### Modifier
+
+`Modifier` ajusta tamaño, márgenes, fondo, forma o interacción de un componente. Se encadena con puntos y se aplica en orden, así que el orden cambia el resultado:
+
+```kotlin
+// El fondo cubre también el espacio interior de 16 dp.
+Text("A", Modifier.background(Color.Yellow).padding(16.dp))
+// El espacio queda fuera y el fondo solo rodea la letra.
+Text("B", Modifier.padding(16.dp).background(Color.Yellow))
+```
+
+Las medidas usan `dp`, píxeles independientes de la densidad de la pantalla. El tamaño de texto usa `sp`, que además respeta el tamaño de letra que el usuario elige en Ajustes.
+
+### Distribución: Column, Row y Box
+
+`Column` apila sus hijos en vertical, `Row` los coloca en horizontal y `Box` los superpone. `Spacer` deja un hueco fijo entre ellos.
+
+```kotlin
+@Composable
+fun Ficha() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier.size(40.dp).background(Color.LightGray, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("A")
+        }
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text("Ana García", fontWeight = FontWeight.Bold)
+            Text("2.º de DAM")
+        }
+    }
+}
+```
+
+`verticalArrangement` y `horizontalArrangement` reparten el espacio en la dirección principal (por ejemplo, `Arrangement.spacedBy(8.dp)`). `horizontalAlignment` y `verticalAlignment` alinean en la otra dirección.
+
+### Estado y recomposición
+
+Una variable normal no actualiza la pantalla. Para que Compose reaccione a un cambio, el valor tiene que ser **estado**:
+
+```kotlin
+@Composable
+fun Contador() {
+    var cuenta by remember { mutableStateOf(0) }
+    Button(onClick = { cuenta++ }) {
+        Text("Pulsaciones: $cuenta")
+    }
+}
+```
+
+- `mutableStateOf(0)` crea un valor observable. Cuando cambia, Compose vuelve a ejecutar las funciones que lo leen. Este proceso se llama **recomposición**.
+- `remember` conserva el valor entre recomposiciones. Sin él, `cuenta` volvería a 0 cada vez.
+- `by` permite usar el estado como una variable normal (`cuenta++`). Necesita los imports `androidx.compose.runtime.getValue` y `setValue`.
+- `remember` pierde el valor si Android recrea la actividad, por ejemplo al girar la pantalla. `rememberSaveable` lo conserva.
+
+Los componentes de formulario siguen el mismo patrón: reciben el valor actual (`value`, `checked`, `selected`) y una lambda que avisa del cambio (`onValueChange`, `onCheckedChange`, `onClick`). El componente no cambia el valor por sí solo: lo cambias tú en la lambda. Los valores bajan y los eventos suben.
+
+### APIs experimentales
+
+Algunos componentes de Material 3 están marcados como experimentales y Android Studio exige confirmarlo. Para hacerlo, añade `@OptIn(ExperimentalMaterial3Api::class)` encima de la función que los usa. Es una advertencia de que la API puede cambiar, no un error.
+
+Consulta el [codelab de fundamentos de Compose](https://developer.android.com/codelabs/jetpack-compose-basics) y la [guía de estado](https://developer.android.com/develop/ui/compose/state) para ampliar.
+
+---
 
 ## Text
 
@@ -32,7 +168,7 @@ Text(
 ```
 
 **Resultado**
-<p style="text-align: center"><img src="./imagenes/texto.png" alt="Ejemplo de componente Text"></p>
+<p style="text-align: center"><img src="./imagenes/texto.webp" alt="Ejemplo de componente Text" width="386" height="132"></p>
 
 ### Ejemplos de Text
 
@@ -84,7 +220,7 @@ fun Saludo(nombre: String) {
 ```
 
 <figure class="lesson-figure lesson-figure--compact">
-    <img src="./imagenes/text-saludo.png" alt="Saludo ¡Hola, Ana!">
+    <img src="./imagenes/text-saludo.webp" alt="Saludo ¡Hola, Ana!" width="720" height="116">
     <figcaption>Vista previa ilustrativa · Texto básico</figcaption>
 </figure>
 
@@ -107,7 +243,7 @@ fun TextoDestacado() {
 ```
 
 <figure class="lesson-figure lesson-figure--compact">
-    <img src="./imagenes/text-negrita.png" alt="Texto destacado en negrita con letras separadas">
+    <img src="./imagenes/text-negrita.webp" alt="Texto destacado en negrita con letras separadas" width="720" height="116">
     <figcaption>Vista previa ilustrativa · Negrita y espaciado entre letras</figcaption>
 </figure>
 
@@ -129,7 +265,7 @@ fun TextoEnCursiva() {
 ```
 
 <figure class="lesson-figure lesson-figure--compact">
-    <img src="./imagenes/text-cursiva.png" alt="Texto azul en cursiva y con serifas">
+    <img src="./imagenes/text-cursiva.webp" alt="Texto azul en cursiva y con serifas" width="720" height="116">
     <figcaption>Vista previa ilustrativa · Color, familia y cursiva</figcaption>
 </figure>
 
@@ -150,7 +286,7 @@ fun TituloRecortado() {
 ```
 
 <figure class="lesson-figure lesson-figure--compact">
-    <img src="./imagenes/text-recorte.png" alt="Un título limitado a una línea con puntos suspensivos">
+    <img src="./imagenes/text-recorte.webp" alt="Un título limitado a una línea con puntos suspensivos" width="720" height="116">
     <figcaption>Vista previa ilustrativa · Texto largo en una sola línea</figcaption>
 </figure>
 
@@ -174,7 +310,7 @@ fun TextoEnDirecto() {
 ```
 
 <figure class="lesson-figure lesson-figure--compact">
-    <img src="./imagenes/text-estado.png" alt="Campo con la palabra Compose y el texto Has escrito: Compose debajo">
+    <img src="./imagenes/text-estado.webp" alt="Campo con la palabra Compose y el texto Has escrito: Compose debajo" width="720" height="216">
     <figcaption>Vista previa ilustrativa · Texto que cambia al escribir</figcaption>
 </figure>
 
@@ -209,7 +345,7 @@ fun TextoConAccion(onDetalles: () -> Unit) {
 ```
 
 <figure class="lesson-figure lesson-figure--compact">
-    <img src="./imagenes/text-accion.png" alt="Aviso en rojo seguido de Ver detalles en azul y subrayado">
+    <img src="./imagenes/text-accion.webp" alt="Aviso en rojo seguido de Ver detalles en azul y subrayado" width="720" height="116">
     <figcaption>Vista previa ilustrativa · Una acción dentro del texto</figcaption>
 </figure>
 
@@ -241,7 +377,7 @@ fun TextoConEnlace() {
 ```
 
 <figure class="lesson-figure lesson-figure--compact">
-    <img src="./imagenes/text-enlace.png" alt="Frase con la palabra documentación en azul y subrayada">
+    <img src="./imagenes/text-enlace.webp" alt="Frase con la palabra documentación en azul y subrayada" width="720" height="116">
     <figcaption>Vista previa ilustrativa · Un enlace a una página web</figcaption>
 </figure>
 
@@ -262,7 +398,7 @@ fun TextoConInterlineado() {
 ```
 
 <figure class="lesson-figure lesson-figure--compact">
-    <img src="./imagenes/text-interlineado.png" alt="Tres líneas de texto separadas con interlineado amplio">
+    <img src="./imagenes/text-interlineado.webp" alt="Tres líneas de texto separadas con interlineado amplio" width="720" height="216">
     <figcaption>Vista previa ilustrativa · Separación entre líneas</figcaption>
 </figure>
 
@@ -283,7 +419,7 @@ fun EtiquetaConEstilo() {
 ```
 
 <figure class="lesson-figure lesson-figure--compact">
-    <img src="./imagenes/text-estilo.png" alt="Notas personales en gris oscuro y negrita">
+    <img src="./imagenes/text-estilo.webp" alt="Notas personales en gris oscuro y negrita" width="720" height="116">
     <figcaption>Vista previa ilustrativa · Un TextStyle reutilizable</figcaption>
 </figure>
 
@@ -310,7 +446,7 @@ fun TextoConParrafos() {
 ```
 
 <figure class="lesson-figure lesson-figure--compact">
-    <img src="./imagenes/text-parrafo.png" alt="Título Mis notas centrado sobre dos líneas alineadas al inicio">
+    <img src="./imagenes/text-parrafo.webp" alt="Título Mis notas centrado sobre dos líneas alineadas al inicio" width="720" height="216">
     <figcaption>Vista previa ilustrativa · Alineación y altura por párrafo</figcaption>
 </figure>
 
@@ -331,7 +467,7 @@ fun TextoConTramos() {
 ```
 
 <figure class="lesson-figure lesson-figure--compact">
-    <img src="./imagenes/text-tramos.png" alt="Frase cuyo segundo fragmento aparece azul y en negrita">
+    <img src="./imagenes/text-tramos.webp" alt="Frase cuyo segundo fragmento aparece azul y en negrita" width="720" height="116">
     <figcaption>Vista previa ilustrativa · Estilo en un fragmento</figcaption>
 </figure>
 
@@ -349,7 +485,7 @@ Consulta la [guía de estilos de texto](https://developer.android.com/develop/ui
 
 * **`imageVector` o `painter` (Obligatorio):** Recibe el recurso gráfico a mostrar. Usamos `imageVector` si proviene de las librerías de código de Compose, o `painter` (mediante `painterResource`) si es un archivo XML en nuestra carpeta de recursos.
 * **`contentDescription` (Obligatorio):** Texto descriptivo para lectores de pantalla. Si el icono es puramente estético y no aporta información (por ejemplo, un icono de estrella decorativo), se le debe pasar el valor `null`.
-* **`tint`:** Aplica un color sólido a todo el vector (tinte). Por defecto, Compose le asigna el color principal del tema activo, pero puedes sobrescribirlo.
+* **`tint`:** Aplica un color sólido a todo el vector (tinte). Por defecto usa el color del contenido que lo rodea (`LocalContentColor`): por ejemplo, dentro de un botón toma el color del texto del botón. Puedes sobrescribirlo.
 
 ### Modificadores comunes
 
@@ -365,18 +501,19 @@ Icon(
     tint = Color.Red,
     modifier = Modifier.size(32.dp)
 )
-
 ```
+
+`Icons.Filled.*` pertenece a la biblioteca Material Icons. Según la versión de Material 3 de tu plantilla, puede que no venga incluida. Si Android Studio no reconoce `Icons`, añade a `dependencies` de `app/build.gradle.kts` la línea `implementation("androidx.compose.material:material-icons-core")` y sincroniza. Esta guía usa algunos de estos iconos básicos en los ejemplos de FAB, TopAppBar y Badge.
 
 ### ⚠️ Buenas prácticas: Material Symbols vs Material Icons
 
-Al buscar ejemplos en internet, es muy común encontrar código que utiliza iconos integrados mediante `imageVector` (ej. `Icons.Filled.Home`). Aunque funciona, **la documentación oficial de Android desaconseja su uso** en proyectos nuevos. 
+Al buscar ejemplos en internet, es muy común encontrar código que utiliza iconos integrados mediante `imageVector` (ej. `Icons.Filled.Home`). Los pocos iconos básicos de `material-icons-core` sirven para practicar, pero el catálogo completo (`material-icons-extended`) ralentiza notablemente la compilación y ya no recibe iconos nuevos.
 
-La librería clásica de `Material Icons` ralentiza notablemente los tiempos de compilación y tiene una estética anticuada. El estándar actual de la industria es utilizar **Material Symbols**.
+Para un proyecto real, la opción recomendada es usar **Material Symbols**, el catálogo actual de Google, y descargar solo los iconos que necesites.
 
 **Flujo de trabajo moderno:**
 1. Accede al catálogo oficial en [Google Fonts: Icons](https://fonts.google.com/icons).
-<p style="text-align: center"><img src="./imagenes/googleFonts.png" alt="vista de la web GoogleFonts"></p>
+<p style="text-align: center"><img src="./imagenes/googleFonts.webp" alt="vista de la web GoogleFonts" width="1902" height="1012"></p>
 
 2. Selecciona el icono y ajusta sus propiedades (relleno, grosor, grado).
 3. Descarga la versión en **XML (Android)**.
@@ -388,19 +525,22 @@ La librería clásica de `Material Icons` ralentiza notablemente los tiempos de 
 Icon(
     // En lugar de usar imageVector, cargamos el XML descargado
     painter = painterResource(R.drawable.home_icono2),
-    contentDescription = "Añadir a favoritos",
+    contentDescription = "Inicio",
     tint = Color.Red,
     modifier = Modifier.size(32.dp)
 )
 
 Icon(
     painter = painterResource(R.drawable.home_icono),
-    contentDescription = "Añadir a favoritos",
+    contentDescription = "Inicio",
     tint = Color.Red,
     modifier = Modifier.size(32.dp)
 )
 ```
-<p style="text-align: center"><img src="./imagenes/iconView.png" alt="Vista de los iconos home"></p>
+
+`R` es una clase que Android genera a partir de la carpeta `res/`. Cada archivo de `res/drawable` aparece como `R.drawable.<nombre_del_archivo>`, sin extensión. Sustituye `home_icono` por el nombre del archivo que hayas descargado.
+
+<p style="text-align: center"><img src="./imagenes/iconView.webp" alt="Vista de los iconos home" width="196" height="112"></p>
 
 
 > 💡 **Debate de Rendimiento: Código vs Archivos XML**
@@ -435,7 +575,7 @@ A diferencia de los modificadores que alteran el contenedor exterior, estos par�
 * `Modifier.clip()`: Recorta la imagen con una forma geométrica específica (por ejemplo, `CircleShape` para fotos de perfil redondas o `RoundedCornerShape(8.dp)` para tarjetas).
 * `Modifier.border()`: Añade un contorno alrededor de la imagen.
 
-**Ejemplo de código:**
+**Ejemplo de código:** copia una foto llamada `profile_picture.jpg` (o `.png`) en `res/drawable/`. Los nombres de recursos solo admiten minúsculas, números y guiones bajos.
 
 ```kotlin
 Image(
@@ -448,14 +588,23 @@ Image(
 )
 ```
 
-<p style="text-align: center"><img src="./imagenes/image.png" alt="imagen recortada con forma de círculo"></p>
+<p style="text-align: center"><img src="./imagenes/image.webp" alt="imagen recortada con forma de círculo" width="361" height="162"></p>
 
 
 ---
 ## Buttons
-<!-- [Insertar imagen de ejemplo visual de Buttons aquí] -->
 
-* **Qué es:** Elementos interactivos que responden a las pulsaciones del usuario. Compose ofrece varias variantes semánticas (Filled, Outlined, Text, ElevatedButton).
+* **Qué es:** Elementos interactivos que responden a las pulsaciones del usuario. Compose ofrece varias variantes según la importancia de la acción:
+
+  | Componente | Cuándo usarlo |
+  | --- | --- |
+  | `Button` | Acción principal, con relleno del color primario. |
+  | `FilledTonalButton` | Acción importante con menos énfasis. |
+  | `OutlinedButton` | Acción secundaria, solo con contorno. |
+  | `TextButton` | Acción discreta, como «Cancelar» en un diálogo. |
+  | `ElevatedButton` | Botón con sombra, para separarlo de un fondo con imagen o color. |
+
+  Todos reciben los mismos parámetros básicos.
 * **Uso:** Confirmar formularios, navegar entre pantallas, o disparar eventos lógicos como guardar en la base de datos.
 
 ### Parámetros principales
@@ -483,7 +632,7 @@ Button(
 }
 ```
 
-<p style="text-align: center"><img src="./imagenes/boton.png" alt="Botón azul con el texto `Guardar Datos`"></p>
+<p style="text-align: center"><img src="./imagenes/boton.webp" alt="Botón azul con el texto `Guardar Datos`" width="347" height="110"></p>
 
 
 ---
@@ -509,7 +658,7 @@ Button(
 @Composable
 fun Example(onClick: () -> Unit) {
     FloatingActionButton(
-        onClick = { onClick() },
+        onClick = onClick,
         containerColor = MaterialTheme.colorScheme.primary,
         elevation = FloatingActionButtonDefaults.elevation(8.dp)
     ) {
@@ -518,7 +667,9 @@ fun Example(onClick: () -> Unit) {
 }
 ```
 
-<p style="text-align: center"><img src="./imagenes/flotatingActionButton.png" alt="Ejemplo de Floating Action Button"></p>
+`onClick = onClick` pasa la función recibida tal cual. Es equivalente a `onClick = { onClick() }`, que crea una lambda nueva que la llama.
+
+<p style="text-align: center"><img src="./imagenes/flotatingActionButton.webp" alt="Ejemplo de Floating Action Button" width="122" height="112"></p>
 
 
 ---
@@ -547,7 +698,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MyApplicationTheme {
+            MiAppTheme {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     topBar = { AppBarExample() }
@@ -557,7 +708,7 @@ class MainActivity : ComponentActivity() {
                             .padding(innerPadding)
                             .padding(36.dp)
                     ) {
-                        HelloContent()
+                        Text("Contenido de la pantalla")
                     }
                 }
             }
@@ -586,12 +737,18 @@ fun AppBarExample() {
     )
 }
 ```
-<p style="text-align: center"><img src="./imagenes/appBar.png" alt="Ejemplo de Appbar"></p>
+<p style="text-align: center"><img src="./imagenes/appBar.webp" alt="Ejemplo de Appbar" width="337" height="318"></p>
+
+* **`Scaffold`** organiza una pantalla Material en zonas: barra superior (`topBar`), contenido, barra inferior (`bottomBar`) y botón flotante (`floatingActionButton`).
+* **`innerPadding`** es el espacio que ocupan esas barras. Aplícalo al contenido con `Modifier.padding(innerPadding)`; si no, la barra lo tapará.
+* **`enableEdgeToEdge()`** hace que la app dibuje también detrás de la barra de estado del sistema. `Scaffold` incluye ese espacio en `innerPadding`.
+* **`MiAppTheme`** es el tema de tu plantilla; usa el nombre que aparezca en tu `MainActivity`.
+* **`@OptIn(ExperimentalMaterial3Api::class)`** es necesario porque `TopAppBar` está marcado como experimental (ver Fundamentos).
 
 
 ---
 
-## Badges (Badges)
+## Badge
 
 * **Qué es:** Pequeñas notificaciones visuales (generalmente círculos rojos) que pueden o no contener números. Se dividen en dos componentes que trabajan juntos: `BadgedBox` (el contenedor) y `Badge` (el punto rojo).
 * **Uso:** Informar al usuario de alertas pendientes, como el número de mensajes sin leer o los artículos en un carrito de la compra.
@@ -608,10 +765,12 @@ fun AppBarExample() {
 
 **Ejemplo de código:**
 
+Este ejemplo es la barra de la sección anterior con un badge en las acciones. Tiene otro nombre para que puedas tener las dos funciones en el mismo archivo; llámala desde `topBar` en lugar de `AppBarExample()`.
+
 ```kotlin
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppBarExample() {
+fun AppBarConBadge() {
     TopAppBar(
         title = { Text("Listado de Alumnos") },
         navigationIcon = {
@@ -643,7 +802,7 @@ fun AppBarExample() {
 }
 ```
 
-<p style="text-align: center"><img src="./imagenes/badge.png" alt="Ejemplo de Badge"></p>
+<p style="text-align: center"><img src="./imagenes/badge.webp" alt="Ejemplo de Badge" width="330" height="107"></p>
 
 ---
 
@@ -656,20 +815,23 @@ fun AppBarExample() {
 ### Parámetros principales
 
 * **`checked` (Obligatorio):** Un valor booleano (`true` o `false`) que indica el estado actual del interruptor.
-* **`onCheckedChange` (Obligatorio):** Una función lambda que se ejecuta cuando el usuario interactúa con el interruptor. Devuelve el nuevo estado sugerido, que debe usarse para actualizar la variable de estado.
+* **`onCheckedChange` (Obligatorio):** Una función lambda que se ejecuta cuando el usuario pulsa el interruptor. Recibe el nuevo estado (`true` o `false`) y debes usarlo para actualizar tu variable de estado; si no lo haces, el interruptor no cambia.
 * **`colors`:** Permite personalizar los colores del "pulgar" (el círculo) y la "pista" (el fondo ovalado) en ambos estados mediante `SwitchDefaults.colors()`.
 
 **Ejemplo de código:**
 ```kotlin
-var isChecked by remember { mutableStateOf(false) }
+@Composable
+fun ExampleSwitch() {
+    var isChecked by remember { mutableStateOf(false) }
 
-Switch(
-    checked = isChecked,
-    onCheckedChange = { nuevoEstado -> isChecked = nuevoEstado }
-)
+    Switch(
+        checked = isChecked,
+        onCheckedChange = { nuevoEstado -> isChecked = nuevoEstado }
+    )
+}
 ```
 
-<p style="text-align: center"><img src="./imagenes/switch.png" alt="Ejemplo de Switch"></p>
+<p style="text-align: center"><img src="./imagenes/switch.webp" alt="Ejemplo de Switch" width="323" height="132"></p>
 
 ---
 
@@ -683,7 +845,7 @@ Switch(
 ### Parámetros principales
 
 * **`value` (Obligatorio):** El texto (`String`) que muestra actualmente el campo.
-* **`onValueChange` (Obligatorio):** Lambda que recibe cada nuevo carácter tecleado por el usuario. Es fundamental para actualizar el estado del texto.
+* **`onValueChange` (Obligatorio):** Lambda que recibe el texto completo tal como queda después de cada cambio (no solo el carácter nuevo). Debes guardarlo en tu estado; si no, el campo no muestra lo que se escribe.
 * **`label`:** Recibe un componente (generalmente un `Text`) que actúa como etiqueta flotante.
 * **`keyboardOptions`:** Permite definir qué tipo de teclado se muestra (ej. `KeyboardType.Email`, `KeyboardType.Number`, `KeyboardType.Password`).
 
@@ -703,7 +865,7 @@ fun ExampleTextField(){
 }
 ```
 
-<p style="text-align: center"><img src="./imagenes/textField.png" alt="Ejemplo de TextField"></p>
+<p style="text-align: center"><img src="./imagenes/textField.webp" alt="Ejemplo de TextField" width="333" height="162"></p>
 
 
 ---
@@ -742,7 +904,7 @@ Card(
 }
 ```
 
-<p style="text-align: center"><img src="./imagenes/card.png" alt="Ejemplo de Card"></p>
+<p style="text-align: center"><img src="./imagenes/card.webp" alt="Ejemplo de Card" width="356" height="246"></p>
 
 ---
 
@@ -751,14 +913,16 @@ Card(
 
 
 * **Qué es:** Un indicador visual de carga o procesamiento. Compose ofrece dos formas geométricas: `CircularProgressIndicator` (el clásico "spinner" que da vueltas) y `LinearProgressIndicator` (una barra recta).
-* **Uso:** Bloquear la interfaz e informar al usuario mientras se descargan datos de una base de datos, se carga una imagen o se espera una respuesta de red.
+* **Uso:** Informar al usuario de que hay una operación en curso mientras se descargan datos de una base de datos, se carga una imagen o se espera una respuesta de red.
 
 ### Parámetros principales
 
 Existen dos modalidades que cambian cómo se configuran los parámetros:
 
 1. **Indeterminado:** No sabemos cuánto va a tardar (ej. conectando a un servidor). No se le pasa parámetro `progress`.
-2. **Determinado:** Sabemos exactamente el progreso (ej. 50% de un archivo descargado). Se usa el parámetro `progress` (un `Float` entre 0.0 y 1.0).
+2. **Determinado:** Sabemos exactamente el progreso (ej. 50% de un archivo descargado). Se usa el parámetro `progress`, una lambda que devuelve un `Float` entre 0.0 y 1.0: `progress = { 0.5f }`.
+
+El indicador solo se dibuja; no impide que el usuario siga pulsando otros elementos. Si necesitas evitarlo, desactiva los botones mientras dura la operación.
 
 **Ejemplo de código (Indeterminado):**
 
@@ -769,7 +933,16 @@ CircularProgressIndicator(
 )
 ```
 
-<p style="text-align: center"><img src="./imagenes/progressbar.png" alt="Ejemplo de progress Bar Indicator"></p>
+**Ejemplo de código (Determinado):**
+
+```kotlin
+LinearProgressIndicator(
+    progress = { 0.65f },
+    modifier = Modifier.fillMaxWidth()
+)
+```
+
+<p style="text-align: center"><img src="./imagenes/progressbar.webp" alt="Ejemplo de progress Bar Indicator" width="342" height="151"></p>
 
 ---
 
@@ -790,18 +963,21 @@ A diferencia del antiguo XML donde el CheckBox podía tener texto propio, en Com
 **Ejemplo de código:**
 
 ```kotlin
-var aceptado by remember { mutableStateOf(false) }
+@Composable
+fun ExampleCheckbox() {
+    var aceptado by remember { mutableStateOf(false) }
 
-Row(verticalAlignment = Alignment.CenterVertically) {
-    Checkbox(
-        checked = aceptado,
-        onCheckedChange = { aceptado = it }
-    )
-    Text("Acepto los términos")
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(
+            checked = aceptado,
+            onCheckedChange = { aceptado = it }
+        )
+        Text("Acepto los términos")
+    }
 }
 ```
 
-<p style="text-align: center"><img src="./imagenes/checkBox.png" alt="Ejemplo de CheckBox"></p>
+<p style="text-align: center"><img src="./imagenes/checkBox.webp" alt="Ejemplo de CheckBox" width="340" height="146"></p>
 
 ---
 
@@ -821,19 +997,26 @@ Row(verticalAlignment = Alignment.CenterVertically) {
 
 ```kotlin
 @Composable
-fun ExampleRadioButton(){
-    var opcionSeleccionada by remember { mutableStateOf(1) }
+fun ExampleRadioButton() {
+    val opciones = listOf("Tarjeta", "Efectivo", "Bizum")
+    var seleccionada by remember { mutableStateOf(opciones[0]) }
 
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        RadioButton(
-            selected = (opcionSeleccionada == 1),
-            onClick = { opcionSeleccionada = 1 }
-        )
-        Text("Opción 1")
+    Column {
+        for (opcion in opciones) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(
+                    selected = (seleccionada == opcion),
+                    onClick = { seleccionada = opcion }
+                )
+                Text(opcion)
+            }
+        }
     }
 }
 ```
-<p style="text-align: center"><img src="./imagenes/radioButton.png" alt="Ejemplo de RadioButton"></p>
+
+Una sola variable guarda la opción elegida. Cada `RadioButton` está marcado solo si su opción coincide con ella, así que al elegir una se desmarcan las demás.
+<p style="text-align: center"><img src="./imagenes/radioButton.webp" alt="Ejemplo de RadioButton" width="322" height="151"></p>
 
 
 ---
@@ -847,33 +1030,46 @@ fun ExampleRadioButton(){
 
 ### Parámetros principales
 
-* **`state` (Obligatorio):** Requiere un estado complejo generado mediante la función `rememberDatePickerState()`. Este estado es el que guarda la fecha en formato *milisegundos (Epoch)* y permite leer qué día ha marcado el usuario.
+* **`state` (Obligatorio):** Requiere un estado complejo generado mediante la función `rememberDatePickerState()`. Este estado guarda el día elegido en `selectedDateMillis`: los milisegundos desde el 1 de enero de 1970 a medianoche en UTC, o `null` si no se ha elegido nada.
 
 **Ejemplo de código:**
 
 ```kotlin
-// Componente nativo de Material 3
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExampleDatePicker(){
+fun ExampleDatePicker() {
     val datePickerState = rememberDatePickerState()
 
-    DatePicker(
-        state = datePickerState,
-        modifier = Modifier.padding(16.dp)
-    )
+    // Convierte los milisegundos en un texto legible. La zona UTC evita que
+    // la fecha se desplace un día según la zona horaria del dispositivo.
+    val formato = remember {
+        SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
+        }
+    }
+    val fechaTexto = datePickerState.selectedDateMillis
+        ?.let { formato.format(Date(it)) }
+        ?: "Sin fecha"
+
+    Column {
+        DatePicker(
+            state = datePickerState,
+            modifier = Modifier.padding(16.dp)
+        )
+        Text("Fecha elegida: $fechaTexto")
+    }
 }
-// Para leer la fecha seleccionada: datePickerState.selectedDateMillis
 ```
-<p style="text-align: center"><img src="./imagenes/datePicker.png" alt="Ejemplo de Date Picker"></p>
+
+`SimpleDateFormat`, `Locale`, `TimeZone` y `Date` se importan desde `java.text` y `java.util`. Para mostrarlo como diálogo, envuélvelo en `DatePickerDialog`, igual que el `TimePicker` de la sección siguiente se envuelve en un `AlertDialog`.
+<p style="text-align: center"><img src="./imagenes/datePicker.webp" alt="Ejemplo de Date Picker" width="362" height="640"></p>
 
 
 ---
 
-## TimePickerDialog
+## TimePicker
 
-
-
-* **Qué es:** Una ventana emergente (diálogo) que se superpone a la pantalla actual mostrando una interfaz de reloj para seleccionar horas y minutos.
+* **Qué es:** Un selector con forma de reloj para elegir horas y minutos. Normalmente se muestra dentro de una ventana emergente (diálogo) que se superpone a la pantalla actual.
 * **Uso:** Seleccionar horas para alarmas, configurar recordatorios, introducir la hora de un evento.
 
 ### Estructura en Compose Material 3
@@ -885,24 +1081,55 @@ En la API moderna de Material 3 para Compose, la selección de tiempo se maneja 
 ```kotlin
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExampleTimePicker(){
+fun ExampleTimePicker() {
     val timePickerState = rememberTimePickerState(
-            initialHour = 12,
-    initialMinute = 30,
-    is24Hour = true
+        initialHour = 12,
+        initialMinute = 30,
+        is24Hour = true
     )
 
-// Normalmente esto se envuelve dentro de un componente Dialog o AlertDialog
-// para que flote sobre la UI principal cuando el usuario pulsa un botón.
-    TimePicker(
-        state = timePickerState
-    )
+    TimePicker(state = timePickerState)
 }
 
 // Para leer la hora seleccionada: timePickerState.hour y timePickerState.minute
 ```
 
-<p style="text-align: center"><img src="./imagenes/timePicker.png" alt="Ejemplo de TimePicker"></p>
+**Como diálogo:** un botón abre el selector y la hora se guarda solo al pulsar «Aceptar».
+
+```kotlin
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SelectorDeHora() {
+    var mostrar by remember { mutableStateOf(false) }
+    var horaElegida by remember { mutableStateOf<String?>(null) }
+    val estado = rememberTimePickerState(initialHour = 12, initialMinute = 30, is24Hour = true)
+
+    Column {
+        Button(onClick = { mostrar = true }) { Text("Elegir hora") }
+        Text(horaElegida ?: "Sin hora seleccionada")
+    }
+
+    if (mostrar) {
+        AlertDialog(
+            onDismissRequest = { mostrar = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    horaElegida = "%02d:%02d".format(estado.hour, estado.minute)
+                    mostrar = false
+                }) { Text("Aceptar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { mostrar = false }) { Text("Cancelar") }
+            },
+            text = { TimePicker(state = estado) }
+        )
+    }
+}
+```
+
+El diálogo aparece mientras `mostrar` vale `true`. `onDismissRequest` se ejecuta si el usuario toca fuera o pulsa Atrás.
+
+<p style="text-align: center"><img src="./imagenes/timePicker.webp" alt="Ejemplo de TimePicker" width="351" height="357"></p>
 
 ---
 
@@ -971,8 +1198,8 @@ Si añades un botón dentro de la ayuda, considera `rememberTooltipState(isPersi
 
 **Accesibilidad:** si el ancla es un `IconButton` sin texto visible, dale un nombre accesible mediante `contentDescription` en su icono. La ayuda complementa esa descripción; las instrucciones imprescindibles deben estar visibles en la interfaz.
 
-**Compatibilidad:** el ejemplo usa el proveedor con `TooltipAnchorPosition`, incorporado a partir de Material 3 `1.5.0-alpha01`. Si tu proyecto utiliza una versión anterior, consulta los proveedores disponibles en esa versión.
+**Compatibilidad:** el ejemplo usa `TooltipAnchorPosition`, disponible en la versión estable de Material 3 a partir de la `1.5.0`. Si tu proyecto usa una versión anterior y el import no se encuentra, sustituye el `positionProvider` por `TooltipDefaults.rememberPlainTooltipPositionProvider()`, que coloca la ayuda encima del ancla.
 
 Consulta la [guía de tooltips de Android Developers](https://developer.android.com/develop/ui/compose/components/tooltip) y las [notas de versiones de Material 3](https://developer.android.com/jetpack/androidx/releases/compose-material3).
 
-<p style="text-align: center"><img src="./imagenes/toolTipBox.png" alt="Ejemplo de TooltipBox"></p>
+<p style="text-align: center"><img src="./imagenes/toolTipBox.webp" alt="Ejemplo de TooltipBox" width="227" height="93"></p>

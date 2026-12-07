@@ -8,6 +8,7 @@ Parte de un proyecto Flutter con Android e iOS, como el que genera `flutter crea
 4. Ejecuta estos comandos desde la raíz del proyecto.
 
 ```bash
+flutter pub add material_ui
 flutter pub add --dev flutter_native_splash
 dart run flutter_native_splash:create
 flutter run

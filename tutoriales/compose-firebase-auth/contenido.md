@@ -10,17 +10,17 @@ Construye el acceso de un catálogo musical. Primero montarás las pantallas y l
 
 Puedes seguir esta práctica junto al capítulo de Authentication del curso de Mobile Dev by AristiDevs. En el vídeo se configura Firebase antes de empezar con el acceso. Puedes consultar el código tal como quedó al terminar ese capítulo. [Ver Authentication desde 15:48](https://www.youtube.com/watch?v=LxABxtwhrDE&t=948s) · [Código del capítulo de Authentication](https://github.com/ArisGuimera/Curso-Firebase-Lite/tree/027da4b4aaaec2fc080f0f28543f9be4180f5a87).
 
-| Tiempo aproximado desde el inicio del fragmento de Authentication | Qué se muestra |
+| Minuto aproximado del vídeo | Qué se muestra |
 | --- | --- |
-| 00:15 | Referencia visual y proyecto de partida en Android Studio. |
-| 02:30 | Dependencias de Authentication y Navigation Compose. |
-| 08:00 | Creación del `NavHost` en `NavigationWrapper.kt`. |
-| 10:30–25:00 | Pantalla de bienvenida y opciones de acceso. |
-| 30:00 | Activación de Authentication en Firebase Console. |
-| 32:20 | Inicialización de Auth y consulta de `currentUser`. |
-| 36:40 | Campos de correo y contraseña del inicio de sesión. |
-| 40:40 | Llamada a `signInWithEmailAndPassword`. |
-| 45:00–47:49 | Registro con `createUserWithEmailAndPassword` y comprobaciones en Logcat. |
+| 16:03 | Referencia visual y proyecto de partida en Android Studio. |
+| 18:18 | Dependencias de Authentication y Navigation Compose. |
+| 23:48 | Creación del `NavHost` en `NavigationWrapper.kt`. |
+| 26:18–40:48 | Pantalla de bienvenida y opciones de acceso. |
+| 45:48 | Activación de Authentication en Firebase Console. |
+| 48:08 | Inicialización de Auth y consulta de `currentUser`. |
+| 52:28 | Campos de correo y contraseña del inicio de sesión. |
+| 56:28 | Llamada a `signInWithEmailAndPassword`. |
+| 1:00:48–1:03:37 | Registro con `createUserWithEmailAndPassword` y comprobaciones en Logcat. |
 
 ## Registra la aplicación Android
 
@@ -153,7 +153,7 @@ Dentro de `onCreate()`, asigna `auth` después de `super.onCreate(savedInstanceS
 auth = Firebase.auth
 ```
 
-`lateinit` permite declarar una propiedad no nula y asignarla más tarde. Aquí puedes usarla en varios métodos de la actividad. Si intentas leerla antes de asignarla, Kotlin lanza `UninitializedPropertyAccessException`. `Firebase.auth` y `FirebaseAuth.getInstance()` obtienen la misma instancia para la aplicación Firebase predeterminada. `remember` conserva una referencia durante la recomposición. En este ejemplo, Compose recibe la instancia desde la actividad. [Primeros pasos con Firebase Authentication](https://firebase.google.com/docs/auth/android/start/) · [Referencia de Firebase Auth para Kotlin](https://firebase.google.com/docs/reference/kotlin/com/google/firebase/auth/package-summary).
+`lateinit` permite declarar una propiedad no nula y asignarla más tarde. Aquí puedes usarla en varios métodos de la actividad. Si intentas leerla antes de asignarla, Kotlin lanza `UninitializedPropertyAccessException`. `Firebase.auth` y `FirebaseAuth.getInstance()` obtienen la misma instancia para la aplicación Firebase predeterminada. La actividad la crea una vez y se la pasa a Compose como parámetro, así que no hace falta guardarla con `remember` dentro de los composables. [Primeros pasos con Firebase Authentication](https://firebase.google.com/docs/auth/android/start/) · [Referencia de Firebase Auth para Kotlin](https://firebase.google.com/docs/reference/kotlin/com/google/firebase/auth/package-summary).
 
 Añade este método en la misma clase. `onStart()` se llama cuando la actividad pasa a estar visible, también al regresar desde el fondo. Aquí lee `currentUser` y escribe un mensaje en Logcat. El SDK de Firebase conserva la sesión entre aperturas. Más adelante conectaremos el estado de sesión a la pantalla. [Gestionar usuarios de Firebase](https://firebase.google.com/docs/auth/android/manage-users).
 
@@ -237,7 +237,7 @@ fun CursoFirebaseApp(auth: FirebaseAuth, modifier: Modifier = Modifier) {
 }
 ```
 
-`ejecutar` valida el formato del correo antes de llamar a Firebase. El formulario ya recorta los espacios del correo y entrega la contraseña tal como se escribió. Mientras espera, el botón indica «Un momento…» y se desactiva. `addOnCompleteListener` recibe el resultado y `isSuccessful` permite distinguir entre éxito y fallo. En Logcat se registran el nombre de la operación y el código de error, sin escribir las credenciales.
+`ejecutar` es una función local: está declarada dentro de `CursoFirebaseApp` y por eso puede leer y cambiar `cargando`, `mensaje` y `esError`. Recibe como último parámetro la operación de Firebase que debe lanzar, de modo que el registro y el inicio de sesión comparten la misma lógica. Valida el formato del correo antes de llamar a Firebase. El formulario ya recorta los espacios del correo y entrega la contraseña tal como se escribió. Mientras espera, el botón indica «Un momento…» y se desactiva. `addOnCompleteListener` recibe el resultado y `isSuccessful` permite distinguir entre éxito y fallo. En Logcat se registran el nombre de la operación y el código de error, sin escribir las credenciales.
 
 En el `Scaffold` de `MainActivity.kt`, sustituye la llamada directa a `NavigationWrapper` por esta.
 
@@ -322,7 +322,7 @@ Puedes consultar los dos archivos finales con los imports completos. En `MainAct
 | El proveedor no está permitido | Correo electrónico/contraseña está habilitado en el proyecto del JSON. |
 | Logcat muestra un error de credenciales | Revisa ambos campos. Según la configuración, Firebase puede devolver el mismo error para varios casos. |
 | La cuenta no aparece en Firebase Console | Actualiza **Usuarios** y compara el proyecto abierto con `project_id` en el JSON. |
-| La app siempre vuelve a la bienvenida al reabrir | Comprueba que `onStart()` solo consulta la sesión. En la práctica se llama a `signOut()` al pulsar **Cerrar sesión**. |
+| La app siempre vuelve a la bienvenida al reabrir | Comprueba que solo llamas a `signOut()` desde el botón **Cerrar sesión**. Si también aparece en `onStart()` o en `onCreate()`, la sesión se cierra cada vez que abres la app. |
 | El formulario no aparece | Comprueba que las rutas de `navigate(...)` coinciden con las de `composable(...)`. |
 | No aparece ningún evento | Revisa la conexión del emulador, el filtro de Logcat y si el botón está habilitado. Un correo con formato incorrecto se rechaza antes de contactar con Firebase. |
 

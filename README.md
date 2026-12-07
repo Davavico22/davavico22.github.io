@@ -15,7 +15,17 @@ Con Python instalado:
 python -m http.server 8000
 ```
 
-Abre `http://localhost:8000`. No necesitas instalar dependencias del proyecto. Las bibliotecas de los tutoriales se cargan desde un CDN y requieren internet.
+Abre `http://localhost:8000`. No necesitas instalar dependencias: Marked y Highlight.js están copiadas en `js/vendor/`, así que la web funciona sin internet.
+
+## Editar una guía
+
+Después de cambiar un `contenido.md` o añadir una guía, ejecuta desde la raíz:
+
+```sh
+node scripts/prerender.mjs
+```
+
+El script inserta el HTML de cada guía dentro de su `index.html` para que los buscadores lean el contenido y la guía se vea sin JavaScript. También regenera `sitemap.xml`. Si olvidas ejecutarlo, la página mostrará la versión anterior de la guía.
 
 ## Estructura
 
@@ -23,7 +33,12 @@ Abre `http://localhost:8000`. No necesitas instalar dependencias del proyecto. L
 | --- | --- |
 | `index.html` | Portada, bot, catálogo y Ko-fi |
 | `css/estilos.css` | Estilos compartidos y colores de código |
-| `js/render-markdown.js` | Markdown, índice, imágenes, resaltado y copia de código |
+| `js/render-markdown.js` | Índice, imágenes, resaltado y copia de código; carga el Markdown si la página no está prerenderizada |
+| `js/vendor/` y `css/vendor/` | Marked 18.4.0 y Highlight.js 11.12.0 con sus licencias |
+| `scripts/prerender.mjs` | Inserta cada guía en su página y regenera `sitemap.xml` |
+| `404.html` | Página de error que GitHub Pages muestra en direcciones inexistentes |
+| `robots.txt` y `sitemap.xml` | Indicaciones para buscadores |
+| `assets/og-image.jpg` | Imagen al compartir enlaces; su fuente es `docs/og-image.html` |
 | `ver-archivo.html` y `js/ver-archivo.js` | Vista de texto con opciones para copiar y descargar archivos |
 | `tutoriales/index.html` | Catálogo |
 | `tutoriales/compose-componentes/` | Página, Markdown e imágenes de Compose |
@@ -39,12 +54,14 @@ Abre `http://localhost:8000`. No necesitas instalar dependencias del proyecto. L
 ## Validación
 
 ```sh
+node scripts/prerender.mjs
 node --check js/render-markdown.js
 node --check js/ver-archivo.js
+node --check scripts/prerender.mjs
 git diff --check
 ```
 
-Comprueba también navegación, imágenes, código, índice, descarga de Markdown y móvil. Node solo se necesita para comprobar la sintaxis, no para servir la web.
+Comprueba también navegación, imágenes, código, índice, descarga de Markdown y móvil. Node solo se necesita para el prerenderizado y la comprobación de sintaxis, no para servir la web.
 
 ## Publicación y documentación
 

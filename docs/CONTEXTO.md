@@ -1,6 +1,6 @@
 # Contexto del proyecto
 
-Documento de continuidad entre ordenadores y agentes. Fecha de referencia: 9 de octubre de 2026. El estado de Git y los archivos prevalecen sobre cualquier descripción desactualizada.
+Documento de continuidad entre ordenadores y agentes. Fecha de referencia: 7 de diciembre de 2026. El estado de Git y los archivos prevalecen sobre cualquier descripción desactualizada.
 
 ## Propósito
 
@@ -18,13 +18,13 @@ El backend del bot no está en este repositorio. Sus límites de tamaño, conser
 
 HTML, CSS y JavaScript sin framework, gestor de paquetes ni compilación. GitHub Pages sirve los archivos estáticos. `CNAME` configura el dominio y `.nojekyll` evita el procesamiento de Jekyll.
 
-Las páginas de tutorial incluyen un artículo `#contenido` con `data-source="contenido.md"`. El script compartido descarga el Markdown con `fetch`, lo convierte con Marked y elimina su primer `h1`, porque la página ya tiene título.
+Las páginas de tutorial incluyen un artículo `#contenido` con `data-source="contenido.md"`. `scripts/prerender.mjs` convierte el Markdown con Marked, elimina su primer `h1` (la página ya tiene título) e inserta el HTML entre `<!-- contenido:inicio -->` y `<!-- contenido:fin -->`, marcando el artículo con `data-prerendered="true"`. Así los buscadores indexan las guías y se leen sin JavaScript. Si una página no está prerenderizada, el script del navegador descarga el Markdown con `fetch` como antes.
 
 Después resuelve las imágenes relativas al archivo fuente, crea el índice desde los `h2`, asigna identificadores únicos y añade botones para copiar código. Highlight.js resalta los lenguajes cargados en la página.
 
 Los enlaces a archivos de texto locales abren `ver-archivo.html` desde cualquier tutorial. El visor muestra el contenido sin interpretar HTML ni Markdown y permite copiarlo o descargar el original. Mantén las rutas relativas al enlazar archivos nuevos. Los enlaces con el atributo `download`, las imágenes y los enlaces externos conservan su destino.
 
-Las guías cargan los lenguajes que usan sus bloques. La de idiomas de Flutter resalta los fragmentos ARB como JSON. Las versiones actuales son Marked 15.0.7 y Highlight.js 11.9.0 desde jsDelivr.
+Las guías cargan los lenguajes que usan sus bloques. La de idiomas de Flutter resalta los fragmentos ARB como JSON. Las versiones actuales son Marked 18.4.0 y Highlight.js 11.12.0, copiadas en `js/vendor/` y `css/vendor/` para no depender de un CDN externo.
 
 El Markdown de componentes de Flutter conserva la numeración original. Su página activa `data-strip-heading-numbers="true"` para retirarla de los `h2` renderizados. Las guías de configuración tienen títulos sin números en el Markdown.
 
@@ -41,8 +41,15 @@ El Markdown de componentes de Flutter conserva la numeración original. Su pági
 - Los títulos no llevan «Composable X» ni numeración redundante. Esto no afecta a las anotaciones Kotlin.
 - Se retiró el ejercicio genérico «Ponlo en práctica» de Compose. En su lugar hay instrucciones al inicio sobre cómo utilizar los ejemplos.
 - Flutter incluye una práctica completa del autor que debe conservarse.
+- Público: personas que programan pero no conocen Compose ni Flutter. La guía de componentes de Compose empieza con «Fundamentos de Compose» y la de Flutter explica cada concepto sin dar Compose por sabido; sus comparaciones con Compose son opcionales.
+- Todo el código Flutter importa `package:material_ui/material_ui.dart`, no `package:flutter/material.dart`, obsoleto desde Flutter 3.50.
 - El código tiene fondo oscuro y colores diferenciados. Solo se colorean los tokens reconocidos por Highlight.js; no todos los identificadores reciben una clase.
 - Las tablas permiten desplazamiento horizontal en pantallas pequeñas.
+- Todas las guías usan la cabecera `lesson-header` (antetítulo, título, entradilla, etiquetas y enlaces). La de componentes de Compose conserva el desplegable «Cómo utilizar los ejemplos».
+- Todas las páginas comparten un pie con Inicio, Tutoriales, GitHub y Ko-fi, y un enlace «Saltar al contenido» visible al navegar con teclado.
+- La web sigue el modo claro u oscuro del sistema. Los colores del modo oscuro están al final de `css/estilos.css`.
+- Las capturas de componentes de Compose están en WebP con ancho y alto declarados.
+- Cada página tiene `canonical` y Open Graph con `assets/og-image.jpg`. `ver-archivo.html` y `404.html` no se indexan.
 - Las guías de arranque, idiomas y temas de Compose usan Notas personales como ejemplo y documentan en `ejemplo/README.md` cómo incorporar sus archivos a un proyecto Android.
 - La guía de arranque de Flutter usa la misma app de ejemplo e incluye un YAML de `flutter_native_splash`, los PNG y un `main.dart` para comprobar la transición en Android e iOS.
 - Las guías de idiomas y temas de Flutter incluyen ejemplos basados en el contador inicial con `material_ui`. La de idiomas incluye también un formulario de Notas personales con ARB. El formulario y el contador de temas guardan la preferencia con `shared_preferences`.
@@ -51,14 +58,17 @@ El Markdown de componentes de Flutter conserva la numeración original. Su pági
 ## Añadir una guía
 
 1. Crea `tutoriales/<nombre>/contenido.md` y `index.html` usando una página existente como referencia.
-2. Adapta título, descripción, requisitos y módulos de lenguaje.
+2. Adapta título, descripción, `canonical`, Open Graph, requisitos y módulos de lenguaje.
 3. Para esta profundidad, usa `../../css/estilos.css`, `../../js/render-markdown.js` y `data-source="contenido.md"`.
 4. Añade la tarjeta al catálogo con el mismo nivel que muestra la guía y ajusta la portada si procede.
-5. Verifica carga por HTTP, índice, imágenes, enlaces, código y móvil. Evita duplicar números en títulos e índice.
+5. Ejecuta `node scripts/prerender.mjs`.
+6. Verifica carga por HTTP, índice, imágenes, enlaces, código y móvil. Evita duplicar números en títulos e índice.
 
 ## Límites y pendientes
 
-- Los tutoriales requieren JavaScript y las bibliotecas del CDN; ofrecen enlaces al Markdown como alternativa.
+- Sin JavaScript se lee el contenido prerenderizado, pero no hay índice, resaltado ni botones de copia.
+- El prerenderizado es manual: hay que ejecutar el script tras cada cambio de un `contenido.md`.
+- El contenido de la web aún no declara una licencia.
 - El Markdown es contenido de autores de confianza y se inserta mediante `innerHTML`. Antes de aceptar contenido de visitantes, añade sanitización apropiada.
 - Faltan condiciones confirmadas de conservación de archivos y límites del bot.
 - La configuración efectiva de Pages, el plan de GitHub y el DNS se comprueban fuera de este repositorio.

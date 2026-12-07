@@ -2,7 +2,7 @@
 
 Partimos del contador inicial de Flutter con `MyApp`, `MyHomePage` y el botón flotante **+**. Añadiremos un menú de apariencia en la barra superior para elegir **Sistema**, **Claro** u **Oscuro**. Al cambiar el tema se actualizan los colores de la interfaz y el contador conserva su valor.
 
-> **Punto de partida.** Abre un proyecto Flutter que ya se ejecute en un emulador o dispositivo.
+> **Punto de partida.** Abre un proyecto Flutter que ya se ejecute en un emulador o dispositivo. El código importa los widgets Material desde el paquete `material_ui`, que sustituye a `package:flutter/material.dart` desde Flutter 3.50. Si es tu primer contacto con Flutter, empieza por la [guía de componentes](../flutter-componentes/).
 
 Puedes ir al [resumen de archivos](#archivos-que-debes-modificar) o al [`main.dart` completo](#main-dart-completo-para-copiar-y-pegar) si ya conoces `ThemeData`.
 
@@ -82,7 +82,7 @@ Guardar la elección es opcional. El código completo usa `SharedPreferencesAsyn
 flutter pub add shared_preferences
 ```
 
-El menú llama a `_cambiarModo`. Este método guarda el nombre del modo y actualiza `MaterialApp` con `setState`. Mientras se guarda, la pantalla desactiva el menú para procesar una elección cada vez. Si falla la escritura, muestra un aviso y conserva el tema activo.
+El menú llama a `_cambiarModo`. Este método guarda el nombre del modo y actualiza `MaterialApp` con `setState`. `MyHomePage` lo recibe como parámetro de tipo `Future<void> Function(ThemeMode)`: una función que recibe un `ThemeMode` y devuelve un `Future`, es decir, una operación asíncrona que la pantalla puede esperar con `await`. Mientras se guarda, la pantalla desactiva el menú para procesar una elección cada vez. Si falla la escritura, muestra un aviso y conserva el tema activo.
 
 ```dart
 Future<void> _cambiarModo(ThemeMode modo) async {
@@ -92,7 +92,7 @@ Future<void> _cambiarModo(ThemeMode modo) async {
 }
 ```
 
-En `main()`, inicializa Flutter antes de usar el almacenamiento. Lee `modo_tema` antes de llamar a `runApp()` para aplicar la preferencia desde el primer fotograma. Si la clave no existe o contiene un valor desconocido, elige `ThemeMode.system`.
+En `main()`, inicializa Flutter antes de usar el almacenamiento. Lee `modo_tema` antes de llamar a `runApp()` para aplicar la preferencia desde el primer fotograma. Si la clave no existe o contiene un valor desconocido, elige `ThemeMode.system`. Después, `_MyAppState` empieza con ese valor gracias a `late ThemeMode _modo = widget.temaInicial;`. `late` retrasa la asignación hasta el primer uso del campo, cuando `widget` ya está disponible.
 
 ```dart
 Future<void> main() async {
@@ -110,6 +110,8 @@ Future<void> main() async {
 Si quieres que el modo dure solo mientras la app está abierta, inicia con `runApp(const MyApp())`. El constructor conserva el modo **Sistema** como valor inicial y el menú sigue funcionando durante la sesión. Para prescindir también de la dependencia, quita el import de `shared_preferences`, el parámetro y el campo `preferencias` de `MyApp`, y la llamada a `setString` en `_cambiarModo`.
 
 ## Comprueba los tres modos
+
+Como has cambiado `main()`, un hot reload no aplica el código nuevo: pulsa `R` para reiniciar la app o vuelve a ejecutar `flutter run`. Tras añadir `shared_preferences`, detén la app y ejecútala de nuevo.
 
 | Prueba | Resultado esperado |
 | --- | --- |

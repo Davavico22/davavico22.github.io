@@ -4,6 +4,7 @@
     --card-bg: #fff;
     --primary-color: #0056b3;
     --hover-color: #003d82;
+    --focus-color: #0056b3;
 }
 
 * {
@@ -19,6 +20,7 @@ body {
     align-items: center;
     margin: 0;
     padding: 40px 20px;
+    min-height: 100vh;
 }
 
 .profile-container,
@@ -99,11 +101,44 @@ p.bio {
     text-align: center;
 }
 
-.footer {
-    margin-top: 50px;
-    font-size: 0.85em;
-    color: #666;
+.skip-link {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 10;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--primary-color);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
 }
+.skip-link:focus { transform: none; }
+[tabindex="-1"]:focus { outline: none; }
+
+.site-footer {
+    width: 100%;
+    max-width: 960px;
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid #dbe4ef;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    font-size: .88rem;
+    color: #52657a;
+}
+.reader-page .site-footer { max-width: 1140px; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.site-footer a { color: var(--primary-color); text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+.site-footer p { margin: 0; }
+
+.not-found { text-align: left; }
+.not-found .lesson-links { margin-top: 24px; font-size: 1rem; }
 
 .back-link {
     display: inline-block;
@@ -115,19 +150,6 @@ p.bio {
 
 .back-link:hover {
     text-decoration: underline;
-}
-
-.page-header {
-    margin-bottom: 24px;
-}
-
-.page-header h1 {
-    font-size: 1.75em;
-}
-
-.page-header p {
-    color: #666;
-    margin: 8px 0 0;
 }
 
 .toc {
@@ -295,7 +317,7 @@ p.bio {
 }
 
 :focus-visible {
-    outline: 3px solid #0056b3;
+    outline: 3px solid var(--focus-color);
     outline-offset: 4px;
 }
 
@@ -505,12 +527,12 @@ summary { cursor: pointer; color: var(--primary-color); font-weight: 600; }
 .home-header h1 span, .home-header .eyebrow { color: #a5cdff; }
 .home-header .bio { color: #d2dfef; }
 
-.catalog-header, .reader-page :is(.lesson-header, .page-header) {
+.catalog-header, .reader-page .lesson-header {
     margin: 4px 0 24px;
     padding: 10px 0 20px;
     border-bottom: 1px solid #dbe4ef;
 }
-.catalog-header h1, .reader-page :is(.lesson-header, .page-header) h1 {
+.catalog-header h1, .reader-page .lesson-header h1 {
     margin: 0 0 10px;
     color: #172b44;
     font-size: clamp(1.75rem, 4.1vw, 2.65rem);
@@ -519,6 +541,7 @@ summary { cursor: pointer; color: var(--primary-color); font-weight: 600; }
 }
 .reader-page .lesson-deck { margin: 0; font-size: 1.02rem; }
 .reader-page .lesson-header .eyebrow { margin: 0 0 8px; }
+.lesson-note { color: #52657a; line-height: 1.6; margin: 0 0 12px; }
 
 .reader-page { background: #f3f6fa; }
 .reader-page .page-container.wide { max-width: 1140px; }
@@ -619,4 +642,64 @@ summary { cursor: pointer; color: var(--primary-color); font-weight: 600; }
     .markdown-body {
         padding: 20px 16px 32px;
     }
+}
+
+/* Modo oscuro: sigue la preferencia del sistema. */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-color: #0d1522;
+        --text-color: #dbe5f1;
+        --card-bg: #142033;
+        --primary-color: #8cc0ff;
+        --hover-color: #b5d6ff;
+        --focus-color: #8cc0ff;
+        --heading: #edf3fb;
+        --muted: #a9b8ca;
+        --line: #2a3b55;
+        --soft: #1b2a41;
+    }
+    body, .home-page, .catalog-page, .reader-page { background: var(--bg-color); color: var(--text-color); }
+    .home-page, .catalog-page { background: radial-gradient(ellipse at 90% 0%, #16283f 0, transparent 48%), var(--bg-color); }
+    p.bio, .section-title, .link-desc, .loading, .lesson-deck, .lesson-note, .lesson-card p,
+    .lesson-figure figcaption, .home-header .bio, .catalog-header > p:not(.eyebrow), .site-footer { color: var(--muted); }
+    .eyebrow, .resource-label, .bot-help summary { color: #9fb4cc; }
+    .home-header { border-color: #294364; }
+    .catalog-header h1, .catalog-category > h2, .reader-page .lesson-header h1, .lesson-header h1,
+    .resource-grid .link-title, .reader-toc h2, .reader-toc summary,
+    .lesson-page .markdown-body h2, .reader-page .markdown-body h3 { color: var(--heading); }
+    .catalog-header h1 span { color: var(--primary-color); }
+    .link-card, .toc, .markdown-body, .reader-page .markdown-body, .lesson-card, .guide-panel, .support-panel,
+    .reader-toc, .reader-page .lesson-figure, .catalog-header, .reader-page .lesson-header, .lesson-header, .site-footer { border-color: var(--line); }
+    .lesson-card, .markdown-body { background: var(--card-bg); color: var(--text-color); }
+    .reader-page .markdown-body { color: var(--text-color); }
+    .resource-grid .link-card { background: linear-gradient(135deg, #142033, #172a45); }
+    .resource-grid .link-card:hover, .bot-card:hover { border-color: var(--line); }
+    .lesson-card-platform { color: #8fd8b3; }
+    .lesson-card--flutter .lesson-card-platform { color: #8cc8f5; }
+    .markdown-body p, .markdown-body li, .markdown-body blockquote { color: var(--text-color); }
+    .markdown-body h1, .markdown-body hr { border-color: var(--line); }
+    .markdown-body :not(pre) > code { background: #1f3150; color: #cfe0ff; }
+    .markdown-body blockquote { background: var(--soft); }
+    .markdown-body th, .markdown-body td { border-color: var(--line); }
+    .markdown-body th { background: var(--soft); }
+    .markdown-body tbody tr:nth-child(even) { background: #111c2d; }
+    .markdown-body pre, .markdown-body pre code.hljs, .raw-text { background: #0a1120; }
+    .error { color: #fca5a5; }
+    .tag-level { background: #123821; color: #a7f3c0; }
+    .tag-level--intermedio { background: #3b2c0b; color: #fcd77a; }
+    .tag-requirement { background: #172f55; color: #b4d2ff; }
+    .reader-toc a { color: #b4c3d6; }
+    .reader-toc a::before { color: #8ea3bd; }
+    .reader-toc a:hover, .reader-toc a[aria-current] { background: var(--soft); color: #d6e7ff; }
+    .reader-toc a[aria-current] { border-inline-start-color: var(--primary-color); }
+    .reader-page .copy-button { background: var(--soft); color: #d6e7ff; border-color: #33496a; }
+    .reader-page .copy-button:hover { background: #24395a; }
+    .reader-page .lesson-figure { background: #111c2d; }
+    .support-button, .copy-button { background: #1f6fd1; border-color: #1f6fd1; }
+    .support-button:hover, .copy-button:hover { background: #2b7de0; }
+    .skip-link { background: #1f6fd1; }
+    .home-container .support-panel { background: linear-gradient(110deg, #2a1b12, #1c150f); border-color: #5a3a24; }
+    .support-icon { background: #4a2a17; }
+    .home-container .support-panel h2 { color: #ffd0ad; }
+    .home-container .support-panel p { color: #e3c3ab; }
 }

@@ -1,9 +1,12 @@
 # Idiomas y traducciones en Compose
 
+Vas a traducir al inglés la pantalla de acceso de «Notas personales»: un saludo, un contador de notas, los campos de correo y contraseña, un botón y sus mensajes de error. Al terminar, la app mostrará sus textos en el idioma del teléfono, permitirá elegir otro desde la propia app y, en Android 13 o posterior, también desde Ajustes. El código completo de la pantalla está en [MainActivity.kt](ejemplo/MainActivity.kt).
+
+> **Punto de partida.** Abre un proyecto Empty Activity con Compose que ya se ejecute en el emulador.
 
 ## Separa el texto de la lógica
 
-Un recurso tiene una clave como `sign_in`. Cada traducción conserva la clave y cambia su valor. Android resuelve qué recurso cargar según el idioma de la app. Compose lo muestra con `stringResource`.
+En Android, los textos no se escriben directamente en el código, sino en archivos XML de recursos. Un recurso tiene una clave como `sign_in`. Cada traducción conserva la clave y cambia su valor. Android resuelve qué recurso cargar según el idioma de la app. Compose lo muestra con `stringResource`.
 
 | Carpeta bajo `res/` | Configuración |
 | --- | --- |
@@ -77,7 +80,15 @@ Text(stringResource(R.string.welcome, "Ana"))
 Text(pluralStringResource(R.plurals.note_count, total, total))
 ```
 
-Si `total` vale 1, el último texto dice «Tienes 1 nota». El primer `total` selecciona la forma plural y el segundo sustituye `%1$d`. `%1$s` reserva el primer argumento de texto y permite moverlo en la traducción. Evita concatenar «Hola » con el nombre o aplicar una regla universal como `total == 1` para todos los idiomas. Para un error que deba seguir visible al cambiar de idioma, guarda la clave del recurso en el estado y resuélvela al dibujar la pantalla.
+`R` es la clase que Android genera a partir de la carpeta `res/`: cada `<string name="sign_in">` aparece como `R.string.sign_in`. Si `total` vale 1, el último texto dice «Tienes 1 nota». El primer `total` selecciona la forma plural y el segundo sustituye `%1$d`. `%1$s` reserva el primer argumento de texto y permite moverlo en la traducción. Evita concatenar «Hola » con el nombre o aplicar una regla universal como `total == 1` para todos los idiomas. Para un error que deba seguir visible al cambiar de idioma, guarda la clave del recurso en el estado y resuélvela al dibujar la pantalla:
+
+```kotlin
+var error by rememberSaveable { mutableStateOf<Int?>(null) }   // Guarda R.string.error_email, no el texto.
+// ...
+error?.let { Text(stringResource(it)) }                       // Se traduce en cada recomposición.
+```
+
+El ejemplo usa `rememberSaveable` en lugar de `remember` porque AppCompat puede recrear la actividad al cambiar de idioma. `remember` pierde su valor cuando la actividad se recrea; `rememberSaveable` lo conserva. Por eso el correo y el error siguen ahí después del cambio. La contraseña usa `remember` a propósito, para no guardarla.
 
 ## Activa el idioma de la app en Ajustes
 
@@ -96,7 +107,23 @@ Crea `app/src/main/res/resources.properties` con una línea `unqualifiedResLocal
 
 ## Añade un selector dentro de Compose
 
-Para que funcione también en Android 12 y anteriores, añade la dependencia `androidx.appcompat:appcompat` con una versión compatible (mínimo 1.6.0). Cambia la base de tu actividad a `AppCompatActivity` y dale un tema XML de AppCompat. Dentro de la actividad, puedes seguir llamando a `setContent`.
+Para que funcione también en Android 12 y anteriores, añade la dependencia `androidx.appcompat:appcompat` con una versión compatible (mínimo 1.6.0). Cambia la base de tu actividad a `AppCompatActivity` (`class MainActivity : AppCompatActivity()`). Dentro de la actividad, puedes seguir llamando a `setContent`.
+
+`AppCompatActivity` exige un tema XML derivado de `Theme.AppCompat`. Si no lo cambias, la app se cierra al abrirse con el error «You need to use a Theme.AppCompat theme (or descendant) with this activity». En el manifiesto, asigna uno a la actividad:
+
+```xml
+<activity
+    android:name=".MainActivity"
+    android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
+    ... >
+```
+
+El selector usa estos imports:
+
+```kotlin
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+```
 
 ```kotlin
 @Composable

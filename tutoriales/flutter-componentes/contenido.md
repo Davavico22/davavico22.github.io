@@ -1,9 +1,11 @@
-# Componentes fundamentales de Flutter: de Jetpack Compose a Dart
+# Componentes fundamentales de Flutter
 
 
-**Objetivos:** interpretar un árbol de widgets, distribuir componentes, gestionar estado local, reconocer equivalentes de Compose y justificar cuándo elegir cada tecnología.
+**Objetivos:** interpretar un árbol de widgets, distribuir componentes, gestionar estado local y justificar cuándo elegir Flutter o Jetpack Compose.
 
-**Cómo utilizar los ejemplos:** los fragmentos visuales se insertan en el `body` de un `Scaffold` o en una lista `children`. Todos utilizan `import 'package:flutter/material.dart';`. Los fragmentos con `setState` requieren una clase `State`; sus variables se indican en comentarios. La práctica final incluye un programa completo, sin paquetes adicionales ni imágenes.
+**No necesitas conocer Compose ni Kotlin.** Cada concepto se explica por sí mismo. Las tablas y notas marcadas como comparación con Compose sirven de apoyo a quien ya lo conoce; puedes saltarlas.
+
+**Cómo utilizar los ejemplos:** los fragmentos visuales se insertan en el `body` de un `Scaffold` o en una lista `children`. Todos utilizan `import 'package:material_ui/material_ui.dart';`, el paquete de componentes Material. Si no aparece en las dependencias de tu `pubspec.yaml`, añádelo con `flutter pub add material_ui`. El código antiguo importa `package:flutter/material.dart`, que [quedó obsoleto en Flutter 3.50](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui) y ofrece los mismos widgets. Los fragmentos con `setState` requieren una clase `State`; sus variables se indican en comentarios. La práctica final incluye un programa completo, sin imágenes ni más paquetes que `material_ui`.
 
 ---
 
@@ -17,7 +19,11 @@ La idea central de una interfaz declarativa es la siguiente:
 Estado actual → descripción de la interfaz → interacción → nuevo estado
 ```
 
-En Compose escribimos funciones `@Composable`. En Flutter construimos widgets y devolvemos un árbol desde `build`. Los widgets son configuraciones inmutables; el estado mutable se mantiene por separado.
+Cada widget es una clase con un método `build` que devuelve otros widgets. Unos dentro de otros forman un **árbol de widgets**: por ejemplo, una pantalla contiene una columna, la columna contiene un texto y un botón, y el botón contiene otro texto. Los widgets son configuraciones inmutables; cuando algo cambia, Flutter vuelve a llamar a `build` y compara el árbol nuevo con el anterior para actualizar solo lo necesario. El estado mutable se guarda aparte, en un objeto `State` (sección 4).
+
+Los widgets reciben su configuración en el constructor. Un widget con un solo hijo lo recibe en `child`; uno con varios, en una lista `children`.
+
+**Comparación con Compose (opcional):**
 
 | Conocimiento en Compose | Concepto aproximado en Flutter |
 | --- | --- |
@@ -49,6 +55,8 @@ flutter run
 
 `flutter doctor` comprueba el entorno. Si hay varios dispositivos disponibles, usa `flutter devices` y `flutter run -d ID_DEL_DISPOSITIVO`.
 
+Con la app en marcha, guarda el archivo o pulsa `r` en la terminal para aplicar los cambios de Dart sin perder el estado (**hot reload**). Pulsa `R` para reiniciar la app (**hot restart**) cuando cambies `main()`, `initState` o los valores iniciales de los campos: el hot reload no vuelve a ejecutarlos. Los cambios en `pubspec.yaml` o en los archivos nativos exigen detener la app y ejecutar `flutter run` de nuevo.
+
 | Archivo o carpeta | Función |
 | --- | --- |
 | `lib/main.dart` | Punto de entrada y código inicial |
@@ -63,7 +71,7 @@ Para compilar iOS localmente se necesita macOS y Xcode. Compartir código no eli
 Sustituye `lib/main.dart` por este código:
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const AulaApp());
 
@@ -76,7 +84,6 @@ class AulaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Aula Flutter',
       theme: ThemeData(
-        useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
       ),
       home: Scaffold(
@@ -90,14 +97,18 @@ class AulaApp extends StatelessWidget {
 }
 ```
 
-* **`main` y `runApp`:** inician la aplicación.
+* **`main` y `runApp`:** inician la aplicación. `=>` es una forma corta de escribir una función que solo devuelve una expresión.
+* **`StatelessWidget` y `build`:** `AulaApp` es un widget propio. Flutter llama a su método `build` para saber qué dibujar. `@override` indica que sustituye un método de la clase padre.
 * **`MaterialApp`:** configura el tema, la navegación y otros servicios de una aplicación Material.
 * **`Scaffold`:** distribuye barra superior, contenido y botón flotante.
 * **`BuildContext`:** identifica una ubicación en el árbol. Permite consultar el tema o el navegador de los ancestros; no equivale al `Context` de Android.
 * **`super.key`:** permite identificar el widget al actualizar el árbol; no guarda datos por sí solo.
-* **`SafeArea`:** aplica separaciones frente a zonas del sistema. No hay que copiar mecánicamente el `innerPadding` de Compose: cada estructura gestiona sus espacios de forma diferente.
+* **`SafeArea`:** aplica separaciones frente a zonas del sistema, como la muesca de la cámara o la barra de estado.
+* **`const`:** crea el widget una sola vez porque nunca cambia (sección 3).
 
-## 3. Dart imprescindible para quien conoce Kotlin
+## 3. Dart imprescindible
+
+Dart se parece a Java, Kotlin, C# o TypeScript: tipos estáticos, clases, funciones y null safety. La tabla incluye la equivalencia en Kotlin como referencia.
 
 | Kotlin | Dart | Observación |
 | --- | --- | --- |
@@ -110,6 +121,30 @@ class AulaApp extends StatelessWidget {
 | `onClick = { guardar() }` | `onPressed: () { guardar(); }` | Callback |
 | `listOf("Ana", "Luis")` | `['Ana', 'Luis']` | En Dart la lista no es inmutable por defecto |
 | `"Hola $nombre"` | `'Hola $nombre'` | Interpolación; `${...}` para expresiones |
+
+### Clases y constructores de widgets
+
+Todos los widgets de esta guía siguen el mismo patrón:
+
+```dart
+class Tarjeta extends StatelessWidget {
+  const Tarjeta({super.key, required this.titulo, this.subtitulo = ''});
+
+  final String titulo;
+  final String subtitulo;
+
+  @override
+  Widget build(BuildContext context) => Text('$titulo $subtitulo');
+}
+
+// Uso: const Tarjeta(titulo: 'Ana', subtitulo: '2.º DAM')
+```
+
+* **`{ ... }` en el constructor:** parámetros **nombrados**. Al llamar al constructor se escribe el nombre: `titulo: 'Ana'`.
+* **`required`:** el parámetro es obligatorio. Los demás necesitan un valor por defecto o admitir `null`.
+* **`this.titulo`:** asigna el argumento directamente al campo `titulo`.
+* **`super.key`:** pasa la clave opcional al constructor de la clase padre.
+* **Nombres que empiezan por `_`:** son privados del archivo, como `_ContadorState` en la sección 4.
 
 ### `final`, `const` y parámetros nombrados
 
@@ -147,17 +182,7 @@ Referencias: [variables](https://dart.dev/language/variables), [null safety](htt
 * **`StatefulWidget`:** también es inmutable, pero crea un objeto `State` que conserva datos mientras siga asociado a la misma ubicación e identidad en el árbol.
 * **`setState`:** modifica estado local y marca el elemento para reconstrucción. Su callback debe ser síncrono.
 
-### El mismo contador en Compose y Flutter
-
-```kotlin
-@Composable
-fun Contador() {
-    var cuenta by remember { mutableStateOf(0) }
-    Button(onClick = { cuenta++ }) {
-        Text("Pulsaciones: $cuenta")
-    }
-}
-```
+### Un contador con estado
 
 ```dart
 class Contador extends StatefulWidget {
@@ -180,11 +205,32 @@ class _ContadorState extends State<Contador> {
 }
 ```
 
+`Contador` es el widget y `_ContadorState` guarda sus datos. `createState` los une: Flutter crea el `State` una vez y lo conserva mientras el widget siga en la misma posición del árbol. Al pulsar, `setState` cambia `cuenta` y avisa a Flutter de que debe volver a llamar a `build`. Si cambiaras `cuenta` sin `setState`, el número no se actualizaría en pantalla.
+
+Dentro del `State`, la propiedad `widget` da acceso a los parámetros del widget. Por ejemplo, si `Contador` recibiera `final String titulo;`, en `build` escribirías `widget.titulo`.
+
+<details>
+<summary>Comparación con Compose (opcional)</summary>
+
+```kotlin
+@Composable
+fun Contador() {
+    var cuenta by remember { mutableStateOf(0) }
+    Button(onClick = { cuenta++ }) {
+        Text("Pulsaciones: $cuenta")
+    }
+}
+```
+
+En Compose el estado vive dentro de la función gracias a `remember`. En Flutter vive en un objeto `State` separado del widget.
+
+</details>
+
 No declares `cuenta` dentro de `build`: se reiniciaría en cada ejecución. Tampoco hagas peticiones de red ni cambies estado directamente en `build`; puede ejecutarse muchas veces. Una reconstrucción no implica volver a crear o dibujar todo lo que aparece en pantalla.
 
 ### Elevar el estado
 
-Como en Compose, **los valores bajan y los eventos suben**:
+Cuando dos widgets necesitan el mismo dato, se guarda en el ancestro común. **Los valores bajan y los eventos suben:** el padre pasa el valor actual al hijo y el hijo avisa de los cambios con un callback (una función que recibe como parámetro). Este patrón se llama elevar el estado:
 
 ```dart
 class PreferenciaAvisos extends StatelessWidget {
@@ -210,15 +256,24 @@ class PreferenciaAvisos extends StatelessWidget {
 
 El padre guarda el booleano y pasa `onChanged: (valor) => setState(() => avisos = valor)`. Así el componente es reutilizable.
 
-`setState` basta para esta práctica. En aplicaciones mayores se puede separar la lógica en modelos y utilizar mecanismos como `ChangeNotifier` u otras soluciones de estado. Un `ViewModel` de Android no tiene un reemplazo obligatorio único en Flutter.
+`setState` basta para esta práctica. En aplicaciones mayores se puede separar la lógica en modelos y utilizar mecanismos como `ChangeNotifier` u otras soluciones de estado. No hay una única solución obligatoria: cada equipo elige la suya.
 
-Ni `State` ni `remember` garantizan persistencia tras cerrar el proceso. Los datos duraderos requieren almacenamiento y la restauración de interfaz requiere un diseño específico.
+`State` no garantiza persistencia tras cerrar el proceso. Los datos duraderos requieren almacenamiento y la restauración de interfaz requiere un diseño específico.
 
 Referencia: [estado e interfaz declarativa](https://docs.flutter.dev/data-and-backend/state-mgmt/declarative).
 
-## 5. Distribución: de `Modifier` a contenedores
+## 5. Distribución: contenedores y layouts
 
-Flutter combina widgets de un solo hijo (`child`) y widgets con varios hijos (`children`). Por ejemplo, `Padding` recibe un hijo; `Column` recibe una lista.
+En Flutter, el espaciado, el tamaño o el fondo no se configuran con propiedades del propio widget, sino envolviéndolo en otro widget. Flutter combina widgets de un solo hijo (`child`) y widgets con varios hijos (`children`). Por ejemplo, `Padding` recibe un hijo; `Column` recibe una lista.
+
+* **`Column` y `Row`:** colocan sus hijos en vertical u horizontal.
+* **`Padding`:** añade espacio alrededor de su hijo.
+* **`SizedBox`:** fija un tamaño o deja un hueco vacío entre elementos.
+* **`Expanded`:** hace que un hijo de `Row` o `Column` ocupe el espacio sobrante.
+* **`Stack`:** superpone sus hijos; `Center` y `Align` colocan un hijo dentro del espacio disponible.
+* **`ColoredBox` y `Container`:** pintan un fondo o una decoración.
+
+**Comparación con Compose (opcional):** en Compose estas tareas se hacen con `Modifier`.
 
 | Compose | Flutter | Precaución |
 | --- | --- | --- |
@@ -876,9 +931,10 @@ Los textos que escribimos pueden estar en español mientras los controles del fr
 Construye elementos bajo demanda, útil para listados largos:
 
 ```dart
+// Campo de la clase State (o de un StatelessWidget, si la lista no cambia):
 final alumnos = ['Ana', 'Luis', 'Marta'];
 
-// Dentro del body del Scaffold:
+// Dentro de build, como body del Scaffold:
 ListView.builder(
   itemCount: alumnos.length,
   itemBuilder: (context, index) {
@@ -910,7 +966,7 @@ Navigator.of(context).push(
 // Para volver desde el detalle: Navigator.of(context).pop();
 ```
 
-El objetivo es similar a navegar con un `NavController`, pero las API son distintas. Para enlaces profundos, URL de navegador y navegación compleja estudia `Router` o una solución como `go_router`.
+`push` apila una pantalla nueva sobre la actual y `pop` la retira para volver. Para enlaces profundos, URL de navegador y navegación compleja estudia `Router` o una solución como `go_router`.
 
 Referencia: [navegación y rutas](https://docs.flutter.dev/ui/navigation).
 
@@ -919,7 +975,7 @@ Referencia: [navegación y rutas](https://docs.flutter.dev/ui/navigation).
 **Objetivo:** reunir entrada de texto, validación, selección, estado, tarjetas y mensajes. Este programa es independiente de los fragmentos anteriores, no necesita imágenes ni paquetes adicionales y se puede copiar completo a `lib/main.dart`.
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const AulaApp());
 
@@ -932,7 +988,6 @@ class AulaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Matrícula DAM',
       theme: ThemeData(
-        useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
       ),
       home: const MatriculaPage(),
@@ -1048,10 +1103,12 @@ class _MatriculaPageState extends State<MatriculaPage> {
                   icon: const Icon(Icons.save),
                   label: const Text('Registrar matrícula'),
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Acepta las condiciones para habilitar el registro.',
-                ),
+                if (!_aceptado) ...[
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Acepta las condiciones para habilitar el registro.',
+                  ),
+                ],
               ],
             ),
           ),
@@ -1061,6 +1118,15 @@ class _MatriculaPageState extends State<MatriculaPage> {
   }
 }
 ```
+
+### Piezas nuevas en esta práctica
+
+* **`Form` y `GlobalKey<FormState>`:** `Form` agrupa los campos. La clave da acceso a su estado para llamar a `validate()`, que ejecuta todos los `validator`.
+* **`ScaffoldMessenger` y `SnackBar`:** muestran un mensaje temporal en la parte inferior de la pantalla.
+* **`SingleChildScrollView`:** permite desplazar el formulario cuando no cabe, por ejemplo al abrir el teclado.
+* **`Semantics`:** da al badge una descripción para lectores de pantalla. `excludeSemantics: true` evita que también se lea el número suelto.
+* **`FilledButton.icon`:** variante de `FilledButton` con icono y texto.
+* **`if (...) ...[ ]` dentro de `children`:** incluye esos widgets solo cuando se cumple la condición. Los tres puntos insertan los elementos de la lista.
 
 ### Comportamiento de la aplicación
 
@@ -1125,7 +1191,7 @@ No hay un ganador universal de rendimiento o productividad. Implementa una panta
 
 Fuentes: [arquitectura de Flutter](https://docs.flutter.dev/resources/architectural-overview), [canales de plataforma](https://docs.flutter.dev/platform-integration/platform-channels), [hot reload y sus límites](https://docs.flutter.dev/tools/hot-reload), [Compose en Android](https://developer.android.com/compose) y [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/).
 
-## 25. Errores frecuentes al venir de Compose
+## 25. Errores frecuentes (sobre todo si vienes de Compose)
 
 | Error | Motivo y corrección |
 | --- | --- |
@@ -1147,8 +1213,8 @@ Fuentes: [arquitectura de Flutter](https://docs.flutter.dev/resources/architectu
 Repasa los siguientes conceptos:
 
 * La diferencia entre el widget inmutable y su objeto `State`.
-* Por qué `setState` y `remember` no son equivalentes exactos.
-* Cómo sustituir una cadena de `Modifier` con widgets anidados.
+* Qué hace `setState` y por qué cambiar una variable sin él no actualiza la pantalla.
+* Cómo conseguir espaciado, tamaño y fondo anidando widgets.
 * Por qué una lista en una columna necesita altura acotada.
 * Cómo se deshabilita un botón y quién actualiza un `Switch`.
 * Qué ocurre al cancelar un selector de fecha.

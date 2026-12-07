@@ -5,11 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Idiomas y traducciones en Flutter | David Valdivia Vico</title>
     <meta name="description" content="Traduce un formulario de acceso al español y al inglés y guarda el idioma elegido.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="canonical" href="https://davavico.es/tutoriales/flutter-idiomas/">
+    <meta property="og:site_name" content="David Valdivia Vico">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Idiomas y traducciones en Flutter | David Valdivia Vico">
+    <meta property="og:description" content="Traduce un formulario de acceso al español y al inglés y guarda el idioma elegido.">
+    <meta property="og:url" content="https://davavico.es/tutoriales/flutter-idiomas/">
+    <meta property="og:image" content="https://davavico.es/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="David Valdivia Vico. Aprender, crear. Compartir lo útil. Tutoriales de Jetpack Compose y Flutter.">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../../css/estilos.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css">
+    <link rel="stylesheet" href="../../css/vendor/github-dark.min.css">
 </head>
 <body class="reader-page">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <main class="page-container wide lesson-page">
         <a class="back-link" href="../">← Tutoriales de desarrollo de apps</a>
         <header class="lesson-header">
@@ -35,19 +49,556 @@
                     <ol id="toc-list"></ol>
                 </details>
             </nav>
-            <article id="contenido" class="markdown-body" data-source="contenido.md" aria-busy="true">
-                <p class="loading">Cargando tutorial…</p>
+            <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
+                <!-- contenido:inicio -->
+<p>Vas a mostrar una app en español o en inglés según el idioma del teléfono, y a permitir que el usuario elija otro. La guía tiene dos ejemplos independientes; puedes hacer solo el primero o los dos:</p>
+<ol>
+<li><strong>El contador de la plantilla con un botón de idioma.</strong> Es el más rápido: los textos se eligen con un <code>if</code> en Dart y basta con copiar un archivo. Sirve para entender cómo Flutter decide el idioma.</li>
+<li><strong>Un formulario de «Notas personales» con archivos ARB.</strong> Es la forma recomendada en una app real: los textos de cada idioma van en archivos separados, Flutter genera el código para leerlos y la app guarda el idioma elegido.</li>
+</ol>
+<p>Al final verás cómo ofrecer el idioma de la app en los Ajustes de Android 13 o posterior.</p>
+<blockquote>
+<p><strong>Punto de partida.</strong> Abre un proyecto Flutter que ya se ejecute en un emulador o dispositivo. El código importa los widgets Material desde el paquete <code>material_ui</code>, que sustituye a <code>package:flutter/material.dart</code> desde Flutter 3.50. Si es tu primer contacto con Flutter, empieza por la <a href="../flutter-componentes/">guía de componentes</a>.</p>
+</blockquote>
+<h2>Ejemplo completo en un solo archivo Dart</h2>
+<p>El punto de partida es el contador de Flutter, con <code>MyApp</code>, <code>MyHomePage</code>, el tema morado y el botón flotante <strong>+</strong>. Al pulsar <strong>Cambiar a inglés</strong> o <strong>Switch to Spanish</strong>, cambian los textos de la interfaz. El contador conserva su valor porque su estado sigue en <code>_MyHomePageState</code>.</p>
+<p>Copia el bloque completo en <code>lib/main.dart</code> o <a href="ejemplo/sin-arb/main.dart">abre el archivo Dart</a>. Si tu proyecto ya importa <code>material_ui</code>, puedes ejecutar directamente <code>flutter run</code>. Si te falta el paquete, añádelo desde la raíz del proyecto con <code>flutter pub add material_ui</code>. El ejemplo importa <code>GlobalMaterialLocalizations</code> desde <code>material_ui</code>. <a href="https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui#decoupled-localizations">Documentación de la migración de Material</a>.</p>
+<h3>Qué cambia respecto a la plantilla</h3>
+<table>
+<thead>
+<tr>
+<th>Cambio</th>
+<th>Qué aporta y cuándo hace falta</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GlobalMaterialLocalizations.delegates</code> y <code>supportedLocales</code></td>
+<td>Permiten que Material use español o inglés. Las frases propias de la pantalla se eligen en Dart a partir del idioma activo.</td>
+</tr>
+<tr>
+<td><code>MyApp</code> pasa a ser un <code>StatefulWidget</code> y añade <code>_MyAppState</code></td>
+<td>El botón necesita actualizar <code>MaterialApp.locale</code> sin recrear toda la app. <code>_locale</code> empieza en <code>null</code> para seguir al dispositivo. Para una app que solo sigue el sistema, puedes conservar <code>MyApp</code> como <code>StatelessWidget</code> y prescindir de <code>_locale</code> y los botones de idioma.</td>
+</tr>
+<tr>
+<td><code>MyHomePage</code> mantiene su estado y recibe <code>onLocaleChanged</code></td>
+<td>La página comunica al widget raíz el idioma elegido. El título del <code>AppBar</code> se obtiene en <code>build</code> a partir del idioma activo, así que el parámetro fijo <code>title</code> de la plantilla deja de hacer falta.</td>
+</tr>
+<tr>
+<td><code>_enEspanol(context)</code></td>
+<td>Reutiliza la lectura de <code>Localizations.localeOf(context)</code> para el título de la aplicación y los textos de la pantalla. Es un atajo para evitar repetir la consulta.</td>
+</tr>
+<tr>
+<td><code>onGenerateTitle</code></td>
+<td>Es opcional. Traduce el título de la aplicación. La traducción de la barra se aplica mediante su propio <code>AppBar.title</code>.</td>
+</tr>
+<tr>
+<td>Botones de idioma</td>
+<td>El primero alterna entre español e inglés. El segundo es opcional y envía <code>null</code> para volver al idioma del dispositivo.</td>
+</tr>
+</tbody></table>
+<p>En este contador bastan <code>Locale(&#39;es&#39;)</code>, <code>Locale(&#39;en&#39;)</code> y <code>null</code>. Un <code>enum</code> resulta útil si quieres agrupar las opciones del selector y sus claves de almacenamiento, como en el formulario con ARB. <code>shared_preferences</code> también es opcional. El contador de esta sección aplica el cambio durante la sesión y vuelve al idioma del sistema al reiniciar. El formulario con ARB muestra cómo conservar la elección.</p>
+<pre><code class="language-dart">import &#39;package:material_ui/material_ui.dart&#39;;
+
+void main() {
+  runApp(const MyApp());
+}
+
+bool _enEspanol(BuildContext context) {
+  return Localizations.localeOf(context).languageCode == &#39;es&#39;;
+}
+
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
+  @override
+  State&lt;MyApp&gt; createState() =&gt; _MyAppState();
+}
+
+class _MyAppState extends State&lt;MyApp&gt; {
+  Locale? _locale;
+
+  void _cambiarIdioma(Locale? locale) {
+    setState(() =&gt; _locale = locale);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      onGenerateTitle: (context) =&gt;
+          _enEspanol(context) ? &#39;Demo de Flutter&#39; : &#39;Flutter Demo&#39;,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: const [Locale(&#39;es&#39;), Locale(&#39;en&#39;)],
+      locale: _locale,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+      ),
+      home: MyHomePage(onLocaleChanged: _cambiarIdioma),
+    );
+  }
+}
+
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key, required this.onLocaleChanged});
+
+  final ValueChanged&lt;Locale?&gt; onLocaleChanged;
+
+  @override
+  State&lt;MyHomePage&gt; createState() =&gt; _MyHomePageState();
+}
+
+class _MyHomePageState extends State&lt;MyHomePage&gt; {
+  int _counter = 0;
+
+  void _incrementCounter() {
+    setState(() =&gt; _counter++);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final espanol = _enEspanol(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: Text(
+          espanol ? &#39;Inicio de la demo de Flutter&#39; : &#39;Flutter Demo Home Page&#39;,
+        ),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              espanol
+                  ? &#39;Has pulsado el botón este número de veces:&#39;
+                  : &#39;You have pushed the button this many times:&#39;,
+              textAlign: TextAlign.center,
+            ),
+            Text(
+              &#39;$_counter&#39;,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () {
+                final siguiente = espanol
+                    ? const Locale(&#39;en&#39;)
+                    : const Locale(&#39;es&#39;);
+                widget.onLocaleChanged(siguiente);
+              },
+              child: Text(espanol ? &#39;Cambiar a inglés&#39; : &#39;Switch to Spanish&#39;),
+            ),
+            TextButton(
+              onPressed: () =&gt; widget.onLocaleChanged(null),
+              child: Text(espanol ? &#39;Idioma del sistema&#39; : &#39;System language&#39;),
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _incrementCounter,
+        tooltip: espanol ? &#39;Incrementar&#39; : &#39;Increment&#39;,
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+</code></pre>
+<h2>Activa la generación de traducciones</h2>
+<p>A partir de aquí empieza el segundo ejemplo, el formulario con archivos ARB. Al final sustituirá <code>lib/main.dart</code>, así que puedes usar el mismo proyecto de prueba.</p>
+<p>Los textos propios de la app van en archivos <strong>ARB</strong> (<em>Application Resource Bundle</em>): archivos JSON con una clave por frase, uno por idioma. Flutter lee esos archivos y genera la clase Dart <code>AppLocalizations</code>, con un método o una propiedad por clave.</p>
+<p>Intervienen tres dependencias. <code>flutter_localizations</code> forma parte del SDK y la necesita el código generado. <code>intl</code> aporta los plurales y los formatos de fecha y número. <code>material_ui</code> traduce los controles de Material, como los botones de un selector de fecha.</p>
+<p>En <code>pubspec.yaml</code>, incorpora estas líneas en tus bloques <code>dependencies</code> y <code>flutter</code>. <code>intl: any</code> permite que el resolvedor use la versión compatible con <code>flutter_localizations</code>.</p>
+<pre><code class="language-yaml">dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+
+flutter:
+  generate: true
+</code></pre>
+<p>Añade Material y la dependencia que guardará el idioma elegido.</p>
+<pre><code class="language-bash">flutter pub add material_ui shared_preferences
+</code></pre>
+<h2>Escribe los mensajes en español e inglés</h2>
+<p>Copia <a href="ejemplo/lib/l10n/app_es.arb">app_es.arb</a> y <a href="ejemplo/lib/l10n/app_en.arb">app_en.arb</a> en <code>lib/l10n/</code>. Cada archivo conserva las mismas claves y traduce sus valores. Este fragmento de <code>app_es.arb</code> muestra una etiqueta, un saludo con nombre y un plural.</p>
+<pre><code class="language-json">{
+  &quot;signIn&quot;: &quot;Entrar&quot;,
+  &quot;welcome&quot;: &quot;Hola, {name}&quot;,
+  &quot;@welcome&quot;: {
+    &quot;placeholders&quot;: {
+      &quot;name&quot;: { &quot;type&quot;: &quot;String&quot; }
+    }
+  },
+  &quot;noteCount&quot;: &quot;{count, plural, =0{Tienes 0 notas} one{Tienes 1 nota} other{Tienes {count} notas}}&quot;,
+  &quot;@noteCount&quot;: {
+    &quot;placeholders&quot;: {
+      &quot;count&quot;: { &quot;type&quot;: &quot;int&quot; }
+    }
+  }
+}
+</code></pre>
+<p>Los bloques <code>@welcome</code> y <code>@noteCount</code> declaran los parámetros en el archivo plantilla. En inglés, conserva los nombres <code>name</code> y <code>count</code> y traduce la frase completa.</p>
+<pre><code class="language-json">{
+  &quot;signIn&quot;: &quot;Sign in&quot;,
+  &quot;welcome&quot;: &quot;Hello, {name}&quot;,
+  &quot;noteCount&quot;: &quot;{count, plural, =0{You have 0 notes} one{You have 1 note} other{You have {count} notes}}&quot;
+}
+</code></pre>
+<p>En el contador, <code>=0</code> selecciona el mensaje para cero, <code>one</code> cubre el singular y <code>other</code> proporciona el resto. Así cada idioma decide cómo expresar las cantidades.</p>
+<h2>Genera y conecta AppLocalizations</h2>
+<p>Crea <code>l10n.yaml</code> junto a <code>pubspec.yaml</code>. La plantilla española define las claves y los tipos. <code>preferred-supported-locales</code> coloca el español primero en la lista generada y lo convierte en el idioma de respaldo si Flutter no encuentra una coincidencia compatible.</p>
+<pre><code class="language-yaml">arb-dir: lib/l10n
+template-arb-file: app_es.arb
+output-localization-file: app_localizations.dart
+preferred-supported-locales: [es]
+</code></pre>
+<p>Genera el código desde la raíz del proyecto.</p>
+<pre><code class="language-bash">flutter gen-l10n
+</code></pre>
+<p>Desde <code>lib/main.dart</code>, importa <code>package:material_ui/material_ui.dart</code> y <code>l10n/app_localizations.dart</code>. En <code>MaterialApp</code>, combina el delegado generado para tus textos con los delegados de <code>material_ui</code>. <a href="https://docs.flutter.dev/ui/internationalization">Configuración oficial de la localización con Material</a>.</p>
+<pre><code class="language-dart">onGenerateTitle: (context) =&gt; AppLocalizations.of(context)!.appTitle,
+localizationsDelegates: const [
+  AppLocalizations.delegate,
+  ...GlobalMaterialLocalizations.delegates,
+],
+supportedLocales: AppLocalizations.supportedLocales,
+locale: _idioma.locale,
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Propiedad de <code>MaterialApp</code></th>
+<th>Para qué se usa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://api.flutter.dev/flutter/material/MaterialApp/onGenerateTitle.html"><code>onGenerateTitle</code></a></td>
+<td>Devuelve el título de la aplicación. Recibe un <code>context</code> que ya tiene acceso a las traducciones, así que puede devolver «Notas personales» o «Personal notes». Para mostrar ese título dentro de la pantalla, asígnalo también a <code>AppBar.title</code>.</td>
+</tr>
+<tr>
+<td><a href="https://api.flutter.dev/flutter/material/MaterialApp/localizationsDelegates.html"><code>localizationsDelegates</code></a></td>
+<td>Indica qué componentes cargan los textos y formatos del idioma elegido. <code>AppLocalizations.delegate</code> carga las frases de tus ARB. <code>GlobalMaterialLocalizations.delegates</code>, importado desde <code>material_ui</code>, localiza los controles del framework, por ejemplo los textos de un selector de fechas.</td>
+</tr>
+<tr>
+<td><a href="https://api.flutter.dev/flutter/material/MaterialApp/supportedLocales.html"><code>supportedLocales</code></a></td>
+<td>Enumera los idiomas y variantes que entiende la app. Con la resolución predeterminada, una preferencia como <code>es-MX</code> puede coincidir con el español genérico <code>es</code>. Si Flutter no encuentra una coincidencia, usa el primer elemento de la lista.</td>
+</tr>
+<tr>
+<td><a href="https://api.flutter.dev/flutter/material/MaterialApp/locale.html"><code>locale</code></a></td>
+<td>Indica el idioma solicitado en ese momento. El selector pasa <code>Locale(&#39;es&#39;)</code> o <code>Locale(&#39;en&#39;)</code> para fijarlo y <code>null</code> para seguir las preferencias del dispositivo. Dentro de un widget, <code>Localizations.localeOf(context)</code> devuelve el idioma que Flutter resolvió.</td>
+</tr>
+</tbody></table>
+<h2>Usa los textos en el formulario</h2>
+<p>Dentro de un widget descendiente de <code>MaterialApp</code>, obtén los textos con <code>AppLocalizations.of(context)!</code>. <code>of</code> devuelve un valor que admite <code>null</code>, porque no sabe si el delegado está configurado. El <code>!</code> afirma que sí lo está; si olvidas añadir <code>AppLocalizations.delegate</code>, la app fallará en ese punto. Una etiqueta genera un getter y los mensajes con parámetros generan métodos.</p>
+<pre><code class="language-dart">final textos = AppLocalizations.of(context)!;
+
+Text(textos.signIn);
+Text(textos.welcome(&#39;Ana&#39;));
+Text(textos.noteCount(2));
+</code></pre>
+<p>En el formulario, guarda el estado de la validación, por ejemplo <code>EstadoAcceso.correoInvalido</code>, y elige el texto en <code>build</code>. Si cambias de idioma con un aviso visible, Flutter vuelve a traducirlo a partir del mismo estado. Los nombres y el texto que escribe el usuario se conservan.</p>
+<details>
+<summary>main.dart completo del formulario</summary><pre><code class="language-dart">import &#39;package:material_ui/material_ui.dart&#39;;
+import &#39;package:shared_preferences/shared_preferences.dart&#39;;
+
+import &#39;l10n/app_localizations.dart&#39;;
+
+const claveIdioma = &#39;idioma_app&#39;;
+
+enum IdiomaApp {
+  sistema(&#39;system&#39;, null),
+  espanol(&#39;es&#39;, Locale(&#39;es&#39;)),
+  ingles(&#39;en&#39;, Locale(&#39;en&#39;));
+
+  const IdiomaApp(this.codigo, this.locale);
+
+  final String codigo;
+  final Locale? locale;
+}
+
+Future&lt;void&gt; main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final preferencias = SharedPreferencesAsync();
+  final guardado = await preferencias.getString(claveIdioma);
+  final inicial = IdiomaApp.values.firstWhere(
+    (idioma) =&gt; idioma.codigo == guardado,
+    orElse: () =&gt; IdiomaApp.sistema,
+  );
+  runApp(MyApp(preferencias: preferencias, idiomaInicial: inicial));
+}
+
+class MyApp extends StatefulWidget {
+  const MyApp({
+    super.key,
+    required this.preferencias,
+    required this.idiomaInicial,
+  });
+
+  final SharedPreferencesAsync preferencias;
+  final IdiomaApp idiomaInicial;
+
+  @override
+  State&lt;MyApp&gt; createState() =&gt; _MyAppState();
+}
+
+class _MyAppState extends State&lt;MyApp&gt; {
+  late IdiomaApp _idioma = widget.idiomaInicial;
+
+  Future&lt;void&gt; _cambiarIdioma(IdiomaApp idioma) async {
+    await widget.preferencias.setString(claveIdioma, idioma.codigo);
+    if (!mounted) return;
+    setState(() =&gt; _idioma = idioma);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      onGenerateTitle: (context) =&gt; AppLocalizations.of(context)!.appTitle,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: _idioma.locale,
+      home: AccesoTraducido(
+        total: 2,
+        idioma: _idioma,
+        cambiarIdioma: _cambiarIdioma,
+      ),
+    );
+  }
+}
+
+enum EstadoAcceso { correoInvalido, faltaClave, demostracion }
+
+class AccesoTraducido extends StatefulWidget {
+  const AccesoTraducido({
+    super.key,
+    required this.total,
+    required this.idioma,
+    required this.cambiarIdioma,
+  });
+
+  final int total;
+  final IdiomaApp idioma;
+  final Future&lt;void&gt; Function(IdiomaApp) cambiarIdioma;
+
+  @override
+  State&lt;AccesoTraducido&gt; createState() =&gt; _AccesoTraducidoState();
+}
+
+class _AccesoTraducidoState extends State&lt;AccesoTraducido&gt; {
+  String _correo = &#39;&#39;;
+  String _clave = &#39;&#39;;
+  EstadoAcceso? _estado;
+  bool _guardando = false;
+
+  void _validar() {
+    final estado = switch ((_correo.contains(&#39;@&#39;), _clave.trim().isNotEmpty)) {
+      (false, _) =&gt; EstadoAcceso.correoInvalido,
+      (true, false) =&gt; EstadoAcceso.faltaClave,
+      (true, true) =&gt; EstadoAcceso.demostracion,
+    };
+    setState(() =&gt; _estado = estado);
+  }
+
+  Future&lt;void&gt; _seleccionar(IdiomaApp? idioma) async {
+    if (idioma == null || idioma == widget.idioma || _guardando) return;
+    setState(() =&gt; _guardando = true);
+    try {
+      await widget.cambiarIdioma(idioma);
+    } catch (_) {
+      if (mounted) {
+        final textos = AppLocalizations.of(context)!;
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(textos.languageSaveError)));
+      }
+    } finally {
+      if (mounted) setState(() =&gt; _guardando = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = AppLocalizations.of(context)!;
+    final mensaje = switch (_estado) {
+      EstadoAcceso.correoInvalido =&gt; textos.errorEmail,
+      EstadoAcceso.faltaClave =&gt; textos.errorPassword,
+      EstadoAcceso.demostracion =&gt; textos.demoAccess,
+      null =&gt; null,
+    };
+
+    return Scaffold(
+      appBar: AppBar(title: Text(textos.appTitle)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(textos.language),
+            DropdownButton&lt;IdiomaApp&gt;(
+              value: widget.idioma,
+              isExpanded: true,
+              items: [
+                DropdownMenuItem(
+                  value: IdiomaApp.sistema,
+                  child: Text(textos.languageSystem),
+                ),
+                DropdownMenuItem(
+                  value: IdiomaApp.espanol,
+                  child: Text(textos.languageSpanish),
+                ),
+                DropdownMenuItem(
+                  value: IdiomaApp.ingles,
+                  child: Text(textos.languageEnglish),
+                ),
+              ],
+              onChanged: _guardando ? null : _seleccionar,
+            ),
+            const SizedBox(height: 24),
+            Text(textos.welcome(&#39;Ana&#39;)),
+            Text(textos.noteCount(widget.total)),
+            const SizedBox(height: 16),
+            TextField(
+              decoration: InputDecoration(labelText: textos.email),
+              keyboardType: TextInputType.emailAddress,
+              onChanged: (valor) =&gt; _correo = valor,
+            ),
+            TextField(
+              decoration: InputDecoration(labelText: textos.password),
+              obscureText: true,
+              onChanged: (valor) =&gt; _clave = valor,
+            ),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: _validar, child: Text(textos.signIn)),
+            if (mensaje != null) Text(mensaje),
+          ],
+        ),
+      ),
+    );
+  }
+}
+</code></pre>
+<p><code>switch</code> con <code>=&gt;</code> es una expresión que devuelve un valor según el caso. <code>(_correo.contains(&#39;@&#39;), _clave.trim().isNotEmpty)</code> agrupa dos booleanos en un <em>record</em> para comprobar las dos condiciones a la vez. El widget <code>AccesoTraducido</code> recibe <code>total</code>, el número de notas que muestra el plural.</p>
+</details><h2>Añade un selector y guarda el idioma</h2>
+<p>En el formulario con ARB, el selector ofrece <strong>Idioma del sistema</strong>, <strong>Español</strong> e <strong>Inglés</strong>. <code>MaterialApp.locale</code> recibe <code>null</code> para seguir el dispositivo, <code>Locale(&#39;es&#39;)</code> para español o <code>Locale(&#39;en&#39;)</code> para inglés. Cuando <code>MyApp</code> actualiza ese valor, las etiquetas del formulario y del selector se muestran en el idioma elegido.</p>
+<pre><code class="language-dart">enum IdiomaApp {
+  sistema(&#39;system&#39;, null),
+  espanol(&#39;es&#39;, Locale(&#39;es&#39;)),
+  ingles(&#39;en&#39;, Locale(&#39;en&#39;));
+
+  const IdiomaApp(this.codigo, this.locale);
+
+  final String codigo;
+  final Locale? locale;
+}
+</code></pre>
+<p>El ejemplo guarda una clave estable, como <code>es</code>, con <code>SharedPreferencesAsync</code>. Al iniciar, lee <code>idioma_app</code> antes de llamar a <code>runApp()</code>. Si la preferencia está vacía o no coincide con una opción, sigue el idioma del sistema. Este selector controla los textos de Flutter desde la app.</p>
+<h2>Comprueba el resultado</h2>
+<table>
+<thead>
+<tr>
+<th>Prueba</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sistema en inglés con <strong>Idioma del sistema</strong>.</td>
+<td>El formulario muestra «Email», «Password» y «Sign in».</td>
+</tr>
+<tr>
+<td>Pulsa <strong>Entrar</strong> con el correo vacío y cambia a inglés.</td>
+<td>El aviso cambia de «Revisa el correo.» a «Check your email.».</td>
+</tr>
+<tr>
+<td>Elige <strong>Español</strong>, cierra la app y vuelve a abrirla.</td>
+<td>Se conserva el español aunque el dispositivo esté en inglés.</td>
+</tr>
+<tr>
+<td>Elige <strong>Idioma del sistema</strong> y cambia el dispositivo a otro idioma compatible.</td>
+<td>Los textos siguen ese ajuste. Si no hay ningún idioma compatible entre las preferencias del dispositivo, se usa español.</td>
+</tr>
+<tr>
+<td>Prueba <code>total: 0</code>, <code>total: 1</code> y <code>total: 2</code> en <code>AccesoTraducido</code>.</td>
+<td>El contador muestra la frase de cero, singular o plural en el idioma seleccionado.</td>
+</tr>
+</tbody></table>
+<p>Cada vez que edites un ARB, vuelve a ejecutar <code>flutter gen-l10n</code>. Si el IDE no encuentra <code>app_localizations.dart</code>, comprueba primero que <code>generate: true</code> esté dentro del bloque <code>flutter</code> y que el generador haya terminado correctamente.</p>
+<h2>Cambia el idioma de la app desde Ajustes de Android</h2>
+<p>Desde <strong>Android 13 (API 33)</strong>, el usuario puede abrir <strong>Ajustes → Aplicaciones → Tu app → Idioma</strong> y elegir un idioma solo para esa aplicación. Por ejemplo, puede usar el contador en inglés con el resto del teléfono en español. Android guarda esa preferencia por aplicación. Los textos en español e inglés ya deben estar definidos en Dart o en los archivos ARB. <a href="https://developer.android.com/guide/topics/resources/app-languages#system-settings-for-users">Preferencias de idioma por aplicación en Android</a>.</p>
+<h3>Declara los idiomas que debe mostrar Android</h3>
+<p>En el proyecto Flutter, crea <code>android/app/src/main/res/xml/locale_config.xml</code>. Si la carpeta <code>xml</code> todavía no existe, créala dentro de <code>res</code>. Incluye los mismos idiomas que admite el ejemplo en <code>supportedLocales</code>.</p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;locale-config xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;&gt;
+    &lt;locale android:name=&quot;es&quot; /&gt;
+    &lt;locale android:name=&quot;en&quot; /&gt;
+&lt;/locale-config&gt;
+</code></pre>
+<p>En <code>android/app/src/main/AndroidManifest.xml</code>, añade este atributo a la etiqueta de apertura de <code>&lt;application&gt;</code>, junto a los atributos existentes.</p>
+<pre><code class="language-xml">android:localeConfig=&quot;@xml/locale_config&quot;
+</code></pre>
+<p>El manifiesto señala el archivo y Android lo usa para saber qué opciones ofrecer en <strong>Idioma</strong>. Compila con <code>compileSdk</code> 33 o superior. El menú aparece en dispositivos con Android 13 o posterior. Si ya tienes <code>generateLocaleConfig = true</code> en el módulo Android, desactiva esa generación para usar el XML manual. La generación de Gradle obtiene los idiomas de los recursos nativos en <code>res/</code>. El archivo manual permite declarar explícitamente los que traduce tu código Dart o ARB. <a href="https://developer.android.com/guide/topics/resources/app-languages#use-localeconfig">Configuración manual de <code>android:localeConfig</code></a>.</p>
+<h3>Deja que Flutter lea el idioma elegido</h3>
+<p>Con <code>MaterialApp.locale</code> en <code>null</code>, Flutter sigue el idioma que Android entrega a la app. Android entrega la preferencia de esa aplicación cuando existe y, si el usuario elige el valor predeterminado, vuelve a usar el idioma general del dispositivo. Flutter elige una coincidencia de su lista <code>supportedLocales</code> y los widgets consultan ese idioma con <code>Localizations.localeOf(context)</code>. <a href="https://api.flutter.dev/flutter/material/MaterialApp/locale.html">Resolución del idioma en MaterialApp</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué ocurre en el contador</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pulsas <strong>Idioma del sistema</strong> dentro del ejemplo.</td>
+<td>El botón deja <code>_locale</code> en <code>null</code>. El contador usa el idioma por aplicación de Android si has elegido uno en Ajustes.</td>
+</tr>
+<tr>
+<td>Pulsas <strong>Cambiar a inglés</strong> o <strong>Switch to Spanish</strong> dentro del ejemplo.</td>
+<td>El botón fija un <code>Locale</code> en Flutter durante la sesión. Esa elección tiene prioridad en la interfaz del contador y el valor guardado por Android queda tal como estaba.</td>
+</tr>
+<tr>
+<td>Quieres que el idioma solo se cambie desde Ajustes.</td>
+<td>Omite <code>locale</code> en <code>MaterialApp</code> y conserva <code>supportedLocales</code> y <code>localizationsDelegates</code>. Puedes quitar los botones de idioma y el estado que los controla.</td>
+</tr>
+</tbody></table>
+<h3>Comprueba el cambio en Android</h3>
+<ol>
+<li>Recompila e instala con <code>flutter run</code> para incorporar el XML y el manifiesto al APK.</li>
+<li>Pon el teléfono en español. En <strong>Ajustes → Aplicaciones → Tu app → Idioma</strong>, selecciona inglés.</li>
+<li>Abre el contador y comprueba que muestra <strong>Flutter Demo Home Page</strong> mientras el teléfono sigue en español. Si has fijado un idioma con el botón interno, pulsa <strong>Idioma del sistema</strong> en el contador para ceder el control a Android.</li>
+<li>Vuelve a Ajustes y selecciona el idioma predeterminado del sistema para la app. El contador debe volver a mostrar <strong>Inicio de la demo de Flutter</strong>.</li>
+</ol>
+<p>En Android 12 y anteriores puedes usar los botones internos del ejemplo para cambiar los textos de Flutter. <a href="https://developer.android.com/guide/topics/resources/app-languages#handle-in-app-language-pickers">Selector de idioma y compatibilidad en Android</a>.</p>
+<h2>Archivos y referencias</h2>
+<ul>
+<li><a href="ejemplo/README.md">Instrucciones y archivos del ejemplo</a>.</li>
+<li><a href="ejemplo/l10n.yaml">l10n.yaml</a> y <a href="ejemplo/lib/main.dart">main.dart del formulario</a>.</li>
+<li><a href="https://docs.flutter.dev/ui/internationalization">Internacionalización en Flutter</a>.</li>
+<li><a href="https://api.flutter.dev/flutter/material/MaterialApp/locale.html">Selección de idioma en MaterialApp</a>.</li>
+<li><a href="../flutter-temas/">Temas claro y oscuro en Flutter</a>.</li>
+</ul>
+                <!-- contenido:fin -->
             </article>
         </div>
-        <noscript><p><a href="contenido.md">Lee la guía en Markdown</a> si JavaScript está desactivado.</p></noscript>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/bash.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/dart.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/yaml.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/json.min.js"></script>
+    <footer class="site-footer">
+        <nav aria-label="Enlaces del sitio">
+            <a href="../../">Inicio</a>
+            <a href="../../tutoriales/">Tutoriales</a>
+            <a href="https://github.com/Davavico22" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://ko-fi.com/dvalvic" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        </nav>
+        <p>© 2026 David Valdivia Vico</p>
+    </footer>
+
+    <script src="../../js/vendor/marked.umd.js"></script>
+    <script src="../../js/vendor/highlight/highlight.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/bash.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/dart.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/yaml.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/json.min.js"></script>
     <script src="../../js/render-markdown.js"></script>
 </body>
 </html>

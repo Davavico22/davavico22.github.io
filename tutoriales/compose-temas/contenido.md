@@ -17,7 +17,7 @@ Una tarjeta con texto negro fijo puede leerse bien en modo claro y desaparecer s
 | `primaryContainer` / `onPrimaryContainer` | Fondo y contenido de un bloque destacado con menor énfasis. |
 | `surface` / `onSurface` | Superficie principal y texto que se lee sobre ella. |
 
-Usa [Material Theme Builder](https://www.figma.com/community/plugin/1034969338659738588/material-theme-builder) para explorar pares claros y oscuros a partir de un color de marca. [Coolors](https://coolors.co/) sirve para explorar combinaciones iniciales. Antes de integrar una paleta, comprueba los pares reales de fondo y texto. Una paleta que se ve bien en conjunto puede perder contraste en un componente concreto.
+Usa [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/) para explorar pares claros y oscuros a partir de un color de marca. La versión web exporta directamente los archivos `Color.kt` y `Theme.kt` para Compose; también existe como [plugin de Figma](https://www.figma.com/community/plugin/1034969338659738588/material-theme-builder). [Coolors](https://coolors.co/) sirve para explorar combinaciones iniciales. Antes de integrar una paleta, comprueba los pares reales de fondo y texto. Una paleta que se ve bien en conjunto puede perder contraste en un componente concreto.
 
 ## Crea dos esquemas de Material 3
 
@@ -45,7 +45,17 @@ private val Oscuro = darkColorScheme(
 
 ## Aplica el tema a toda la interfaz
 
-Declara tres modos: sistema, claro y oscuro. El sistema consulta `isSystemInDarkTheme()`; los otros dos usan el esquema elegido. Envuelve tu pantalla principal con `TemaNotas` para que `Button`, `Card` y otros componentes hereden sus colores. Si personalizas una superficie, usa su par de roles y toma los estilos de texto de `MaterialTheme.typography`.
+Declara tres modos: sistema, claro y oscuro. Un `enum` los agrupa y guarda, para cada uno, la clave que se escribirá en las preferencias y la etiqueta que verá el usuario:
+
+```kotlin
+private enum class ModoTema(val clave: String, val etiqueta: String) {
+    SISTEMA("system", "Sistema"),
+    CLARO("light", "Claro"),
+    OSCURO("dark", "Oscuro")
+}
+```
+
+El modo sistema consulta `isSystemInDarkTheme()`; los otros dos usan el esquema elegido. Envuelve tu pantalla principal con `TemaNotas` para que `Button`, `Card` y otros componentes hereden sus colores. Si personalizas una superficie, usa su par de roles y toma los estilos de texto de `MaterialTheme.typography`.
 
 ```kotlin
 @Composable
@@ -93,7 +103,48 @@ class MainActivity : ComponentActivity() {
 }
 ```
 
-Cada radio llama a `cambiarModo(opcion)`. El tema se vuelve a calcular con el nuevo valor sin reiniciar manualmente la actividad. Guarda claves como `dark` y traduce las etiquetas por separado si combinas esta guía con la de idiomas.
+`PantallaTema` recibe el modo actual y una función `cambiarModo`. Muestra un `RadioButton` por cada valor de `ModoTema`, y cada uno llama a `cambiarModo(opcion)`. Como `modo` es estado de Compose, el tema se vuelve a calcular con el nuevo valor sin reiniciar la actividad.
+
+<details>
+<summary>Código de PantallaTema</summary>
+
+```kotlin
+@Composable
+private fun PantallaTema(modo: ModoTema, cambiarModo: (ModoTema) -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("Mis notas", style = MaterialTheme.typography.headlineMedium)
+            Card {
+                Text("Lista de lectura", Modifier.padding(16.dp))
+            }
+            Button(onClick = { cambiarModo(ModoTema.SISTEMA) }) {
+                Text("Restablecer tema")
+            }
+            Text("Apariencia", style = MaterialTheme.typography.titleMedium)
+            for (opcion in ModoTema.entries) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(
+                        selected = modo == opcion,
+                        onClick = { cambiarModo(opcion) }
+                    )
+                    Text(opcion.etiqueta)
+                }
+            }
+        }
+    }
+}
+```
+
+</details>
+
+`(ModoTema) -> Unit` es el tipo de una función que recibe un `ModoTema` y no devuelve nada. `ModoTema.entries` devuelve la lista de valores del `enum` y requiere Kotlin 1.9 o posterior. Guarda claves como `dark` y traduce las etiquetas por separado si combinas esta guía con la de idiomas.
 
 ## Comprueba los tres modos
 

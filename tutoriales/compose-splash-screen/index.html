@@ -5,11 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Splash screen en Android | David Valdivia Vico</title>
     <meta name="description" content="Configura la pantalla de arranque de una app Android con la API SplashScreen.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="canonical" href="https://davavico.es/tutoriales/compose-splash-screen/">
+    <meta property="og:site_name" content="David Valdivia Vico">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Splash screen en Android | David Valdivia Vico">
+    <meta property="og:description" content="Configura la pantalla de arranque de una app Android con la API SplashScreen.">
+    <meta property="og:url" content="https://davavico.es/tutoriales/compose-splash-screen/">
+    <meta property="og:image" content="https://davavico.es/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="David Valdivia Vico. Aprender, crear. Compartir lo útil. Tutoriales de Jetpack Compose y Flutter.">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../../css/estilos.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css">
+    <link rel="stylesheet" href="../../css/vendor/github-dark.min.css">
 </head>
 <body class="reader-page">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <main class="page-container wide lesson-page">
         <a class="back-link" href="../">← Tutoriales de desarrollo de apps</a>
         <header class="lesson-header">
@@ -35,16 +49,108 @@
                     <ol id="toc-list"></ol>
                 </details>
             </nav>
-            <article id="contenido" class="markdown-body" data-source="contenido.md" aria-busy="true">
-                <p class="loading">Cargando tutorial…</p>
+            <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
+                <!-- contenido:inicio -->
+<p>La pantalla de arranque, o <em>splash screen</em>, es la primera imagen que ves al abrir una app desde su icono. En esta guía configurarás el icono y el fondo de esa pantalla en una app de ejemplo llamada «Notas personales». Después podrás comprobar en el emulador cómo da paso a la primera pantalla de Compose.</p>
+<blockquote>
+<p><strong>Punto de partida.</strong> Abre un proyecto Empty Activity con Compose que ya se ejecute en el emulador. Aunque la interfaz esté hecha con Compose, Android sigue aplicando un tema XML a la actividad antes de que Compose dibuje nada. La plantilla lo define en <code>app/src/main/res/values/themes.xml</code> con un nombre como <code>Theme.MiApp</code>, y el manifiesto (<code>app/src/main/AndroidManifest.xml</code>) lo asigna con <code>android:theme</code>. Localiza ese nombre: lo necesitarás más adelante.</p>
+</blockquote>
+<h2>Qué controla cada capa</h2>
+<p>La splash screen pertenece al arranque de Android. En Android 12 y posteriores, el sistema la muestra en arranques en frío (el proceso de la app no estaba en memoria) y templados (el proceso seguía vivo pero la actividad se vuelve a crear). Al volver a una app que ya estaba abierta no aparece. AndroidX facilita el mismo patrón en versiones anteriores compatibles. Una pantalla de carga de Compose ya forma parte de la interfaz de la app y sirve para esperar datos cuando la aplicación está abierta. Una actividad extra para la splash puede provocar que se vean dos pantallas de arranque seguidas.</p>
+<figure class="lesson-figure">
+    <img src="https://developer.android.com/static/images/ui/splash-sequence.png" alt="Doce fotogramas del arranque: se toca el icono de la app, aparece la splash screen y por último se muestra la interfaz." loading="lazy" decoding="async">
+    <figcaption>La secuencia va desde el toque en el icono hasta el primer fotograma de la app. <a href="https://developer.android.com/develop/ui/views/launch/splash-screen">Fuente: Android Developers</a>.</figcaption>
+</figure><h2>Añade la dependencia</h2>
+<p>En <code>app/build.gradle.kts</code>, incorpora la dependencia dentro de <code>dependencies</code> y sincroniza Gradle. Si tu proyecto ya usa un catálogo de versiones, puedes declarar allí el mismo artefacto.</p>
+<pre><code class="language-kotlin">implementation(&quot;androidx.core:core-splashscreen:1.2.0&quot;)
+</code></pre>
+<h2>Define el icono, el fondo y el tema de destino</h2>
+<figure class="lesson-figure lesson-figure--compact">
+    <img src="https://developer.android.com/static/images/guide/topics/ui/splash-screen/splash-screen-composition.png" alt="Esquema de una pantalla de arranque que señala el icono, su fondo opcional, el área de recorte y el fondo de la ventana." loading="lazy" decoding="async">
+    <figcaption>Fíjate en la diferencia entre el fondo opcional del icono y el fondo que ocupa toda la ventana. <a href="https://developer.android.com/develop/ui/views/launch/splash-screen#elements">Fuente: Android Developers</a>.</figcaption>
+</figure><p>Crea <code>app/src/main/res/values/splash_themes.xml</code>. Sustituye <code>Theme.Notas</code> por el tema XML normal de tu proyecto. El nombre <code>windowSplashScreenAnimatedIcon</code> también admite un recurso estático. Empieza con el icono del proyecto y comprueba su recorte en el emulador.</p>
+<pre><code class="language-xml">&lt;resources&gt;
+    &lt;style name=&quot;Theme.Notas.Starting&quot; parent=&quot;Theme.SplashScreen&quot;&gt;
+        &lt;item name=&quot;windowSplashScreenBackground&quot;&gt;@color/splash_background&lt;/item&gt;
+        &lt;item name=&quot;windowSplashScreenAnimatedIcon&quot;&gt;@mipmap/ic_launcher&lt;/item&gt;
+        &lt;item name=&quot;postSplashScreenTheme&quot;&gt;@style/Theme.Notas&lt;/item&gt;
+    &lt;/style&gt;
+&lt;/resources&gt;
+</code></pre>
+<p>En <code>res/values/splash_colors.xml</code>, define el fondo. Puedes repetir el mismo nombre en <code>res/values-night/splash_colors.xml</code> con un tono oscuro. Android elige la variante con la configuración nocturna activa en el arranque. El selector de Compose de la guía de temas actúa después y no cambia por sí solo el fondo inicial de Android.</p>
+<pre><code class="language-xml">&lt;resources&gt;
+    &lt;color name=&quot;splash_background&quot;&gt;#F3F0FF&lt;/color&gt;
+&lt;/resources&gt;
+</code></pre>
+<h2>Conecta el tema con la actividad</h2>
+<p>Añade <code>android:theme=&quot;@style/Theme.Notas.Starting&quot;</code> a la etiqueta de la actividad que ya tiene el filtro <code>MAIN</code> y <code>LAUNCHER</code>. Conserva su filtro, su nombre y su configuración existente. Quedará parecida a esta:</p>
+<pre><code class="language-xml">&lt;activity
+    android:name=&quot;.MainActivity&quot;
+    android:exported=&quot;true&quot;
+    android:theme=&quot;@style/Theme.Notas.Starting&quot;&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name=&quot;android.intent.action.MAIN&quot; /&gt;
+        &lt;category android:name=&quot;android.intent.category.LAUNCHER&quot; /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;
+</code></pre>
+<p>En Kotlin, instala la splash antes de <code>super.onCreate()</code>. <code>installSplashScreen()</code> cambia el tema de arranque por el de <code>postSplashScreenTheme</code> cuando la app está lista.</p>
+<pre><code class="language-kotlin">package com.example.notas
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme {
+                Surface { Text(&quot;Mis notas&quot;) }
+            }
+        }
+    }
+}
+</code></pre>
+<h2>Comprueba el arranque</h2>
+<p>Fuerza la detención desde Ajustes y abre la app desde su icono. Debes ver el fondo con el icono y, a continuación, «Mis notas». Repítelo con el tema del sistema oscuro y, si dispones de otro emulador, en API 31 o posterior y en una versión anterior compatible. Volver desde recientes con la actividad todavía en memoria no es una prueba de arranque en frío.</p>
+<p>Si ves dos pantallas de inicio, comprueba si queda una actividad de splash antigua en el manifiesto. Si aparece un destello al pasar a Compose, compara el fondo de <code>Theme.Notas</code> y el de la primera superficie de la app. Evita añadir un retraso fijo. Si necesitas esperar un estado local indispensable, <code>setKeepOnScreenCondition</code> mantiene la splash mientras su lambda devuelva <code>true</code>. Debe consultar una bandera rápida, porque se evalúa en cada fotograma:</p>
+<pre><code class="language-kotlin">val splash = installSplashScreen()
+splash.setKeepOnScreenCondition { !datosListos }
+</code></pre>
+<p>Para una espera de red, suele ser preferible mostrar un estado de carga en la interfaz.</p>
+<h2>Archivos y referencias</h2>
+<ul>
+<li><a href="ejemplo/README.md">Instrucciones y archivos del ejemplo</a>.</li>
+<li><a href="ejemplo/MainActivity.kt">MainActivity.kt</a>.</li>
+<li><a href="ejemplo/res/values/splash_themes.xml">splash_themes.xml</a>, <a href="ejemplo/res/values/splash_colors.xml">colores para el tema claro</a> y <a href="ejemplo/res/values-night/splash_colors.xml">colores para el tema oscuro</a>.</li>
+<li><a href="https://developer.android.com/develop/ui/views/launch/splash-screen?hl=es-419#kts">SplashScreen en Android</a>.</li>
+<li><a href="https://developer.android.com/develop/ui/views/launch/splash-screen/migrate">Migrar una pantalla de arranque existente</a>.</li>
+<li><a href="../compose-temas/">Temas claro y oscuro en Compose</a>.</li>
+</ul>
+                <!-- contenido:fin -->
             </article>
         </div>
-        <noscript><p><a href="contenido.md">Lee la guía en Markdown</a> si JavaScript está desactivado.</p></noscript>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/kotlin.min.js"></script>
+    <footer class="site-footer">
+        <nav aria-label="Enlaces del sitio">
+            <a href="../../">Inicio</a>
+            <a href="../../tutoriales/">Tutoriales</a>
+            <a href="https://github.com/Davavico22" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://ko-fi.com/dvalvic" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        </nav>
+        <p>© 2026 David Valdivia Vico</p>
+    </footer>
+
+    <script src="../../js/vendor/marked.umd.js"></script>
+    <script src="../../js/vendor/highlight/highlight.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/kotlin.min.js"></script>
     <script src="../../js/render-markdown.js"></script>
 </body>
 </html>

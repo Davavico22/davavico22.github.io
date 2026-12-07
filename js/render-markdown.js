@@ -114,6 +114,47 @@
         scheduleUpdate();
     }
 
+    function enhance() {
+        rewriteImagePaths(article);
+        linkTextFiles(article, new URL(source, document.baseURI));
+        if (article.dataset.stripHeadingNumbers === 'true') {
+            article.querySelectorAll('h2').forEach((heading) => {
+                heading.textContent = heading.textContent.replace(/^\d+[.:]\s+/, '');
+            });
+        }
+        buildToc(article);
+        article.querySelectorAll('pre code').forEach((block) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'copy-button';
+            button.textContent = 'Copiar código';
+            button.setAttribute('aria-live', 'polite');
+            button.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(block.textContent);
+                    button.textContent = 'Copiado';
+                } catch {
+                    button.textContent = 'Selecciona el código para copiarlo';
+                }
+                window.setTimeout(() => { button.textContent = 'Copiar código'; }, 2500);
+            });
+            block.parentElement.before(button);
+            if (window.hljs) {
+                hljs.highlightElement(block);
+            }
+        });
+        article.setAttribute('aria-busy', 'false');
+        if (location.hash) {
+            document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+        }
+    }
+
+    // Las páginas generadas con scripts/prerender.mjs ya traen el contenido en el HTML.
+    if (article.dataset.prerendered === 'true') {
+        enhance();
+        return;
+    }
+
     fetch(source)
         .then((response) => {
             if (!response.ok) {
@@ -124,42 +165,8 @@
         .then((markdown) => {
             marked.setOptions({ gfm: true, breaks: false });
             article.innerHTML = marked.parse(markdown);
-            const firstHeading = article.querySelector('h1');
-            if (firstHeading) {
-                firstHeading.remove();
-            }
-            rewriteImagePaths(article);
-            linkTextFiles(article, new URL(source, document.baseURI));
-            if (article.dataset.stripHeadingNumbers === 'true') {
-                article.querySelectorAll('h2').forEach((heading) => {
-                    heading.textContent = heading.textContent.replace(/^\d+[.:]\s+/, '');
-                });
-            }
-            buildToc(article);
-            article.querySelectorAll('pre code').forEach((block) => {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'copy-button';
-                button.textContent = 'Copiar código';
-                button.setAttribute('aria-live', 'polite');
-                button.addEventListener('click', async () => {
-                    try {
-                        await navigator.clipboard.writeText(block.textContent);
-                        button.textContent = 'Copiado';
-                    } catch {
-                        button.textContent = 'Selecciona el código para copiarlo';
-                    }
-                    window.setTimeout(() => { button.textContent = 'Copiar código'; }, 2500);
-                });
-                block.parentElement.before(button);
-                if (window.hljs) {
-                    hljs.highlightElement(block);
-                }
-            });
-            article.setAttribute('aria-busy', 'false');
-            if (location.hash) {
-                document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
-            }
+            article.querySelector('h1')?.remove();
+            enhance();
         })
         .catch(() => {
             article.setAttribute('aria-busy', 'false');

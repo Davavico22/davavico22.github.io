@@ -5,11 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Splash screen en Flutter | David Valdivia Vico</title>
     <meta name="description" content="Configura el icono y el fondo que aparecen al iniciar una app Flutter en Android e iOS.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="canonical" href="https://davavico.es/tutoriales/flutter-splash-screen/">
+    <meta property="og:site_name" content="David Valdivia Vico">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Splash screen en Flutter | David Valdivia Vico">
+    <meta property="og:description" content="Configura el icono y el fondo que aparecen al iniciar una app Flutter en Android e iOS.">
+    <meta property="og:url" content="https://davavico.es/tutoriales/flutter-splash-screen/">
+    <meta property="og:image" content="https://davavico.es/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="David Valdivia Vico. Aprender, crear. Compartir lo útil. Tutoriales de Jetpack Compose y Flutter.">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../../css/estilos.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css">
+    <link rel="stylesheet" href="../../css/vendor/github-dark.min.css">
 </head>
 <body class="reader-page">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <main class="page-container wide lesson-page">
         <a class="back-link" href="../">← Tutoriales de desarrollo de apps</a>
         <header class="lesson-header">
@@ -35,18 +49,107 @@
                     <ol id="toc-list"></ol>
                 </details>
             </nav>
-            <article id="contenido" class="markdown-body" data-source="contenido.md" aria-busy="true">
-                <p class="loading">Cargando tutorial…</p>
+            <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
+                <!-- contenido:inicio -->
+<p>La pantalla de arranque, o <em>splash screen</em>, es lo primero que ves al abrir una app desde su icono. En esta guía configurarás el fondo y el icono de «Notas personales» en Android e iOS. Después comprobarás cómo la pantalla de arranque da paso a «Mis notas», la primera pantalla de Flutter.</p>
+<blockquote>
+<p><strong>Punto de partida.</strong> Abre un proyecto Flutter que ya se ejecute en un emulador o dispositivo Android. Para comprobar también iOS, necesitarás macOS con Xcode y un simulador o dispositivo.</p>
+</blockquote>
+<h2>Qué controla cada capa</h2>
+<p>Android e iOS muestran la pantalla de arranque mientras Flutter se inicializa. Cuando Flutter dibuja su primer fotograma, aparece la interfaz que has definido en Dart. Si después la app necesita descargar notas de un servidor, muestra el estado de carga dentro de esa interfaz.</p>
+<p>En la <a href="../compose-splash-screen/">guía de Compose</a> configuramos el tema de arranque de Android en XML. Aquí usarás un archivo YAML y <code>flutter_native_splash</code> para generar los recursos que leen los dos sistemas.</p>
+<h2>Añade el generador</h2>
+<p>Desde la carpeta que contiene <code>pubspec.yaml</code>, ejecuta:</p>
+<pre><code class="language-bash">flutter pub add --dev flutter_native_splash
+</code></pre>
+<p>El comando añade el paquete a <code>dev_dependencies</code>. En este ejemplo lo usarás para generar los archivos de arranque y podrás mantener tu llamada habitual a <code>runApp()</code>.</p>
+<h2>Define el icono y el fondo</h2>
+<p>Crea la carpeta <code>assets/</code> en la raíz del proyecto y guarda los dos PNG del ejemplo. La <a href="ejemplo/assets/splash.png">imagen general</a> mide 512 × 512 píxeles y se usa en iOS y en Android anterior a 12. La <a href="ejemplo/assets/splash_android12.png">imagen para Android 12 y posteriores</a> mide 1152 × 1152 píxeles.</p>
+<figure class="lesson-figure lesson-figure--compact">
+    <img src="ejemplo/assets/splash.png" alt="Icono de Notas personales con un cuaderno blanco sobre un cuadrado morado de esquinas redondeadas." width="128" height="128">
+    <figcaption>Las dos imágenes usan el mismo dibujo con márgenes distintos. El margen de la versión para Android 12 deja espacio para el recorte circular del sistema.</figcaption>
+</figure><p>Crea <code>flutter_native_splash.yaml</code> junto a <code>pubspec.yaml</code>. Las rutas de las imágenes parten de la raíz del proyecto.</p>
+<pre><code class="language-yaml">flutter_native_splash:
+  color: &quot;#F3F0FF&quot;
+  color_dark: &quot;#1D1929&quot;
+  image: assets/splash.png
+  web: false
+
+  android_12:
+    color: &quot;#F3F0FF&quot;
+    color_dark: &quot;#1D1929&quot;
+    image: assets/splash_android12.png
+</code></pre>
+<p>Android 12 (API 31) y posteriores leen la configuración del bloque <code>android_12</code>. El sistema usa un fondo de color sólido y recorta el icono en un círculo. Si sustituyes el PNG de 1152 × 1152, mantén el dibujo dentro del círculo central de 768 píxeles de diámetro. Esta medida corresponde al caso del ejemplo, que deja sin configurar el fondo opcional del icono. <a href="https://pub.dev/packages/flutter_native_splash#android-12-and-later">Documentación de flutter_native_splash</a>.</p>
+<p><code>color_dark</code> define el fondo cuando el sistema está en modo oscuro. Una preferencia de apariencia guardada dentro de la app se aplica cuando Flutter carga su interfaz. El generador lee los PNG directamente de sus rutas. Si también vas a usarlos con <code>Image.asset</code>, decláralos en la sección <code>flutter.assets</code> de <code>pubspec.yaml</code>.</p>
+<h2>Genera los archivos de arranque</h2>
+<p>Ejecuta el generador desde la raíz del proyecto:</p>
+<pre><code class="language-bash">dart run flutter_native_splash:create
+</code></pre>
+<p>En Android puedes revisar los cambios en <code>android/app/src/main/res/</code>. En iOS, revisa <code>ios/Runner/Base.lproj/LaunchScreen.storyboard</code> y los recursos de <code>ios/Runner/Assets.xcassets/</code>. Vuelve a ejecutar el comando cada vez que cambies el YAML o los PNG.</p>
+<h2>Da paso a la primera pantalla de Flutter</h2>
+<p>Si estás trabajando en un proyecto de prueba, sustituye <code>lib/main.dart</code> por este ejemplo. Sigue el tema del sistema y usa para la primera pantalla el mismo color de fondo que la splash. Así puedes comprobar la transición a «Mis notas». Importa los widgets Material desde <code>material_ui</code>; si tu proyecto no tiene ese paquete, añádelo con <code>flutter pub add material_ui</code>.</p>
+<pre><code class="language-dart">import &#39;package:material_ui/material_ui.dart&#39;;
+
+void main() {
+  runApp(const NotasApp());
+}
+
+class NotasApp extends StatelessWidget {
+  const NotasApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: &#39;Notas personales&#39;,
+      theme: ThemeData(scaffoldBackgroundColor: const Color(0xFFF3F0FF)),
+      darkTheme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF1D1929),
+      ),
+      themeMode: ThemeMode.system,
+      home: const Scaffold(body: Center(child: Text(&#39;Mis notas&#39;))),
+    );
+  }
+}
+</code></pre>
+<p>Si ya tienes una app, conserva tu primera pantalla y comprueba su color de fondo en ambos modos. Deja que el primer fotograma marque el fin de la splash y evita introducir un retraso fijo para que se vea durante más tiempo.</p>
+<h2>Comprueba el arranque</h2>
+<p>Detén la ejecución y vuelve a compilar e instalar con <code>flutter run</code>. La recarga en caliente actualiza el código Dart, mientras que estos cambios se incorporan a los recursos nativos durante la compilación.</p>
+<ol>
+<li>En Android, fuerza la detención desde Ajustes y abre la app desde su icono. Observa cómo el cuaderno centrado da paso a «Mis notas». Si puedes, repite la prueba en Android 12 o posterior y en una versión anterior compatible.</li>
+<li>En iOS, cierra por completo la app desde el selector de apps y vuelve a abrirla desde su icono.</li>
+<li>Cambia el sistema a modo oscuro y repite el arranque en cada plataforma que tengas disponible. Comprueba el fondo y que el dibujo queda completo.</li>
+</ol>
+<p>Si Android 12 muestra el icono del lanzador en lugar del cuaderno, revisa la ruta de <code>android_12.image</code> y vuelve a generar e instalar. Si ves un destello al empezar Flutter, compara <code>color</code> y <code>color_dark</code> con el fondo que realmente pinta tu primer <code>Scaffold</code>.</p>
+<h2>Archivos y referencias</h2>
+<ul>
+<li><a href="ejemplo/README.md">Instrucciones y archivos del ejemplo</a>.</li>
+<li><a href="ejemplo/flutter_native_splash.yaml">flutter_native_splash.yaml</a> y <a href="ejemplo/lib/main.dart">main.dart</a>.</li>
+<li><a href="https://docs.flutter.dev/platform-integration/android/splash-screen">Pantalla de arranque en Android</a>.</li>
+<li><a href="https://docs.flutter.dev/platform-integration/ios/launch-screen">Pantalla de arranque en iOS</a>.</li>
+<li><a href="https://pub.dev/packages/flutter_native_splash">Configuración de flutter_native_splash</a>.</li>
+</ul>
+                <!-- contenido:fin -->
             </article>
         </div>
-        <noscript><p><a href="contenido.md">Lee la guía en Markdown</a> si JavaScript está desactivado.</p></noscript>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/bash.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/dart.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/yaml.min.js"></script>
+    <footer class="site-footer">
+        <nav aria-label="Enlaces del sitio">
+            <a href="../../">Inicio</a>
+            <a href="../../tutoriales/">Tutoriales</a>
+            <a href="https://github.com/Davavico22" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://ko-fi.com/dvalvic" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        </nav>
+        <p>© 2026 David Valdivia Vico</p>
+    </footer>
+
+    <script src="../../js/vendor/marked.umd.js"></script>
+    <script src="../../js/vendor/highlight/highlight.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/bash.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/dart.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/yaml.min.js"></script>
     <script src="../../js/render-markdown.js"></script>
 </body>
 </html>
