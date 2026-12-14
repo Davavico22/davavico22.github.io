@@ -1,8 +1,8 @@
 # Idiomas y traducciones en Compose
 
-Vas a traducir al inglés la pantalla de acceso de «Notas personales»: un saludo, un contador de notas, los campos de correo y contraseña, un botón y sus mensajes de error. Al terminar, la app mostrará sus textos en el idioma del teléfono, permitirá elegir otro desde la propia app y, en Android 13 o posterior, también desde Ajustes. El código completo de la pantalla está en [MainActivity.kt](ejemplo/MainActivity.kt).
+Vas a crear una pantalla de acceso de ejemplo y traducirla al inglés: un saludo, un contador de notas, los campos de correo y contraseña, un botón y sus mensajes de error. Al terminar, la app mostrará sus textos en el idioma del teléfono, permitirá elegir otro desde la propia app y, en Android 13 o posterior, también desde Ajustes.
 
-> **Punto de partida.** Abre un proyecto Empty Activity con Compose que ya se ejecute en el emulador.
+> **Punto de partida.** Crea en Android Studio un proyecto Empty Activity con Jetpack Compose y comprueba que se ejecuta en el emulador. La pantalla completa está en [MainActivity.kt](ejemplo/MainActivity.kt): copia su contenido en tu `MainActivity.kt` y cambia el `package` por el de tu proyecto. No compilará hasta que añadas los recursos de texto y AppCompat de las secciones siguientes; la guía explica cada parte.
 
 ## Separa el texto de la lógica
 

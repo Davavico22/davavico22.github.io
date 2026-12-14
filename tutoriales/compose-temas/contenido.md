@@ -1,6 +1,8 @@
 # Temas claro y oscuro en Compose
 
-Una tarjeta con texto negro fijo puede leerse bien en modo claro y desaparecer sobre un fondo oscuro. La solución empieza por asignar colores a su función en la interfaz. En Notas personales vas a definir dos esquemas de Material 3 y a guardar la elección del usuario.
+Una tarjeta con texto negro fijo puede leerse bien en modo claro y desaparecer sobre un fondo oscuro. La solución empieza por asignar colores a su función en la interfaz. Vas a crear una pantalla de ejemplo con dos esquemas de Material 3 y un selector que guarda la elección del usuario.
+
+> **Punto de partida.** Crea en Android Studio un proyecto Empty Activity con Jetpack Compose y comprueba que se ejecuta en el emulador. La guía construye paso a paso el contenido de `MainActivity.kt`; tienes el archivo completo en [MainActivity.kt](ejemplo/MainActivity.kt) para copiarlo y cambiar su `package` por el de tu proyecto.
 
 ## Diseña con pares de color
 
@@ -144,7 +146,7 @@ private fun PantallaTema(modo: ModoTema, cambiarModo: (ModoTema) -> Unit) {
 
 </details>
 
-`(ModoTema) -> Unit` es el tipo de una función que recibe un `ModoTema` y no devuelve nada. `ModoTema.entries` devuelve la lista de valores del `enum` y requiere Kotlin 1.9 o posterior. Guarda claves como `dark` y traduce las etiquetas por separado si combinas esta guía con la de idiomas.
+`(ModoTema) -> Unit` es el tipo de una función que recibe un `ModoTema` y no devuelve nada. `ModoTema.entries` devuelve la lista de valores del `enum` y requiere Kotlin 1.9 o posterior. Guarda claves estables como `dark` en lugar de las etiquetas visibles: así la preferencia sigue siendo válida aunque cambies o traduzcas los textos.
 
 ## Comprueba los tres modos
 
@@ -162,4 +164,3 @@ Comprueba texto, estados seleccionados y botones en ambos modos. Si sigue habien
 - [Instrucciones y archivos del ejemplo](ejemplo/README.md). Incluye paletas, selector y persistencia en un solo archivo Kotlin.
 - [MainActivity.kt](ejemplo/MainActivity.kt).
 - [Material 3 en Compose](https://developer.android.com/develop/ui/compose/designsystems/material3).
-- [Idiomas y traducciones en Compose](../compose-idiomas/).

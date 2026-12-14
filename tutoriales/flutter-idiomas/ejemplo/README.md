@@ -1,6 +1,6 @@
 # Ejemplo de idiomas y traducciones en Flutter
 
-Estas instrucciones son para el formulario «Notas personales» con archivos ARB. Si partes de la plantilla de Flutter con `MyApp` y `MyHomePage`, puedes copiar directamente el [contador con cambio de idioma](sin-arb/main.dart).
+Estas instrucciones son para el formulario de acceso con archivos ARB. Si partes de la plantilla de Flutter con `MyApp` y `MyHomePage`, puedes copiar directamente el [contador con cambio de idioma](sin-arb/main.dart).
 
 1. Copia [l10n.yaml](l10n.yaml) junto a `pubspec.yaml`.
 2. Copia [app_es.arb](lib/l10n/app_es.arb) y [app_en.arb](lib/l10n/app_en.arb) en `lib/l10n/`.

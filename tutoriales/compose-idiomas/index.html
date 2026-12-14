@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Idiomas y traducciones en Compose | David Valdivia Vico</title>
-    <meta name="description" content="Traduce el acceso de Notas personales al inglés y añade un selector que pueda volver al idioma del sistema.">
+    <meta name="description" content="Traduce al inglés una pantalla de acceso y añade un selector que pueda volver al idioma del sistema.">
     <meta name="color-scheme" content="light dark">
     <link rel="canonical" href="https://davavico.es/tutoriales/compose-idiomas/">
     <meta property="og:site_name" content="David Valdivia Vico">
     <meta property="og:locale" content="es_ES">
     <meta property="og:type" content="article">
     <meta property="og:title" content="Idiomas y traducciones en Compose | David Valdivia Vico">
-    <meta property="og:description" content="Traduce el acceso de Notas personales al inglés y añade un selector que pueda volver al idioma del sistema.">
+    <meta property="og:description" content="Traduce al inglés una pantalla de acceso y añade un selector que pueda volver al idioma del sistema.">
     <meta property="og:url" content="https://davavico.es/tutoriales/compose-idiomas/">
     <meta property="og:image" content="https://davavico.es/assets/og-image.jpg">
     <meta property="og:image:width" content="1200">
@@ -29,7 +29,7 @@
         <header class="lesson-header">
             <p class="eyebrow">Localización · Recursos Android</p>
             <h1>Idiomas y traducciones en Compose</h1>
-            <p class="lesson-deck">Traduce el acceso de Notas personales al inglés y añade un selector que pueda volver al idioma del sistema.</p>
+            <p class="lesson-deck">Traduce al inglés una pantalla de acceso y añade un selector que pueda volver al idioma del sistema.</p>
             <div class="tutorial-tags">
                 <span class="tutorial-tag tag-level">Nivel: iniciación</span>
                 <span class="tutorial-tag tag-requirement">Kotlin básico</span>
@@ -51,9 +51,9 @@
             </nav>
             <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
                 <!-- contenido:inicio -->
-<p>Vas a traducir al inglés la pantalla de acceso de «Notas personales»: un saludo, un contador de notas, los campos de correo y contraseña, un botón y sus mensajes de error. Al terminar, la app mostrará sus textos en el idioma del teléfono, permitirá elegir otro desde la propia app y, en Android 13 o posterior, también desde Ajustes. El código completo de la pantalla está en <a href="ejemplo/MainActivity.kt">MainActivity.kt</a>.</p>
+<p>Vas a crear una pantalla de acceso de ejemplo y traducirla al inglés: un saludo, un contador de notas, los campos de correo y contraseña, un botón y sus mensajes de error. Al terminar, la app mostrará sus textos en el idioma del teléfono, permitirá elegir otro desde la propia app y, en Android 13 o posterior, también desde Ajustes.</p>
 <blockquote>
-<p><strong>Punto de partida.</strong> Abre un proyecto Empty Activity con Compose que ya se ejecute en el emulador.</p>
+<p><strong>Punto de partida.</strong> Crea en Android Studio un proyecto Empty Activity con Jetpack Compose y comprueba que se ejecuta en el emulador. La pantalla completa está en <a href="ejemplo/MainActivity.kt">MainActivity.kt</a>: copia su contenido en tu <code>MainActivity.kt</code> y cambia el <code>package</code> por el de tu proyecto. No compilará hasta que añadas los recursos de texto y AppCompat de las secciones siguientes; la guía explica cada parte.</p>
 </blockquote>
 <h2>Separa el texto de la lógica</h2>
 <p>En Android, los textos no se escriben directamente en el código, sino en archivos XML de recursos. Un recurso tiene una clave como <code>sign_in</code>. Cada traducción conserva la clave y cambia su valor. Android resuelve qué recurso cargar según el idioma de la app. Compose lo muestra con <code>stringResource</code>.</p>

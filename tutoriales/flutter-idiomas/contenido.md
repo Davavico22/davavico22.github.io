@@ -3,7 +3,7 @@
 Vas a mostrar una app en español o en inglés según el idioma del teléfono, y a permitir que el usuario elija otro. La guía tiene dos ejemplos independientes; puedes hacer solo el primero o los dos:
 
 1. **El contador de la plantilla con un botón de idioma.** Es el más rápido: los textos se eligen con un `if` en Dart y basta con copiar un archivo. Sirve para entender cómo Flutter decide el idioma.
-2. **Un formulario de «Notas personales» con archivos ARB.** Es la forma recomendada en una app real: los textos de cada idioma van en archivos separados, Flutter genera el código para leerlos y la app guarda el idioma elegido.
+2. **Un formulario de acceso con archivos ARB.** Es la forma recomendada en una app real: los textos de cada idioma van en archivos separados, Flutter genera el código para leerlos y la app guarda el idioma elegido.
 
 Al final verás cómo ofrecer el idioma de la app en los Ajustes de Android 13 o posterior.
 

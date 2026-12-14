@@ -1,14 +1,14 @@
 # Splash screen en Flutter
 
-La pantalla de arranque, o *splash screen*, es lo primero que ves al abrir una app desde su icono. En esta guía configurarás el fondo y el icono de «Notas personales» en Android e iOS. Después comprobarás cómo la pantalla de arranque da paso a «Mis notas», la primera pantalla de Flutter.
+La pantalla de arranque, o *splash screen*, es lo primero que ves al abrir una app desde su icono. En esta guía configurarás el fondo y el icono de una app de notas de ejemplo en Android e iOS. Después comprobarás cómo la pantalla de arranque da paso a «Mis notas», la primera pantalla de Flutter.
 
-> **Punto de partida.** Abre un proyecto Flutter que ya se ejecute en un emulador o dispositivo Android. Para comprobar también iOS, necesitarás macOS con Xcode y un simulador o dispositivo.
+> **Punto de partida.** Crea un proyecto Flutter y comprueba que se ejecuta en un emulador o dispositivo Android. Sustituye `lib/main.dart` por el [main.dart del ejemplo](ejemplo/lib/main.dart), que se explica en «Da paso a la primera pantalla de Flutter». Para comprobar también iOS, necesitarás macOS con Xcode y un simulador o dispositivo.
 
 ## Qué controla cada capa
 
 Android e iOS muestran la pantalla de arranque mientras Flutter se inicializa. Cuando Flutter dibuja su primer fotograma, aparece la interfaz que has definido en Dart. Si después la app necesita descargar notas de un servidor, muestra el estado de carga dentro de esa interfaz.
 
-En la [guía de Compose](../compose-splash-screen/) configuramos el tema de arranque de Android en XML. Aquí usarás un archivo YAML y `flutter_native_splash` para generar los recursos que leen los dos sistemas.
+En una app Android nativa, el tema de arranque se configura a mano en XML. Aquí usarás un archivo YAML y `flutter_native_splash` para generar los recursos que leen los dos sistemas.
 
 ## Añade el generador
 
@@ -25,7 +25,7 @@ El comando añade el paquete a `dev_dependencies`. En este ejemplo lo usarás pa
 Crea la carpeta `assets/` en la raíz del proyecto y guarda los dos PNG del ejemplo. La [imagen general](ejemplo/assets/splash.png) mide 512 × 512 píxeles y se usa en iOS y en Android anterior a 12. La [imagen para Android 12 y posteriores](ejemplo/assets/splash_android12.png) mide 1152 × 1152 píxeles.
 
 <figure class="lesson-figure lesson-figure--compact">
-    <img src="ejemplo/assets/splash.png" alt="Icono de Notas personales con un cuaderno blanco sobre un cuadrado morado de esquinas redondeadas." width="128" height="128">
+    <img src="ejemplo/assets/splash.png" alt="Icono de la app de ejemplo con un cuaderno blanco sobre un cuadrado morado de esquinas redondeadas." width="128" height="128">
     <figcaption>Las dos imágenes usan el mismo dibujo con márgenes distintos. El margen de la versión para Android 12 deja espacio para el recorte circular del sistema.</figcaption>
 </figure>
 
@@ -60,7 +60,7 @@ En Android puedes revisar los cambios en `android/app/src/main/res/`. En iOS, re
 
 ## Da paso a la primera pantalla de Flutter
 
-Si estás trabajando en un proyecto de prueba, sustituye `lib/main.dart` por este ejemplo. Sigue el tema del sistema y usa para la primera pantalla el mismo color de fondo que la splash. Así puedes comprobar la transición a «Mis notas». Importa los widgets Material desde `material_ui`; si tu proyecto no tiene ese paquete, añádelo con `flutter pub add material_ui`.
+Este es el `lib/main.dart` del punto de partida. Sigue el tema del sistema y usa para la primera pantalla el mismo color de fondo que la splash. Así puedes comprobar la transición a «Mis notas». Importa los widgets Material desde `material_ui`; si tu proyecto no tiene ese paquete, añádelo con `flutter pub add material_ui`.
 
 ```dart
 import 'package:material_ui/material_ui.dart';

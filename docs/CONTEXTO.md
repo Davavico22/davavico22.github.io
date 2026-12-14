@@ -50,9 +50,10 @@ El Markdown de componentes de Flutter conserva la numeración original. Su pági
 - La web sigue el modo claro u oscuro del sistema. Los colores del modo oscuro están al final de `css/estilos.css`.
 - Las capturas de componentes de Compose están en WebP con ancho y alto declarados.
 - Cada página tiene `canonical` y Open Graph con `assets/og-image.jpg`. `ver-archivo.html` y `404.html` no se indexan.
-- Las guías de arranque, idiomas y temas de Compose usan Notas personales como ejemplo y documentan en `ejemplo/README.md` cómo incorporar sus archivos a un proyecto Android.
-- La guía de arranque de Flutter usa la misma app de ejemplo e incluye un YAML de `flutter_native_splash`, los PNG y un `main.dart` para comprobar la transición en Android e iOS.
-- Las guías de idiomas y temas de Flutter incluyen ejemplos basados en el contador inicial con `material_ui`. La de idiomas incluye también un formulario de Notas personales con ARB. El formulario y el contador de temas guardan la preferencia con `shared_preferences`.
+- Cada guía es independiente: no da por hecha ninguna app montada en otra guía y, si necesita una base, la da en «Punto de partida». Algunas usan como ejemplo propio una app de notas («Mis notas»).
+- Las guías de arranque, idiomas y temas de Compose documentan en `ejemplo/README.md` cómo incorporar sus archivos a un proyecto Android.
+- La guía de arranque de Flutter incluye un YAML de `flutter_native_splash`, los PNG y un `main.dart` para comprobar la transición en Android e iOS.
+- Las guías de idiomas y temas de Flutter incluyen ejemplos basados en el contador inicial con `material_ui`. La de idiomas incluye también un formulario de acceso con ARB. El formulario y el contador de temas guardan la preferencia con `shared_preferences`.
 - La guía de Firebase Authentication para Compose ofrece `NavigationWrapper.kt` y `PantallasAuth.kt` con explicaciones desplegables. La práctica inicializa `FirebaseAuth` en `MainActivity.kt` y conecta el inicio de sesión, el registro y la observación de la sesión en `CursoFirebaseApp.kt`. Cada lector configura su propia aplicación Firebase.
 - Las prácticas de perfil local con foto, mensajes, formularios, ajustes, estado observable con KDoc y mapas con notificaciones son independientes: no nombran ninguna app de otra guía. Cada una empieza con «Punto de partida», que parte de un proyecto Empty Activity, da el archivo del ejemplo y el `setContent` de `MainActivity.kt`. El mapa requiere una clave propia de Maps SDK for Android.
 
