@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estado observable y KDoc en Jetpack Compose | David Valdivia Vico</title>
+    <meta name="description" content="Vincula la pantalla a un StateFlow y documenta el contrato del código Kotlin.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="canonical" href="https://davavico.es/tutoriales/compose-estado-kdoc/">
+    <meta property="og:site_name" content="David Valdivia Vico">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Estado observable y KDoc en Jetpack Compose | David Valdivia Vico">
+    <meta property="og:description" content="Vincula la pantalla a un StateFlow y documenta el contrato del código Kotlin.">
+    <meta property="og:url" content="https://davavico.es/tutoriales/compose-estado-kdoc/">
+    <meta property="og:image" content="https://davavico.es/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="David Valdivia Vico. Aprender, crear. Compartir lo útil. Tutoriales de Jetpack Compose y Flutter.">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../css/estilos.css">
+    <link rel="stylesheet" href="../../css/vendor/github-dark.min.css">
+</head>
+<body class="reader-page">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <main class="page-container wide lesson-page">
+        <a class="back-link" href="../">← Tutoriales de desarrollo de apps</a>
+        <header class="lesson-header">
+            <p class="eyebrow">Arquitectura · Kotlin</p>
+            <h1>Estado observable y KDoc en Jetpack Compose</h1>
+            <p class="lesson-deck">Vincula la pantalla a un StateFlow y documenta el contrato del código Kotlin.</p>
+            <div class="tutorial-tags">
+                <span class="tutorial-tag tag-level tag-level--intermedio">Nivel: intermedio</span>
+                <span class="tutorial-tag tag-requirement">Estado y funciones en Kotlin y Compose</span>
+                <span class="tutorial-tag tag-requirement">Proyecto con Jetpack Compose</span>
+            </div>
+            <div class="lesson-links">
+                <a href="ejemplo/RutasObservable.kt">Código del ejemplo</a>
+                <a href="contenido.md" download>Descargar guía en Markdown ↓</a>
+            </div>
+        </header>
+
+        <div class="reader-layout">
+            <nav class="toc reader-toc" id="indice" aria-label="Índice" tabindex="-1" hidden>
+                <h2>En esta guía</h2>
+                <details class="toc-disclosure" open>
+                    <summary>En esta guía</summary>
+                    <ol id="toc-list"></ol>
+                </details>
+            </nav>
+            <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
+                <!-- contenido:inicio -->
+<p>En <strong>Agenda de barrio</strong>, la lista de rutas muestra cuántas has marcado como favoritas. Un <code>ViewModel</code> concentra los datos y las acciones. La interfaz observa los cambios con <code>StateFlow</code> y el código explica el contrato de las piezas públicas mediante KDoc.</p>
+<h2>Añade el soporte de Lifecycle para Compose</h2>
+<p>Conserva la versión de Lifecycle de tu catálogo si es compatible con tu proyecto y añade los dos artefactos con esa misma versión. Este ejemplo usa la versión que muestra la documentación para la integración con Compose. Si la plantilla ya declara alguno, reutiliza su alias. <a href="https://developer.android.com/develop/ui/compose/state">Estado en Compose</a> · <a href="https://developer.android.com/jetpack/androidx/releases/lifecycle">Versiones de Lifecycle</a>.</p>
+<pre><code class="language-kotlin">implementation(&quot;androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1&quot;)
+implementation(&quot;androidx.lifecycle:lifecycle-runtime-compose:2.11.1&quot;)
+</code></pre>
+<p>El primer artefacto aporta <code>viewModel()</code> para obtener un modelo del dueño de la pantalla. El segundo integra <code>collectAsStateWithLifecycle()</code>.</p>
+<p>Lifecycle 2.11 requiere Android Gradle Plugin 9.2.0 o posterior. Si tu proyecto utiliza una versión anterior, conserva una serie de Lifecycle compatible con tu plantilla que ya incluya <code>collectAsStateWithLifecycle()</code>, como 2.10, y usa la misma versión en ambos artefactos. <a href="https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0">Cambios de Lifecycle 2.11</a>.</p>
+<h2>Modela los datos de la interfaz</h2>
+<p><code>RutasUiState</code> contiene la lista y un conjunto de favoritas. El contador se deriva con <code>favoritas.size</code>, así que siempre coincide con lo que muestra la lista. El <code>ViewModel</code> guarda un <code>MutableStateFlow</code> privado y expone la vista de solo lectura con <code>asStateFlow()</code>.</p>
+<p>Al pulsar un botón, la UI envía la ruta a <code>alternarFavorita</code>. El modelo calcula un conjunto nuevo y emite un estado actualizado con <code>copy</code>. Evita modificar directamente una colección del estado anterior: la interfaz necesita una nueva instantánea para observar el cambio.</p>
+<h2>Recoge el flujo siguiendo el ciclo de vida</h2>
+<pre><code class="language-kotlin">val estado by modelo.estado.collectAsStateWithLifecycle()
+ListaRutas(estado, modelo::alternarFavorita, modifier)
+</code></pre>
+<p><code>collectAsStateWithLifecycle()</code> convierte el último valor en un estado que Compose puede leer. La recogida predeterminada se activa cuando el ciclo de vida llega a <code>STARTED</code> y se suspende si baja de ese estado. Los datos bajan a <code>ListaRutas</code> y las acciones regresan al modelo. Ese flujo en una dirección permite previsualizar la lista con datos de ejemplo. <a href="https://developer.android.com/topic/libraries/architecture/coroutines#lifecycle-aware">Flujos y ciclo de vida</a> · <a href="https://developer.android.com/topic/architecture/recommendations">Arquitectura de Android</a>.</p>
+<p>El <code>ViewModel</code> conserva la selección al girar el dispositivo. Para recuperarla tras cerrar la app y volver a abrirla, haría falta guardar el conjunto en un almacén persistente.</p>
+<h2>Documenta lo que necesita saber quien usa el código</h2>
+<p>Escribe un bloque <code>/** ... */</code> justo encima de la declaración. La primera frase explica qué ofrece. Añade precondiciones, efectos o decisiones que no se deducen de su firma. Puedes usar Markdown y enlaces a símbolos con <code>[RutasUiState]</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Etiqueta</th>
+<th>Cuándo usarla</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@param</code></td>
+<td>Explica un argumento, como el nombre de la ruta que recibe una acción.</td>
+</tr>
+<tr>
+<td><code>@property</code></td>
+<td>Describe el significado de una propiedad, por ejemplo si las favoritas representan solo la sesión.</td>
+</tr>
+<tr>
+<td><code>@return</code></td>
+<td>Aclara qué significa el valor devuelto cuando un resultado puede interpretarse de varias formas.</td>
+</tr>
+<tr>
+<td><code>@throws</code></td>
+<td>Documenta una excepción que el código que llama pueda manejar.</td>
+</tr>
+<tr>
+<td><code>@receiver</code></td>
+<td>Explica el objeto sobre el que actúa una función de extensión.</td>
+</tr>
+<tr>
+<td><code>@see</code> y <code>@sample</code></td>
+<td>Enlazan una declaración relacionada o incorporan un ejemplo de uso en la documentación generada.</td>
+</tr>
+</tbody></table>
+<p>El ejemplo documenta por qué se ignora una ruta desconocida. Ese detalle ayuda más a quien llama a la función que repetir que <code>ruta</code> es un <code>String</code>. KDoc se puede leer en la documentación rápida del IDE. Dokka puede convertirlo en documentación navegable si el proyecto necesita publicarla. <a href="https://kotlinlang.org/docs/kotlin-doc.html">Referencia de KDoc</a>.</p>
+<h2>Integra, observa y comprueba</h2>
+<ol>
+<li>Copia <a href="ejemplo/RutasObservable.kt">RutasObservable.kt</a> junto a <code>MainActivity.kt</code> y adapta el <code>package</code>.</li>
+<li>Llama a <code>RutasObservable()</code> en el tema de tu actividad. La vista previa incluida llama a <code>ListaRutas</code> con un estado de muestra.</li>
+<li>Añade ambas rutas y quita una. La cifra de favoritas y el texto de cada botón deben actualizarse juntos.</li>
+<li>Gira el dispositivo. La selección se mantiene. Abre la documentación rápida de <code>alternarFavorita</code> para revisar su contrato.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Cambio</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>app/build.gradle.kts</code> o <code>gradle/libs.versions.toml</code></td>
+<td>Declara los artefactos de Lifecycle.</td>
+</tr>
+<tr>
+<td><a href="ejemplo/RutasObservable.kt">RutasObservable.kt</a></td>
+<td>Contiene el estado, el modelo, la pantalla y su documentación.</td>
+</tr>
+<tr>
+<td><code>MainActivity.kt</code></td>
+<td>Muestra la pantalla dentro del tema.</td>
+</tr>
+</tbody></table>
+                <!-- contenido:fin -->
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <nav aria-label="Enlaces del sitio">
+            <a href="../../">Inicio</a>
+            <a href="../../tutoriales/">Tutoriales</a>
+            <a href="https://github.com/Davavico22" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://ko-fi.com/dvalvic" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        </nav>
+        <p>© 2026 David Valdivia Vico</p>
+    </footer>
+
+    <script src="../../js/vendor/marked.umd.js"></script>
+    <script src="../../js/vendor/highlight/highlight.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/kotlin.min.js"></script>
+    <script src="../../js/render-markdown.js"></script>
+</body>
+</html>

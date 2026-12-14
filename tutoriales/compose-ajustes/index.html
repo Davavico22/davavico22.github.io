@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajustes con SharedPreferences en Jetpack Compose | David Valdivia Vico</title>
+    <meta name="description" content="Guarda las preferencias de la app y recupéralas al volver a abrirla.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="canonical" href="https://davavico.es/tutoriales/compose-ajustes/">
+    <meta property="og:site_name" content="David Valdivia Vico">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Ajustes con SharedPreferences en Jetpack Compose | David Valdivia Vico">
+    <meta property="og:description" content="Guarda las preferencias de la app y recupéralas al volver a abrirla.">
+    <meta property="og:url" content="https://davavico.es/tutoriales/compose-ajustes/">
+    <meta property="og:image" content="https://davavico.es/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="David Valdivia Vico. Aprender, crear. Compartir lo útil. Tutoriales de Jetpack Compose y Flutter.">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../css/estilos.css">
+    <link rel="stylesheet" href="../../css/vendor/github-dark.min.css">
+</head>
+<body class="reader-page">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <main class="page-container wide lesson-page">
+        <a class="back-link" href="../">← Tutoriales de desarrollo de apps</a>
+        <header class="lesson-header">
+            <p class="eyebrow">Configuración · Almacenamiento local</p>
+            <h1>Ajustes con SharedPreferences en Jetpack Compose</h1>
+            <p class="lesson-deck">Guarda las preferencias de la app y recupéralas al volver a abrirla.</p>
+            <div class="tutorial-tags">
+                <span class="tutorial-tag tag-level">Nivel: iniciación</span>
+                <span class="tutorial-tag tag-requirement">Estado básico en Compose</span>
+                <span class="tutorial-tag tag-requirement">Proyecto con Jetpack Compose</span>
+            </div>
+            <div class="lesson-links">
+                <a href="ejemplo/AjustesRuta.kt">Código del ejemplo</a>
+                <a href="contenido.md" download>Descargar guía en Markdown ↓</a>
+            </div>
+        </header>
+
+        <div class="reader-layout">
+            <nav class="toc reader-toc" id="indice" aria-label="Índice" tabindex="-1" hidden>
+                <h2>En esta guía</h2>
+                <details class="toc-disclosure" open>
+                    <summary>En esta guía</summary>
+                    <ol id="toc-list"></ol>
+                </details>
+            </nav>
+            <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
+                <!-- contenido:inicio -->
+<p>Crea los ajustes de <strong>Agenda de barrio</strong>. Un interruptor cambia la apariencia y otro controla si se muestran los detalles de las rutas. Ambos se guardan en el dispositivo y se recuperan al volver a abrir la app. El ejemplo utiliza Material 3 y las preferencias de Android.</p>
+<h2>Elige las claves y los valores predeterminados</h2>
+<table>
+<thead>
+<tr>
+<th>Clave</th>
+<th>Tipo</th>
+<th>Valor inicial</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>tema_oscuro</code></td>
+<td><code>Boolean</code></td>
+<td><code>false</code></td>
+<td>Aplica el tema claro al principio.</td>
+</tr>
+<tr>
+<td><code>mostrar_detalles</code></td>
+<td><code>Boolean</code></td>
+<td><code>true</code></td>
+<td>Presenta la duración y las paradas.</td>
+</tr>
+</tbody></table>
+<p><code>getSharedPreferences(nombre, Context.MODE_PRIVATE)</code> abre un fichero de preferencias con nombre. <code>getBoolean(clave, valorInicial)</code> usa el segundo argumento si la clave aún no existe. Mantén estables el nombre del archivo, las claves y sus tipos para recuperar los ajustes de versiones anteriores.</p>
+<p>Android recomienda DataStore para nuevos almacenes de preferencias. Esta práctica usa <code>SharedPreferences</code> para enseñar su API de clave y valor y entender código Android que ya la utiliza. Reserva este archivo de ejemplo para ajustes simples como los de la tabla. <a href="https://developer.android.com/training/data-storage/shared-preferences">Guardar datos simples con SharedPreferences</a> · <a href="https://developer.android.com/topic/libraries/architecture/datastore">DataStore</a>.</p>
+<h2>Carga los ajustes y vincúlalos a la pantalla</h2>
+<p>En <code>AjustesRuta</code>, crea el almacén usando el contexto de la aplicación. Inicializa el estado de Compose con <code>almacen.leer()</code>. La pantalla recibe una copia lógica de las preferencias mediante la clase inmutable <code>PreferenciasRuta</code>. Si cambia un interruptor, <code>copy</code> crea un objeto nuevo con la propiedad modificada.</p>
+<pre><code class="language-kotlin">InterruptorAjuste(&quot;Mostrar detalles de las rutas&quot;, ajustes.mostrarDetalles) {
+    onCambiar(ajustes.copy(mostrarDetalles = it))
+}
+</code></pre>
+<p>El composable principal recibe el objeto nuevo, lo asigna al estado y lo guarda. El cambio visual es inmediato. Al abrir la app de nuevo, el estado inicial se recupera del almacenamiento.</p>
+<p>La fila usa <code>Modifier.toggleable</code> con <code>Role.Switch</code> para activar el ajuste al tocar el texto o el interruptor. <code>Switch</code> recibe <code>onCheckedChange = null</code> porque la fila recibe el toque y agrupa la etiqueta y el estado para accesibilidad.</p>
+<h2>Guarda los cambios con apply</h2>
+<p><code>edit()</code> crea un editor. <code>putBoolean()</code> prepara cada cambio y <code>apply()</code> los aplica en memoria de inmediato y los escribe en disco de forma asíncrona. <code>commit()</code> devuelve si se completó la escritura, pero realiza trabajo síncrono. El ejemplo usa <code>apply()</code> desde la interacción de pantalla.</p>
+<p>El ejemplo ofrece dos estados de apariencia. Para añadir la opción <strong>Sistema</strong> con una selección de tres valores, consulta la guía de <a href="../compose-temas/">temas claro y oscuro en Compose</a>.</p>
+<h2>Integra y prueba los ajustes</h2>
+<ol>
+<li>Copia <a href="ejemplo/AjustesRuta.kt">AjustesRuta.kt</a> junto a <code>MainActivity.kt</code> y adapta su <code>package</code>.</li>
+<li>Desde <code>setContent</code>, muestra <code>AjustesRuta()</code>. El ejemplo aplica su propio <code>MaterialTheme</code> para que se vea el cambio inmediatamente. Si tu app ya tiene un tema propio, pasa el valor guardado al parámetro que controle esa apariencia.</li>
+<li>Activa el tema oscuro, desactiva los detalles y vuelve a abrir la aplicación. Comprueba los interruptores y la apariencia del ejemplo.</li>
+<li>Borra los datos de la app de prácticas desde los ajustes del dispositivo. Al abrirla, los controles deben volver a sus valores iniciales.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Cambio</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="ejemplo/AjustesRuta.kt">AjustesRuta.kt</a></td>
+<td>Contiene el almacén, la pantalla y una vista previa sin leer preferencias reales.</td>
+</tr>
+<tr>
+<td><code>MainActivity.kt</code></td>
+<td>Muestra los ajustes en la pantalla de la actividad.</td>
+</tr>
+</tbody></table>
+                <!-- contenido:fin -->
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <nav aria-label="Enlaces del sitio">
+            <a href="../../">Inicio</a>
+            <a href="../../tutoriales/">Tutoriales</a>
+            <a href="https://github.com/Davavico22" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://ko-fi.com/dvalvic" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        </nav>
+        <p>© 2026 David Valdivia Vico</p>
+    </footer>
+
+    <script src="../../js/vendor/marked.umd.js"></script>
+    <script src="../../js/vendor/highlight/highlight.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/kotlin.min.js"></script>
+    <script src="../../js/render-markdown.js"></script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Maps con marcadores y notificaciones en Android | David Valdivia Vico</title>
+    <meta name="description" content="Selecciona un punto de la ruta y envía un aviso a la bandeja de Android.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="canonical" href="https://davavico.es/tutoriales/compose-mapa-avisos/">
+    <meta property="og:site_name" content="David Valdivia Vico">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Google Maps con marcadores y notificaciones en Android | David Valdivia Vico">
+    <meta property="og:description" content="Selecciona un punto de la ruta y envía un aviso a la bandeja de Android.">
+    <meta property="og:url" content="https://davavico.es/tutoriales/compose-mapa-avisos/">
+    <meta property="og:image" content="https://davavico.es/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="David Valdivia Vico. Aprender, crear. Compartir lo útil. Tutoriales de Jetpack Compose y Flutter.">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../css/estilos.css">
+    <link rel="stylesheet" href="../../css/vendor/github-dark.min.css">
+</head>
+<body class="reader-page">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <main class="page-container wide lesson-page">
+        <a class="back-link" href="../">← Tutoriales de desarrollo de apps</a>
+        <header class="lesson-header">
+            <p class="eyebrow">Integraciones · Android</p>
+            <h1>Google Maps con marcadores y notificaciones en Android</h1>
+            <p class="lesson-deck">Selecciona un punto de la ruta y envía un aviso a la bandeja de Android.</p>
+            <div class="tutorial-tags">
+                <span class="tutorial-tag tag-level tag-level--intermedio">Nivel: intermedio</span>
+                <span class="tutorial-tag tag-requirement">Estado básico en Compose</span>
+                <span class="tutorial-tag tag-requirement">Android SDK 37 y proyecto de Google Cloud</span>
+            </div>
+            <div class="lesson-links">
+                <a href="ejemplo/MapaConAvisos.kt">Código del ejemplo</a>
+                <a href="contenido.md" download>Descargar guía en Markdown ↓</a>
+            </div>
+        </header>
+
+        <div class="reader-layout">
+            <nav class="toc reader-toc" id="indice" aria-label="Índice" tabindex="-1" hidden>
+                <h2>En esta guía</h2>
+                <details class="toc-disclosure" open>
+                    <summary>En esta guía</summary>
+                    <ol id="toc-list"></ol>
+                </details>
+            </nav>
+            <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
+                <!-- contenido:inicio -->
+<p>En <strong>Agenda de barrio</strong>, el mapa muestra dos puntos de una ruta. Puedes tocar un marcador y publicar un aviso del punto seleccionado en la bandeja de Android. La notificación es inmediata y se dispara desde un botón. El ejemplo utiliza coordenadas fijas, así que no solicita acceso a la ubicación del dispositivo.</p>
+<h2>Prepara Google Maps para Android</h2>
+<ol>
+<li>Abre un proyecto <strong>Empty Activity</strong> con Compose y Gradle Kotlin DSL. Para Maps Compose 8.4.0 instala <strong>Android SDK 37</strong>, usa <code>compileSdk</code> 37 o posterior y una plantilla con Kotlin 2.4.10 o posterior. El ejemplo solicita explícitamente el permiso de avisos, así que configura <code>targetSdk</code> en 33 o posterior. Prueba en un dispositivo o en un emulador con una imagen de <strong>Google Play</strong>.</li>
+<li>En un proyecto de Google Cloud con facturación habilitada, activa <strong>Maps SDK for Android</strong> y crea una clave para el ejercicio. Consulta las condiciones de tu proyecto antes de usarlo. <a href="https://developers.google.com/maps/documentation/android-sdk/cloud-setup">Configuración del SDK de Maps</a>.</li>
+<li>En las restricciones de la clave, selecciona <strong>Aplicaciones de Android</strong> y registra el <code>applicationId</code> y la huella SHA‑1 del certificado con el que firmas la variante instalada. Para depuración, puedes ejecutar la tarea <code>signingReport</code> de Gradle y buscar el SHA‑1 de la variante <code>debug</code>.</li>
+<li>Restringe además la clave al <strong>Maps SDK for Android</strong>. Los certificados de depuración de dos ordenadores pueden ser distintos. Si la clave funciona en un equipo y en otro aparece un mapa vacío, compara sus huellas. <a href="https://developers.google.com/maps/api-security-best-practices#restricting-api-keys">Restricciones de claves de Google Maps</a>.</li>
+</ol>
+<h2>Declara las dependencias y la clave local</h2>
+<p>En el bloque <code>plugins</code> del <code>build.gradle.kts</code> de la raíz, añade el plugin. El repositorio de plugins debe incluir <code>google()</code>, que suele venir en la plantilla.</p>
+<pre><code class="language-kotlin">id(&quot;com.google.android.libraries.mapsplatform.secrets-gradle-plugin&quot;) version &quot;2.0.1&quot; apply false
+</code></pre>
+<p>En el bloque <code>plugins</code> de <code>app/build.gradle.kts</code>, aplica el plugin.</p>
+<pre><code class="language-kotlin">id(&quot;com.google.android.libraries.mapsplatform.secrets-gradle-plugin&quot;)
+</code></pre>
+<p>Añade la dependencia de Maps al bloque <code>dependencies</code>. Mantén también la dependencia de AndroidX Core de la plantilla para <code>NotificationCompat</code>, por ejemplo <code>implementation(libs.androidx.core.ktx)</code> si el catálogo declara ese alias.</p>
+<pre><code class="language-kotlin">implementation(&quot;com.google.maps.android:maps-compose:8.4.0&quot;)
+</code></pre>
+<p>En la raíz del proyecto Android, excluye <code>secrets.properties</code> en <code>.gitignore</code> antes de guardarlo. Añade <code>MAPS_API_KEY=TU_CLAVE</code> en ese archivo local. Sustituye el valor por tu clave en el equipo de desarrollo. Después configura el plugin en <code>app/build.gradle.kts</code>.</p>
+<pre><code class="language-kotlin">secrets {
+    propertiesFileName = &quot;secrets.properties&quot;
+}
+</code></pre>
+<p>Este archivo evita versionar la clave. Android la necesita dentro de la app instalada, por eso las restricciones por aplicación y API siguen siendo necesarias. <a href="https://developers.google.com/maps/documentation/android-sdk/config">Configuración de la clave en Android</a> · <a href="https://developers.google.com/maps/documentation/android-sdk/maps-compose">Biblioteca Maps Compose</a>.</p>
+<h2>Configura el manifiesto y el icono</h2>
+<p>Dentro de <code>&lt;manifest&gt;</code> y fuera de <code>&lt;application&gt;</code>, comprueba el permiso de red y declara el de notificaciones. Dentro de <code>&lt;application&gt;</code>, añade el metadato de Google Maps.</p>
+<pre><code class="language-xml">&lt;!-- Dentro de &lt;manifest&gt;, fuera de &lt;application&gt; --&gt;
+&lt;uses-permission android:name=&quot;android.permission.INTERNET&quot; /&gt;
+&lt;uses-permission android:name=&quot;android.permission.POST_NOTIFICATIONS&quot; /&gt;
+
+&lt;!-- Dentro de &lt;application&gt; --&gt;
+&lt;meta-data
+    android:name=&quot;com.google.android.geo.API_KEY&quot;
+    android:value=&quot;${MAPS_API_KEY}&quot; /&gt;
+</code></pre>
+<p>Copia <a href="ejemplo/ic_aviso_ruta.xml">ic_aviso_ruta.xml</a> en <code>app/src/main/res/drawable/</code>. <code>setSmallIcon</code> necesita este recurso para identificar el aviso en el sistema.</p>
+<h2>Añade la cámara y selecciona marcadores</h2>
+<p><code>rememberCameraPositionState</code> conserva la posición de cámara mientras interactúas con el mapa. El estado inicial centra el mapa en el primer punto. Crea un <code>Marker</code> por punto y usa <code>rememberUpdatedMarkerState</code> para su posición. El ejemplo da a cada punto un ID que sirve para mantener su identidad y recuperar la selección.</p>
+<p>El <code>onClick</code> registra el punto como seleccionado. Devolver <code>false</code> conserva la acción habitual de Maps, que abre la ventana con el título. El texto bajo el mapa también informa de qué punto está seleccionado.</p>
+<h2>Publica un aviso del punto seleccionado</h2>
+<ol>
+<li>En Android 13 o posterior, solicita <code>POST_NOTIFICATIONS</code> al pulsar <strong>Mostrar aviso del punto</strong>, si aún falta el permiso. Conserva el ID del punto que motivó la petición para usarlo cuando llegue el resultado.</li>
+<li>Desde Android 8, las notificaciones necesitan un canal. Crea <code>puntos_ruta</code> antes de publicar y comprueba si el usuario ha bloqueado ese canal o los avisos de la aplicación.</li>
+<li>Construye el aviso con <code>NotificationCompat.Builder</code>. El icono pequeño, el título y el punto elegido aparecen en la bandeja. Si se pulsa la notificación, un <code>PendingIntent</code> abre <code>MainActivity</code>.</li>
+<li>Publica con <code>notify</code>. El ID constante hace que el siguiente aviso reemplace al anterior. Ante una denegación, la app informa en la propia pantalla y el mapa sigue disponible.</li>
+</ol>
+<p>Un canal controla cómo se presenta un grupo de notificaciones. El ID del aviso identifica una notificación concreta. <a href="https://developer.android.com/develop/ui/compose/notifications/create-notification">Crear notificaciones en Android</a> · <a href="https://developer.android.com/develop/ui/compose/notifications/notification-permission">Permiso de notificaciones</a>.</p>
+<h2>Integra el ejemplo y comprueba ambos flujos</h2>
+<ol>
+<li>Copia <a href="ejemplo/MapaConAvisos.kt">MapaConAvisos.kt</a> junto a <code>MainActivity.kt</code> y cambia el <code>package</code>. Mantén la actividad en ese paquete o importa la clase real usada por el <code>Intent</code>.</li>
+<li>Dentro del tema en <code>setContent</code>, muestra <code>MapaConAvisos()</code>. Si el contenido vive en un <code>Scaffold</code>, pasa <code>Modifier.padding(innerPadding)</code>. Prueba la superficie de mapa en el emulador o en un dispositivo con acceso a red.</li>
+<li>Toca cada marcador y observa el nombre que muestra la pantalla. Publica el aviso y comprueba su texto en la bandeja.</li>
+<li>En Android 13 o posterior, prueba también a denegar el permiso. Debe aparecer un mensaje sin perder la selección. Cuando lo concedas en los ajustes de la app, repite el aviso.</li>
+<li>Si el mapa está vacío, revisa el metadato de la clave, el SDK habilitado y las restricciones por paquete y SHA‑1. Si falta el aviso, revisa el permiso de Android y el estado del canal.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Cambio</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>build.gradle.kts</code> y <code>app/build.gradle.kts</code></td>
+<td>Declaran el plugin y añaden Maps Compose.</td>
+</tr>
+<tr>
+<td><code>.gitignore</code> y <code>secrets.properties</code></td>
+<td>Excluyen y guardan la clave local.</td>
+</tr>
+<tr>
+<td><code>app/src/main/AndroidManifest.xml</code></td>
+<td>Configura la clave y los permisos.</td>
+</tr>
+<tr>
+<td><a href="ejemplo/ic_aviso_ruta.xml">ic_aviso_ruta.xml</a></td>
+<td>Proporciona el icono pequeño que requiere Android.</td>
+</tr>
+<tr>
+<td><a href="ejemplo/MapaConAvisos.kt">MapaConAvisos.kt</a></td>
+<td>Contiene el mapa, el selector de punto y las notificaciones.</td>
+</tr>
+<tr>
+<td><code>MainActivity.kt</code></td>
+<td>Muestra la pantalla y recibe la pulsación sobre el aviso.</td>
+</tr>
+</tbody></table>
+                <!-- contenido:fin -->
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <nav aria-label="Enlaces del sitio">
+            <a href="../../">Inicio</a>
+            <a href="../../tutoriales/">Tutoriales</a>
+            <a href="https://github.com/Davavico22" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://ko-fi.com/dvalvic" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        </nav>
+        <p>© 2026 David Valdivia Vico</p>
+    </footer>
+
+    <script src="../../js/vendor/marked.umd.js"></script>
+    <script src="../../js/vendor/highlight/highlight.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/kotlin.min.js"></script>
+    <script src="../../js/render-markdown.js"></script>
+</body>
+</html>

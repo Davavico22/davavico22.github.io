@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acerca de, snackbar y toast en Jetpack Compose | David Valdivia Vico</title>
+    <meta name="description" content="Muestra información de la app, confirma acciones y ofrece Deshacer.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="canonical" href="https://davavico.es/tutoriales/compose-mensajes/">
+    <meta property="og:site_name" content="David Valdivia Vico">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Acerca de, snackbar y toast en Jetpack Compose | David Valdivia Vico">
+    <meta property="og:description" content="Muestra información de la app, confirma acciones y ofrece Deshacer.">
+    <meta property="og:url" content="https://davavico.es/tutoriales/compose-mensajes/">
+    <meta property="og:image" content="https://davavico.es/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="David Valdivia Vico. Aprender, crear. Compartir lo útil. Tutoriales de Jetpack Compose y Flutter.">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../css/estilos.css">
+    <link rel="stylesheet" href="../../css/vendor/github-dark.min.css">
+</head>
+<body class="reader-page">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <main class="page-container wide lesson-page">
+        <a class="back-link" href="../">← Tutoriales de desarrollo de apps</a>
+        <header class="lesson-header">
+            <p class="eyebrow">Interfaz · Material 3</p>
+            <h1>Acerca de, snackbar y toast en Jetpack Compose</h1>
+            <p class="lesson-deck">Muestra información de la app, confirma acciones y ofrece Deshacer.</p>
+            <div class="tutorial-tags">
+                <span class="tutorial-tag tag-level">Nivel: iniciación</span>
+                <span class="tutorial-tag tag-requirement">Kotlin básico</span>
+                <span class="tutorial-tag tag-requirement">Proyecto con Jetpack Compose</span>
+            </div>
+            <div class="lesson-links">
+                <a href="ejemplo/MensajesRuta.kt">Código del ejemplo</a>
+                <a href="contenido.md" download>Descargar guía en Markdown ↓</a>
+            </div>
+        </header>
+
+        <div class="reader-layout">
+            <nav class="toc reader-toc" id="indice" aria-label="Índice" tabindex="-1" hidden>
+                <h2>En esta guía</h2>
+                <details class="toc-disclosure" open>
+                    <summary>En esta guía</summary>
+                    <ol id="toc-list"></ol>
+                </details>
+            </nav>
+            <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
+                <!-- contenido:inicio -->
+<p>En <strong>Agenda de barrio</strong>, la pantalla de una ruta tiene un diálogo «Acerca de», confirma con un snackbar cuando añades la ruta a favoritos y muestra un código corto mediante un toast. Abre un proyecto <strong>Empty Activity</strong> con Material 3. La práctica usa el estado de la pantalla para recordar el favorito durante una recreación de la actividad.</p>
+<h2>Elige el mensaje según la acción</h2>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Cuándo usarlo</th>
+<th>En este ejemplo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AlertDialog</code></td>
+<td>Cuando el usuario debe leer información o tomar una decisión antes de continuar.</td>
+<td>Acerca de la aplicación.</td>
+</tr>
+<tr>
+<td><code>Snackbar</code></td>
+<td>Cuando una acción necesita confirmación breve o una opción como Deshacer.</td>
+<td>Añadir una ruta a favoritos.</td>
+</tr>
+<tr>
+<td><code>Toast</code></td>
+<td>Para un aviso corto sin acciones que se cierra solo.</td>
+<td>Mostrar el identificador de la práctica.</td>
+</tr>
+</tbody></table>
+<p>Si el mensaje ofrece una acción, un snackbar permite situarla en la interfaz. Para pedir una decisión explícita, usa un diálogo con botones. <a href="https://developer.android.com/develop/ui/compose/components/dialog">Diálogos de Compose</a> · <a href="https://developer.android.com/develop/ui/compose/components/snackbar">Snackbar</a> · <a href="https://developer.android.com/guide/topics/ui/notifiers/toasts">Toast en Android</a>.</p>
+<h2>Monta el diálogo Acerca de</h2>
+<p>Declara <code>acercaDeVisible</code> con <code>rememberSaveable</code>. Al pulsar <strong>Acerca de</strong>, ponlo a <code>true</code>. Muestra <code>AlertDialog</code> dentro de un <code>if</code>. Tanto el botón <strong>Cerrar</strong> como <code>onDismissRequest</code> ponen el estado a <code>false</code>. Este último se usa al pulsar Atrás o tocar fuera del diálogo con el comportamiento predeterminado.</p>
+<h2>Confirma con un snackbar que permita deshacer</h2>
+<p>Conserva una sola instancia de <code>SnackbarHostState</code> con <code>remember</code>. Pásala a <code>SnackbarHost</code> dentro de <code>Scaffold</code>. Respeta el relleno que entrega <code>Scaffold</code> para que la pantalla y el aviso queden bien situados.</p>
+<p>Al añadir la ruta, actualiza primero el estado <code>favorita</code>. Ejecuta <code>showSnackbar</code> dentro de <code>rememberCoroutineScope().launch</code> porque es una función suspendida. Su resultado llega cuando se pulsa la acción o se cierra el aviso.</p>
+<pre><code class="language-kotlin">if (resultado == SnackbarResult.ActionPerformed) {
+    favorita = false
+}
+</code></pre>
+<p>Con <code>SnackbarDuration.Long</code> el mensaje desaparece por sí solo. Si la persona toca <strong>Deshacer</strong>, la ruta vuelve a estar disponible para guardar. El estado se usa aquí para enseñar la interacción. Para conservarlo como dato de la aplicación, necesitarías escribirlo en un almacenamiento local.</p>
+<h2>Muestra el toast desde el botón</h2>
+<p>Obtén el <code>Context</code> con <code>LocalContext.current</code>. Llama a <code>Toast.makeText(...).show()</code> cuando se pulse el botón <strong>Mostrar código</strong>. Como se ejecuta en <code>onClick</code>, recomponer la pantalla no repite el mensaje. En aplicaciones que apuntan a Android 12 o superior, Android limita los toasts de texto a dos líneas.</p>
+<h2>Monta y comprueba la pantalla</h2>
+<ol>
+<li>Copia <a href="ejemplo/MensajesRuta.kt">MensajesRuta.kt</a> junto a <code>MainActivity.kt</code> y cambia el <code>package</code> por el de tu app.</li>
+<li>En <code>setContent</code>, dentro del tema de tu plantilla, llama a <code>MensajesRuta()</code>. La función ya incluye <code>Scaffold</code>.</li>
+<li>Abre <strong>Acerca de</strong> y prueba <strong>Cerrar</strong>, Atrás y el toque fuera. Luego pulsa <strong>Mostrar código</strong> y comprueba el toast.</li>
+<li>Añade la ruta a favoritos y pulsa <strong>Deshacer</strong>. Vuelve a añadirla y deja desaparecer el aviso. En esa segunda prueba, el favorito debe seguir activo.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Cambio</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="ejemplo/MensajesRuta.kt">MensajesRuta.kt</a></td>
+<td>Contiene el diálogo, los mensajes, el estado y una vista previa.</td>
+</tr>
+<tr>
+<td><code>MainActivity.kt</code></td>
+<td>Muestra la pantalla dentro del tema.</td>
+</tr>
+</tbody></table>
+                <!-- contenido:fin -->
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <nav aria-label="Enlaces del sitio">
+            <a href="../../">Inicio</a>
+            <a href="../../tutoriales/">Tutoriales</a>
+            <a href="https://github.com/Davavico22" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://ko-fi.com/dvalvic" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        </nav>
+        <p>© 2026 David Valdivia Vico</p>
+    </footer>
+
+    <script src="../../js/vendor/marked.umd.js"></script>
+    <script src="../../js/vendor/highlight/highlight.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/kotlin.min.js"></script>
+    <script src="../../js/render-markdown.js"></script>
+</body>
+</html>

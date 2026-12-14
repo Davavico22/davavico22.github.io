@@ -2,9 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://davavico.es/</loc></url>
   <url><loc>https://davavico.es/tutoriales/</loc></url>
+  <url><loc>https://davavico.es/tutoriales/compose-ajustes/</loc></url>
   <url><loc>https://davavico.es/tutoriales/compose-componentes/</loc></url>
+  <url><loc>https://davavico.es/tutoriales/compose-estado-kdoc/</loc></url>
   <url><loc>https://davavico.es/tutoriales/compose-firebase-auth/</loc></url>
+  <url><loc>https://davavico.es/tutoriales/compose-formularios/</loc></url>
   <url><loc>https://davavico.es/tutoriales/compose-idiomas/</loc></url>
+  <url><loc>https://davavico.es/tutoriales/compose-mapa-avisos/</loc></url>
+  <url><loc>https://davavico.es/tutoriales/compose-mensajes/</loc></url>
+  <url><loc>https://davavico.es/tutoriales/compose-perfil/</loc></url>
   <url><loc>https://davavico.es/tutoriales/compose-splash-screen/</loc></url>
   <url><loc>https://davavico.es/tutoriales/compose-temas/</loc></url>
   <url><loc>https://davavico.es/tutoriales/flutter-componentes/</loc></url>

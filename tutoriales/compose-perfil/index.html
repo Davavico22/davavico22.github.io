@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil de usuario con foto en Jetpack Compose | David Valdivia Vico</title>
+    <meta name="description" content="Edita un nombre visible y elige una foto con el selector de Android.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="canonical" href="https://davavico.es/tutoriales/compose-perfil/">
+    <meta property="og:site_name" content="David Valdivia Vico">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Perfil de usuario con foto en Jetpack Compose | David Valdivia Vico">
+    <meta property="og:description" content="Edita un nombre visible y elige una foto con el selector de Android.">
+    <meta property="og:url" content="https://davavico.es/tutoriales/compose-perfil/">
+    <meta property="og:image" content="https://davavico.es/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="David Valdivia Vico. Aprender, crear. Compartir lo útil. Tutoriales de Jetpack Compose y Flutter.">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../css/estilos.css">
+    <link rel="stylesheet" href="../../css/vendor/github-dark.min.css">
+</head>
+<body class="reader-page">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <main class="page-container wide lesson-page">
+        <a class="back-link" href="../">← Tutoriales de desarrollo de apps</a>
+        <header class="lesson-header">
+            <p class="eyebrow">Interfaz · Photo Picker</p>
+            <h1>Perfil de usuario con foto en Jetpack Compose</h1>
+            <p class="lesson-deck">Edita un nombre visible y elige una foto con el selector de Android.</p>
+            <div class="tutorial-tags">
+                <span class="tutorial-tag tag-level tag-level--intermedio">Nivel: intermedio</span>
+                <span class="tutorial-tag tag-requirement">Estado básico en Compose</span>
+                <span class="tutorial-tag tag-requirement">Android 10 o superior</span>
+            </div>
+            <div class="lesson-links">
+                <a href="ejemplo/PerfilLocal.kt">Código del ejemplo</a>
+                <a href="contenido.md" download>Descargar guía en Markdown ↓</a>
+            </div>
+        </header>
+
+        <div class="reader-layout">
+            <nav class="toc reader-toc" id="indice" aria-label="Índice" tabindex="-1" hidden>
+                <h2>En esta guía</h2>
+                <details class="toc-disclosure" open>
+                    <summary>En esta guía</summary>
+                    <ol id="toc-list"></ol>
+                </details>
+            </nav>
+            <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
+                <!-- contenido:inicio -->
+<p>Crea un perfil local para <strong>Agenda de barrio</strong>. La pantalla permite elegir una fotografía, editar el nombre visible e indicar una actividad favorita. Al guardar se conservan los datos para el siguiente arranque de la app. Prepara un proyecto <strong>Empty Activity</strong> con Material 3 y un dispositivo con Android 10 o superior para este ejemplo.</p>
+<h2>Decide qué datos necesita la aplicación</h2>
+<table>
+<thead>
+<tr>
+<th>Dato</th>
+<th>Para qué se utiliza</th>
+<th>Condición</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nombre visible</td>
+<td>Identifica el perfil dentro de la app.</td>
+<td>Obligatorio.</td>
+</tr>
+<tr>
+<td>Actividad favorita</td>
+<td>Personaliza los intereses de la persona.</td>
+<td>Opcional.</td>
+</tr>
+<tr>
+<td>Foto de perfil</td>
+<td>Ayuda a identificar visualmente el perfil.</td>
+<td>Opcional.</td>
+</tr>
+</tbody></table>
+<p>El ejemplo guarda un único perfil en el dispositivo. Si tu aplicación ya tiene cuentas de Firebase Authentication, identifica cada perfil por el UID de esa cuenta al diseñar un almacenamiento multiusuario. Puedes empezar por la <a href="../compose-firebase-auth/">guía de Firebase Authentication</a>.</p>
+<h2>Abre el selector de fotos</h2>
+<p><code>rememberLauncherForActivityResult</code> registra un receptor para el resultado de <code>PickVisualMedia</code>. Lanza <code>ImageOnly</code> desde el botón <strong>Elegir foto</strong>. Android devuelve un URI para la imagen seleccionada. Si el usuario cancela, devuelve <code>null</code> y la selección anterior se mantiene.</p>
+<pre><code class="language-kotlin">seleccionarFoto.launch(
+    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+)
+</code></pre>
+<p>El selector concede acceso al archivo elegido. Para este flujo no necesitas permisos generales de lectura de la galería. Usar <code>PickVisualMedia</code> requiere AndroidX Activity 1.7.0 o posterior. Si tu plantilla incluye <code>activity-compose</code> con una versión compatible, reutilízala. La API mínima del ejemplo es 29 por <code>ContentResolver.loadThumbnail</code>. <a href="https://developer.android.com/training/data-storage/shared/photo-picker">Selector de fotos de Android</a> · <a href="https://developer.android.com/reference/android/content/ContentResolver#loadThumbnail(android.net.Uri,android.util.Size,android.os.CancellationSignal)">Referencia de loadThumbnail</a>.</p>
+<h2>Muestra una miniatura</h2>
+<p>El URI es una referencia al documento. <code>produceState</code> inicia la lectura cuando cambia la referencia. El ejemplo solicita una miniatura de 256 × 256 con <code>loadThumbnail</code> fuera del hilo de UI y pasa el resultado a <code>Image</code>. <code>ContentScale.Crop</code> y el recorte circular dan forma al avatar.</p>
+<p>Si la foto ya no está disponible o se revoca el acceso, aparece «Sin foto». Así puedes elegir otra sin impedir que la pantalla abra.</p>
+<h2>Guarda el perfil y conserva el permiso</h2>
+<ol>
+<li>Valida el nombre al pulsar <strong>Guardar perfil</strong>. La actividad favorita puede quedar vacía.</li>
+<li>Si hay una foto, solicita permiso persistente con <code>takePersistableUriPermission</code> antes de guardar su URI. Si Android lo rechaza, muestra el aviso y permite guardar sin foto.</li>
+<li>Guarda los textos y el URI en <code>SharedPreferences</code>. Cuando se sustituye o elimina una foto, el ejemplo libera el permiso anterior. Si otra parte de tu app también utiliza ese URI, coordina la liberación con ella.</li>
+</ol>
+<p>Guardar el URI conserva la referencia mientras la imagen siga disponible y la app mantenga su permiso. El fichero de preferencias contiene el URI, no la imagen. Consulta también <a href="../compose-ajustes/">ajustes con SharedPreferences</a>.</p>
+<h2>Integra el ejemplo y comprueba el perfil</h2>
+<ol>
+<li>Copia <a href="ejemplo/PerfilLocal.kt">PerfilLocal.kt</a> junto a <code>MainActivity.kt</code> y cambia el <code>package</code>.</li>
+<li>Dentro del tema de tu plantilla, llama a <code>PerfilLocal()</code>. En <strong>Split</strong> o <strong>Design</strong> puedes previsualizar los campos con datos ficticios.</li>
+<li>Cancela el selector y comprueba que la selección se mantiene. Después elige una foto, introduce un nombre, guarda y vuelve a abrir la app. Deben recuperarse tanto la foto como los textos.</li>
+<li>Quita la imagen, guarda y vuelve a abrir. Después intenta guardar con el nombre vacío para comprobar el mensaje del campo.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Cambio</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="ejemplo/PerfilLocal.kt">PerfilLocal.kt</a></td>
+<td>Contiene el perfil, el selector, la miniatura y el guardado local.</td>
+</tr>
+<tr>
+<td><code>MainActivity.kt</code></td>
+<td>Muestra la pantalla dentro del tema.</td>
+</tr>
+<tr>
+<td><code>app/build.gradle.kts</code> o catálogo de versiones</td>
+<td>Revisa la versión de AndroidX Activity y usa <code>minSdk</code> 29 para ejecutar este ejemplo tal como está.</td>
+</tr>
+</tbody></table>
+                <!-- contenido:fin -->
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <nav aria-label="Enlaces del sitio">
+            <a href="../../">Inicio</a>
+            <a href="../../tutoriales/">Tutoriales</a>
+            <a href="https://github.com/Davavico22" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://ko-fi.com/dvalvic" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        </nav>
+        <p>© 2026 David Valdivia Vico</p>
+    </footer>
+
+    <script src="../../js/vendor/marked.umd.js"></script>
+    <script src="../../js/vendor/highlight/highlight.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/kotlin.min.js"></script>
+    <script src="../../js/render-markdown.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formularios con validación en Jetpack Compose | David Valdivia Vico</title>
+    <meta name="description" content="Comprueba los datos introducidos y muestra un error junto a cada campo.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="canonical" href="https://davavico.es/tutoriales/compose-formularios/">
+    <meta property="og:site_name" content="David Valdivia Vico">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Formularios con validación en Jetpack Compose | David Valdivia Vico">
+    <meta property="og:description" content="Comprueba los datos introducidos y muestra un error junto a cada campo.">
+    <meta property="og:url" content="https://davavico.es/tutoriales/compose-formularios/">
+    <meta property="og:image" content="https://davavico.es/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="David Valdivia Vico. Aprender, crear. Compartir lo útil. Tutoriales de Jetpack Compose y Flutter.">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../css/estilos.css">
+    <link rel="stylesheet" href="../../css/vendor/github-dark.min.css">
+</head>
+<body class="reader-page">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <main class="page-container wide lesson-page">
+        <a class="back-link" href="../">← Tutoriales de desarrollo de apps</a>
+        <header class="lesson-header">
+            <p class="eyebrow">Interfaz · Material 3</p>
+            <h1>Formularios con validación en Jetpack Compose</h1>
+            <p class="lesson-deck">Comprueba los datos introducidos y muestra un error junto a cada campo.</p>
+            <div class="tutorial-tags">
+                <span class="tutorial-tag tag-level">Nivel: iniciación</span>
+                <span class="tutorial-tag tag-requirement">Kotlin básico</span>
+                <span class="tutorial-tag tag-requirement">Proyecto con Jetpack Compose</span>
+            </div>
+            <div class="lesson-links">
+                <a href="ejemplo/FormularioInscripcion.kt">Código del ejemplo</a>
+                <a href="contenido.md" download>Descargar guía en Markdown ↓</a>
+            </div>
+        </header>
+
+        <div class="reader-layout">
+            <nav class="toc reader-toc" id="indice" aria-label="Índice" tabindex="-1" hidden>
+                <h2>En esta guía</h2>
+                <details class="toc-disclosure" open>
+                    <summary>En esta guía</summary>
+                    <ol id="toc-list"></ol>
+                </details>
+            </nav>
+            <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
+                <!-- contenido:inicio -->
+<p>Prepara la inscripción a una ruta de <strong>Agenda de barrio</strong>. El formulario comprueba el nombre, el formato del correo electrónico y el número de plazas. Tras el primer intento, cada campo indica qué debes corregir. La comprobación de la práctica se realiza en el dispositivo.</p>
+<h2>Define las reglas del formulario</h2>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Regla</th>
+<th>Entrada de prueba</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nombre</td>
+<td>Debe contener algún carácter distinto de un espacio.</td>
+<td><code>Lucía</code></td>
+</tr>
+<tr>
+<td>Correo</td>
+<td>Se recortan los espacios exteriores y se comprueba el formato con <code>Patterns.EMAIL_ADDRESS</code>.</td>
+<td><code>lucia@example.com</code></td>
+</tr>
+<tr>
+<td>Plazas</td>
+<td>Debe ser un número entero entre 1 y 4.</td>
+<td><code>2</code></td>
+</tr>
+</tbody></table>
+<p>Un correo con formato válido puede corresponder a un buzón inexistente. En una aplicación que envíe inscripciones a un servidor, aplica allí las reglas que deciden si se acepta la solicitud, como el aforo disponible. <a href="https://developer.android.com/reference/android/util/Patterns#EMAIL_ADDRESS">Patterns.EMAIL_ADDRESS</a>.</p>
+<h2>Separa el estado de las reglas</h2>
+<p>Con <code>rememberSaveable</code> se conservan los valores del formulario al recrear la actividad. Guarda <strong>la entrada tal como se escribe</strong> en un <code>String</code>. Si el usuario borra las plazas para corregirlas, el campo puede quedar vacío mientras escribe. <code>toIntOrNull()</code> permite comprobar si el texto representa un entero y devuelve <code>null</code> para una cantidad no interpretable.</p>
+<p><code>validarInscripcion</code> recibe los tres textos y devuelve un mensaje por cada campo incorrecto. Un valor <code>null</code> significa que ese campo cumple la regla. Así el botón y la interfaz usan el mismo resultado.</p>
+<pre><code class="language-kotlin">val cantidad = plazas.trim().toIntOrNull()
+val plazasValidas = cantidad != null &amp;&amp; cantidad in 1..4
+</code></pre>
+<h2>Muestra los errores al pulsar el botón</h2>
+<ol>
+<li>Con <code>intentoEnviar</code> inicialmente en <code>false</code>, deja los campos libres de errores visibles.</li>
+<li>Al pulsar <strong>Comprobar inscripción</strong>, pon <code>intentoEnviar</code> a <code>true</code>. Pasa el mensaje del campo a <code>supportingText</code> y activa <code>isError</code> si hay un mensaje.</li>
+<li>Cuando la persona modifica un campo, recalcula las reglas con el valor nuevo. El error desaparece cuando el valor es válido. Borra la confirmación anterior al editar para que la pantalla no la presente como válida para los datos nuevos.</li>
+</ol>
+<p>Configura un teclado de correo y otro numérico. <code>KeyboardOptions</code> orienta al teclado, pero la regla de validación sigue siendo necesaria, por ejemplo, al pegar texto. En la muestra, la región de estado usa <code>LiveRegionMode.Polite</code> para anunciar el resultado a lectores de pantalla sin interrumpir el anuncio en curso. <a href="https://developer.android.com/develop/ui/compose/text/user-input">Campos de texto en Compose</a> · <a href="https://developer.android.com/develop/ui/compose/accessibility/semantics">Semántica de accesibilidad</a>.</p>
+<h2>Integra el código y comprueba las reglas</h2>
+<ol>
+<li>Copia <a href="ejemplo/FormularioInscripcion.kt">FormularioInscripcion.kt</a> junto a <code>MainActivity.kt</code> y adapta el <code>package</code>.</li>
+<li>Dentro del tema de tu actividad, muestra <code>FormularioInscripcion()</code>. Si usas <code>Scaffold</code>, pasa <code>Modifier.padding(innerPadding)</code> al formulario.</li>
+<li>Pulsa <strong>Comprobar inscripción</strong> con todos los campos vacíos. Deben aparecer tres mensajes de error.</li>
+<li>Prueba <code>nombre@example</code>, <code>0</code>, <code>5</code> y <code>dos</code>. Corrige un campo cada vez y observa qué mensaje desaparece. Usa <code>lucia@example.com</code> y <code>2</code> para obtener la confirmación local.</li>
+<li>Gira el dispositivo mientras rellenas el formulario y verifica que los textos se conservan.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Cambio</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="ejemplo/FormularioInscripcion.kt">FormularioInscripcion.kt</a></td>
+<td>Incluye los campos, las reglas y una vista previa.</td>
+</tr>
+<tr>
+<td><code>MainActivity.kt</code></td>
+<td>Muestra el formulario dentro del tema.</td>
+</tr>
+</tbody></table>
+                <!-- contenido:fin -->
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <nav aria-label="Enlaces del sitio">
+            <a href="../../">Inicio</a>
+            <a href="../../tutoriales/">Tutoriales</a>
+            <a href="https://github.com/Davavico22" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://ko-fi.com/dvalvic" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        </nav>
+        <p>© 2026 David Valdivia Vico</p>
+    </footer>
+
+    <script src="../../js/vendor/marked.umd.js"></script>
+    <script src="../../js/vendor/highlight/highlight.min.js"></script>
+    <script src="../../js/vendor/highlight/languages/kotlin.min.js"></script>
+    <script src="../../js/render-markdown.js"></script>
+</body>
+</html>
