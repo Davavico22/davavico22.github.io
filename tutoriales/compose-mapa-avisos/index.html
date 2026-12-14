@@ -68,12 +68,48 @@
 </code></pre>
 <p>El resto de la guía explica cada parte de <code>MapaConAvisos.kt</code>.</p>
 <h2>Prepara Google Maps para Android</h2>
+<p>Esta parte se hace una sola vez, antes de escribir código. Tienes que preparar tres cosas: el proyecto de Android Studio, un proyecto de Google Cloud con una clave de Maps y la huella del certificado con el que se firma la app.</p>
+<h3>Revisa el proyecto y el emulador</h3>
 <ol>
-<li>Para Maps Compose 8.4.0 instala <strong>Android SDK 37</strong>, usa <code>compileSdk</code> 37 o posterior y una plantilla con Kotlin 2.4.10 o posterior. El ejemplo solicita explícitamente el permiso de avisos, así que configura <code>targetSdk</code> en 33 o posterior. Prueba en un dispositivo o en un emulador con una imagen de <strong>Google Play</strong>.</li>
-<li>En un proyecto de Google Cloud con facturación habilitada, activa <strong>Maps SDK for Android</strong> y crea una clave para el ejercicio. Consulta las condiciones de tu proyecto antes de usarlo. <a href="https://developers.google.com/maps/documentation/android-sdk/cloud-setup">Configuración del SDK de Maps</a>.</li>
-<li>En las restricciones de la clave, selecciona <strong>Aplicaciones de Android</strong> y registra el <code>applicationId</code> y la huella SHA‑1 del certificado con el que firmas la variante instalada. Para depuración, puedes ejecutar la tarea <code>signingReport</code> de Gradle y buscar el SHA‑1 de la variante <code>debug</code>.</li>
-<li>Restringe además la clave al <strong>Maps SDK for Android</strong>. Los certificados de depuración de dos ordenadores pueden ser distintos. Si la clave funciona en un equipo y en otro aparece un mapa vacío, compara sus huellas. <a href="https://developers.google.com/maps/api-security-best-practices#restricting-api-keys">Restricciones de claves de Google Maps</a>.</li>
+<li>Abre <code>app/build.gradle.kts</code>. Dentro de <code>android { ... }</code> comprueba estos valores:<ul>
+<li><code>compileSdk</code> debe ser 37 o posterior. Si es menor, abre <strong>Tools &gt; SDK Manager</strong>, marca <strong>Android SDK 37</strong> en la pestaña <strong>SDK Platforms</strong>, pulsa <strong>Apply</strong> y cambia el número en el archivo.</li>
+<li>En <code>defaultConfig</code>, <code>targetSdk</code> debe ser 33 o posterior, porque el ejemplo pide el permiso de notificaciones.</li>
+<li>Anota el valor de <code>applicationId</code>, por ejemplo <code>com.example.miapp</code>. Lo necesitarás para restringir la clave.</li>
+</ul>
+</li>
+<li>Pulsa <strong>Sync Now</strong> en la barra amarilla que aparece al cambiar el archivo. Si Gradle avisa de que Maps Compose necesita una versión más reciente de Kotlin o de Android Studio, actualiza Android Studio antes de seguir.</li>
+<li>Abre <strong>Device Manager</strong> y comprueba que tu emulador usa una imagen con <strong>Google Play</strong>: en la lista aparece el icono de la tienda junto al dispositivo. Si no lo tiene, crea uno nuevo con <strong>+ &gt; Create Virtual Device</strong>, elige un modelo con el icono de Play Store y una imagen del sistema de API 33 o posterior. Sin Google Play, el mapa no se dibuja.</li>
 </ol>
+<h3>Crea el proyecto de Google Cloud y activa Maps</h3>
+<ol>
+<li>Entra en <a href="https://console.cloud.google.com/">Google Cloud Console</a> con tu cuenta de Google.</li>
+<li>En el selector de proyectos de la barra superior, pulsa <strong>Proyecto nuevo</strong>, escribe un nombre como <code>practica-mapas</code> y pulsa <strong>Crear</strong>. Cuando termine, selecciónalo en ese mismo selector.</li>
+<li>Abre el menú <strong>☰ &gt; Facturación</strong> y vincula una cuenta de facturación al proyecto. Si no tienes ninguna, Google te pedirá crearla con una tarjeta. Maps SDK for Android no funciona en un proyecto sin facturación. Consulta los precios y las condiciones antes de usarlo: <a href="https://developers.google.com/maps/documentation/android-sdk/usage-and-billing">Uso y facturación de Maps SDK for Android</a>.</li>
+<li>En el buscador de la consola, escribe <code>Maps SDK for Android</code>, abre el resultado y pulsa <strong>Habilitar</strong>. Si ya estaba activado, verás <strong>Administrar</strong>. La activación puede tardar unos minutos.</li>
+</ol>
+<h3>Crea la clave de API</h3>
+<ol>
+<li>Abre <strong>Google Maps Platform &gt; Credenciales</strong> (en inglés, <strong>Keys &amp; Credentials</strong>) y comprueba que está seleccionado tu proyecto.</li>
+<li>Pulsa <strong>Crear credenciales &gt; Clave de API</strong>. Copia la clave que aparece y guárdala de momento en un lugar privado. Si la pierdes, podrás verla después con <strong>Mostrar clave</strong>.</li>
+</ol>
+<h3>Obtén la huella SHA-1 de depuración</h3>
+<p>Cada ordenador tiene su propio certificado de depuración, que Android Studio crea la primera vez que ejecutas una app. Su huella SHA-1 identifica las apps que firmas en ese equipo.</p>
+<ol>
+<li>En Android Studio, abre la pestaña <strong>Terminal</strong> de la parte inferior. Debe estar en la carpeta raíz del proyecto.</li>
+<li>Ejecuta <code>.\gradlew signingReport</code> en Windows o <code>./gradlew signingReport</code> en macOS y Linux.</li>
+<li>En el resultado, busca el bloque que empieza por <code>Variant: debug</code> y copia el valor de la línea <code>SHA1</code>. Tiene este aspecto: <code>BB:0D:AC:74:D3:21:E1:43:...</code>.</li>
+</ol>
+<h3>Restringe la clave a tu app y a Maps</h3>
+<ol>
+<li>Vuelve a <strong>Credenciales</strong> y pulsa el nombre de la clave que has creado.</li>
+<li>En <strong>Restricciones de aplicaciones</strong>, elige <strong>Apps de Android</strong>.</li>
+<li>Pulsa <strong>+ Agregar</strong> (nombre del paquete y huella digital). En <strong>Nombre del paquete</strong>, pega el <code>applicationId</code> del paso anterior. En <strong>Huella digital del certificado SHA-1</strong>, pega la huella copiada.</li>
+<li>En <strong>Restricciones de API</strong>, elige <strong>Restringir clave</strong> y marca solo <strong>Maps SDK for Android</strong> en la lista.</li>
+<li>Pulsa <strong>Guardar</strong>. Los cambios en las restricciones pueden tardar unos minutos en aplicarse. <a href="https://developers.google.com/maps/api-security-best-practices#restricting-api-keys">Restricciones de claves de Google Maps</a>.</li>
+</ol>
+<blockquote>
+<p><strong>En clase.</strong> Si todo el grupo usa la misma clave, cada ordenador tiene una huella distinta. Añade una entrada de paquete y huella por cada equipo, o que cada alumno cree su propia clave. Si el mapa sale vacío solo en un equipo, compara su huella con las registradas.</p>
+</blockquote>
 <h2>Declara las dependencias y la clave local</h2>
 <p>En el bloque <code>plugins</code> del <code>build.gradle.kts</code> de la raíz, añade el plugin. El repositorio de plugins debe incluir <code>google()</code>, que suele venir en la plantilla.</p>
 <pre><code class="language-kotlin">id(&quot;com.google.android.libraries.mapsplatform.secrets-gradle-plugin&quot;) version &quot;2.0.1&quot; apply false
@@ -84,7 +120,7 @@
 <p>Añade la dependencia de Maps al bloque <code>dependencies</code>. Mantén también la dependencia de AndroidX Core de la plantilla para <code>NotificationCompat</code>, por ejemplo <code>implementation(libs.androidx.core.ktx)</code> si el catálogo declara ese alias.</p>
 <pre><code class="language-kotlin">implementation(&quot;com.google.maps.android:maps-compose:8.4.0&quot;)
 </code></pre>
-<p>En la raíz del proyecto Android, excluye <code>secrets.properties</code> en <code>.gitignore</code> antes de guardarlo. Añade <code>MAPS_API_KEY=TU_CLAVE</code> en ese archivo local. Sustituye el valor por tu clave en el equipo de desarrollo. Después configura el plugin en <code>app/build.gradle.kts</code>.</p>
+<p>En la raíz del proyecto Android, excluye <code>secrets.properties</code> en <code>.gitignore</code> antes de guardarlo. Añade <code>MAPS_API_KEY=TU_CLAVE</code> en ese archivo local. Sustituye <code>TU_CLAVE</code> por la clave que copiaste en Google Cloud. Después configura el plugin en <code>app/build.gradle.kts</code>.</p>
 <pre><code class="language-kotlin">secrets {
     propertiesFileName = &quot;secrets.properties&quot;
 }

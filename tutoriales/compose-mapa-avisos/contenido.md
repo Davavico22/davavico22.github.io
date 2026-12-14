@@ -22,10 +22,46 @@ El resto de la guía explica cada parte de `MapaConAvisos.kt`.
 
 ## Prepara Google Maps para Android
 
-1. Para Maps Compose 8.4.0 instala **Android SDK 37**, usa `compileSdk` 37 o posterior y una plantilla con Kotlin 2.4.10 o posterior. El ejemplo solicita explícitamente el permiso de avisos, así que configura `targetSdk` en 33 o posterior. Prueba en un dispositivo o en un emulador con una imagen de **Google Play**.
-2. En un proyecto de Google Cloud con facturación habilitada, activa **Maps SDK for Android** y crea una clave para el ejercicio. Consulta las condiciones de tu proyecto antes de usarlo. [Configuración del SDK de Maps](https://developers.google.com/maps/documentation/android-sdk/cloud-setup).
-3. En las restricciones de la clave, selecciona **Aplicaciones de Android** y registra el `applicationId` y la huella SHA‑1 del certificado con el que firmas la variante instalada. Para depuración, puedes ejecutar la tarea `signingReport` de Gradle y buscar el SHA‑1 de la variante `debug`.
-4. Restringe además la clave al **Maps SDK for Android**. Los certificados de depuración de dos ordenadores pueden ser distintos. Si la clave funciona en un equipo y en otro aparece un mapa vacío, compara sus huellas. [Restricciones de claves de Google Maps](https://developers.google.com/maps/api-security-best-practices#restricting-api-keys).
+Esta parte se hace una sola vez, antes de escribir código. Tienes que preparar tres cosas: el proyecto de Android Studio, un proyecto de Google Cloud con una clave de Maps y la huella del certificado con el que se firma la app.
+
+### Revisa el proyecto y el emulador
+
+1. Abre `app/build.gradle.kts`. Dentro de `android { ... }` comprueba estos valores:
+    - `compileSdk` debe ser 37 o posterior. Si es menor, abre **Tools > SDK Manager**, marca **Android SDK 37** en la pestaña **SDK Platforms**, pulsa **Apply** y cambia el número en el archivo.
+    - En `defaultConfig`, `targetSdk` debe ser 33 o posterior, porque el ejemplo pide el permiso de notificaciones.
+    - Anota el valor de `applicationId`, por ejemplo `com.example.miapp`. Lo necesitarás para restringir la clave.
+2. Pulsa **Sync Now** en la barra amarilla que aparece al cambiar el archivo. Si Gradle avisa de que Maps Compose necesita una versión más reciente de Kotlin o de Android Studio, actualiza Android Studio antes de seguir.
+3. Abre **Device Manager** y comprueba que tu emulador usa una imagen con **Google Play**: en la lista aparece el icono de la tienda junto al dispositivo. Si no lo tiene, crea uno nuevo con **+ > Create Virtual Device**, elige un modelo con el icono de Play Store y una imagen del sistema de API 33 o posterior. Sin Google Play, el mapa no se dibuja.
+
+### Crea el proyecto de Google Cloud y activa Maps
+
+1. Entra en [Google Cloud Console](https://console.cloud.google.com/) con tu cuenta de Google.
+2. En el selector de proyectos de la barra superior, pulsa **Proyecto nuevo**, escribe un nombre como `practica-mapas` y pulsa **Crear**. Cuando termine, selecciónalo en ese mismo selector.
+3. Abre el menú **☰ > Facturación** y vincula una cuenta de facturación al proyecto. Si no tienes ninguna, Google te pedirá crearla con una tarjeta. Maps SDK for Android no funciona en un proyecto sin facturación. Consulta los precios y las condiciones antes de usarlo: [Uso y facturación de Maps SDK for Android](https://developers.google.com/maps/documentation/android-sdk/usage-and-billing).
+4. En el buscador de la consola, escribe `Maps SDK for Android`, abre el resultado y pulsa **Habilitar**. Si ya estaba activado, verás **Administrar**. La activación puede tardar unos minutos.
+
+### Crea la clave de API
+
+1. Abre **Google Maps Platform > Credenciales** (en inglés, **Keys & Credentials**) y comprueba que está seleccionado tu proyecto.
+2. Pulsa **Crear credenciales > Clave de API**. Copia la clave que aparece y guárdala de momento en un lugar privado. Si la pierdes, podrás verla después con **Mostrar clave**.
+
+### Obtén la huella SHA-1 de depuración
+
+Cada ordenador tiene su propio certificado de depuración, que Android Studio crea la primera vez que ejecutas una app. Su huella SHA-1 identifica las apps que firmas en ese equipo.
+
+1. En Android Studio, abre la pestaña **Terminal** de la parte inferior. Debe estar en la carpeta raíz del proyecto.
+2. Ejecuta `.\gradlew signingReport` en Windows o `./gradlew signingReport` en macOS y Linux.
+3. En el resultado, busca el bloque que empieza por `Variant: debug` y copia el valor de la línea `SHA1`. Tiene este aspecto: `BB:0D:AC:74:D3:21:E1:43:...`.
+
+### Restringe la clave a tu app y a Maps
+
+1. Vuelve a **Credenciales** y pulsa el nombre de la clave que has creado.
+2. En **Restricciones de aplicaciones**, elige **Apps de Android**.
+3. Pulsa **+ Agregar** (nombre del paquete y huella digital). En **Nombre del paquete**, pega el `applicationId` del paso anterior. En **Huella digital del certificado SHA-1**, pega la huella copiada.
+4. En **Restricciones de API**, elige **Restringir clave** y marca solo **Maps SDK for Android** en la lista.
+5. Pulsa **Guardar**. Los cambios en las restricciones pueden tardar unos minutos en aplicarse. [Restricciones de claves de Google Maps](https://developers.google.com/maps/api-security-best-practices#restricting-api-keys).
+
+> **En clase.** Si todo el grupo usa la misma clave, cada ordenador tiene una huella distinta. Añade una entrada de paquete y huella por cada equipo, o que cada alumno cree su propia clave. Si el mapa sale vacío solo en un equipo, compara su huella con las registradas.
 
 ## Declara las dependencias y la clave local
 
@@ -47,7 +83,7 @@ Añade la dependencia de Maps al bloque `dependencies`. Mantén también la depe
 implementation("com.google.maps.android:maps-compose:8.4.0")
 ~~~
 
-En la raíz del proyecto Android, excluye `secrets.properties` en `.gitignore` antes de guardarlo. Añade `MAPS_API_KEY=TU_CLAVE` en ese archivo local. Sustituye el valor por tu clave en el equipo de desarrollo. Después configura el plugin en `app/build.gradle.kts`.
+En la raíz del proyecto Android, excluye `secrets.properties` en `.gitignore` antes de guardarlo. Añade `MAPS_API_KEY=TU_CLAVE` en ese archivo local. Sustituye `TU_CLAVE` por la clave que copiaste en Google Cloud. Después configura el plugin en `app/build.gradle.kts`.
 
 ~~~kotlin
 secrets {
