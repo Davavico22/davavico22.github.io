@@ -1,4 +1,4 @@
-package com.example.agendadebarrio
+package com.example.miapp
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -70,8 +70,8 @@ fun MensajesRuta() {
     if (acercaDeVisible) {
         AlertDialog(
             onDismissRequest = { acercaDeVisible = false },
-            title = { Text("Acerca de Agenda de barrio") },
-            text = { Text("Consulta rutas y actividades del barrio. Identificador de la práctica: RB-01.") },
+            title = { Text("Acerca de esta app") },
+            text = { Text("Ejemplo de diálogo, snackbar y toast. Identificador de la práctica: RB-01.") },
             confirmButton = {
                 TextButton(onClick = { acercaDeVisible = false }) { Text("Cerrar") }
             },

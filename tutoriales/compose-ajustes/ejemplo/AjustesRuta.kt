@@ -1,4 +1,4 @@
-package com.example.agendadebarrio
+package com.example.miapp
 
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement

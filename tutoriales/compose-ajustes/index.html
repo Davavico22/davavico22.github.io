@@ -51,7 +51,22 @@
             </nav>
             <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
                 <!-- contenido:inicio -->
-<p>Crea los ajustes de <strong>Agenda de barrio</strong>. Un interruptor cambia la apariencia y otro controla si se muestran los detalles de las rutas. Ambos se guardan en el dispositivo y se recuperan al volver a abrir la app. El ejemplo utiliza Material 3 y las preferencias de Android.</p>
+<p>Vas a crear una pantalla de ajustes con dos interruptores. Uno cambia la apariencia y otro decide si se muestran los detalles de una ruta de ejemplo. Ambos se guardan en el dispositivo y se recuperan al volver a abrir la app. El ejemplo utiliza Material 3 y las preferencias de Android.</p>
+<h2>Punto de partida</h2>
+<ol>
+<li>Crea en Android Studio un proyecto <strong>Empty Activity</strong> con Jetpack Compose y comprueba que se ejecuta en el emulador. <code>AjustesRuta</code> aplica su propio <code>MaterialTheme</code> para que el cambio de apariencia se vea al momento.</li>
+<li>Copia <a href="ejemplo/AjustesRuta.kt">AjustesRuta.kt</a> en la carpeta de <code>MainActivity.kt</code>. Cambia su primera línea, <code>package com.example.miapp</code>, por el paquete de tu proyecto.</li>
+<li>En <code>MainActivity.kt</code>, sustituye el bloque <code>setContent</code> por este:</li>
+</ol>
+<pre><code class="language-kotlin">setContent {
+    MiAppTheme { // Usa el nombre del tema que creó la plantilla.
+        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding -&gt;
+            AjustesRuta(modifier = Modifier.padding(innerPadding))
+        }
+    }
+}
+</code></pre>
+<p>El resto de la guía explica cada parte de <code>AjustesRuta.kt</code>.</p>
 <h2>Elige las claves y los valores predeterminados</h2>
 <table>
 <thead>
@@ -88,10 +103,8 @@
 <h2>Guarda los cambios con apply</h2>
 <p><code>edit()</code> crea un editor. <code>putBoolean()</code> prepara cada cambio y <code>apply()</code> los aplica en memoria de inmediato y los escribe en disco de forma asíncrona. <code>commit()</code> devuelve si se completó la escritura, pero realiza trabajo síncrono. El ejemplo usa <code>apply()</code> desde la interacción de pantalla.</p>
 <p>El ejemplo ofrece dos estados de apariencia. Para añadir la opción <strong>Sistema</strong> con una selección de tres valores, consulta la guía de <a href="../compose-temas/">temas claro y oscuro en Compose</a>.</p>
-<h2>Integra y prueba los ajustes</h2>
+<h2>Prueba los ajustes</h2>
 <ol>
-<li>Copia <a href="ejemplo/AjustesRuta.kt">AjustesRuta.kt</a> junto a <code>MainActivity.kt</code> y adapta su <code>package</code>.</li>
-<li>Desde <code>setContent</code>, muestra <code>AjustesRuta()</code>. El ejemplo aplica su propio <code>MaterialTheme</code> para que se vea el cambio inmediatamente. Si tu app ya tiene un tema propio, pasa el valor guardado al parámetro que controle esa apariencia.</li>
 <li>Activa el tema oscuro, desactiva los detalles y vuelve a abrir la aplicación. Comprueba los interruptores y la apariencia del ejemplo.</li>
 <li>Borra los datos de la app de prácticas desde los ajustes del dispositivo. Al abrirla, los controles deben volver a sus valores iniciales.</li>
 </ol>

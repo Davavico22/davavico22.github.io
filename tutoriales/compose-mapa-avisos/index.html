@@ -51,10 +51,25 @@
             </nav>
             <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
                 <!-- contenido:inicio -->
-<p>En <strong>Agenda de barrio</strong>, el mapa muestra dos puntos de una ruta. Puedes tocar un marcador y publicar un aviso del punto seleccionado en la bandeja de Android. La notificación es inmediata y se dispara desde un botón. El ejemplo utiliza coordenadas fijas, así que no solicita acceso a la ubicación del dispositivo.</p>
+<p>Vas a mostrar un mapa con dos puntos de una ruta de paseo. Puedes tocar un marcador y publicar un aviso del punto seleccionado en la bandeja de Android. La notificación es inmediata y se dispara desde un botón. El ejemplo utiliza coordenadas fijas, así que no solicita acceso a la ubicación del dispositivo.</p>
+<h2>Punto de partida</h2>
+<ol>
+<li>Crea en Android Studio un proyecto <strong>Empty Activity</strong> con Jetpack Compose y comprueba que se ejecuta en el emulador. Usa Gradle Kotlin DSL, que es la opción predeterminada. El archivo del ejemplo no compilará hasta que completes la configuración de las secciones siguientes.</li>
+<li>Copia <a href="ejemplo/MapaConAvisos.kt">MapaConAvisos.kt</a> en la carpeta de <code>MainActivity.kt</code>. Cambia su primera línea, <code>package com.example.miapp</code>, por el paquete de tu proyecto.</li>
+<li>En <code>MainActivity.kt</code>, sustituye el bloque <code>setContent</code> por este:</li>
+</ol>
+<pre><code class="language-kotlin">setContent {
+    MiAppTheme { // Usa el nombre del tema que creó la plantilla.
+        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding -&gt;
+            MapaConAvisos(modifier = Modifier.padding(innerPadding))
+        }
+    }
+}
+</code></pre>
+<p>El resto de la guía explica cada parte de <code>MapaConAvisos.kt</code>.</p>
 <h2>Prepara Google Maps para Android</h2>
 <ol>
-<li>Abre un proyecto <strong>Empty Activity</strong> con Compose y Gradle Kotlin DSL. Para Maps Compose 8.4.0 instala <strong>Android SDK 37</strong>, usa <code>compileSdk</code> 37 o posterior y una plantilla con Kotlin 2.4.10 o posterior. El ejemplo solicita explícitamente el permiso de avisos, así que configura <code>targetSdk</code> en 33 o posterior. Prueba en un dispositivo o en un emulador con una imagen de <strong>Google Play</strong>.</li>
+<li>Para Maps Compose 8.4.0 instala <strong>Android SDK 37</strong>, usa <code>compileSdk</code> 37 o posterior y una plantilla con Kotlin 2.4.10 o posterior. El ejemplo solicita explícitamente el permiso de avisos, así que configura <code>targetSdk</code> en 33 o posterior. Prueba en un dispositivo o en un emulador con una imagen de <strong>Google Play</strong>.</li>
 <li>En un proyecto de Google Cloud con facturación habilitada, activa <strong>Maps SDK for Android</strong> y crea una clave para el ejercicio. Consulta las condiciones de tu proyecto antes de usarlo. <a href="https://developers.google.com/maps/documentation/android-sdk/cloud-setup">Configuración del SDK de Maps</a>.</li>
 <li>En las restricciones de la clave, selecciona <strong>Aplicaciones de Android</strong> y registra el <code>applicationId</code> y la huella SHA‑1 del certificado con el que firmas la variante instalada. Para depuración, puedes ejecutar la tarea <code>signingReport</code> de Gradle y buscar el SHA‑1 de la variante <code>debug</code>.</li>
 <li>Restringe además la clave al <strong>Maps SDK for Android</strong>. Los certificados de depuración de dos ordenadores pueden ser distintos. Si la clave funciona en un equipo y en otro aparece un mapa vacío, compara sus huellas. <a href="https://developers.google.com/maps/api-security-best-practices#restricting-api-keys">Restricciones de claves de Google Maps</a>.</li>
@@ -98,10 +113,9 @@
 <li>Publica con <code>notify</code>. El ID constante hace que el siguiente aviso reemplace al anterior. Ante una denegación, la app informa en la propia pantalla y el mapa sigue disponible.</li>
 </ol>
 <p>Un canal controla cómo se presenta un grupo de notificaciones. El ID del aviso identifica una notificación concreta. <a href="https://developer.android.com/develop/ui/compose/notifications/create-notification">Crear notificaciones en Android</a> · <a href="https://developer.android.com/develop/ui/compose/notifications/notification-permission">Permiso de notificaciones</a>.</p>
-<h2>Integra el ejemplo y comprueba ambos flujos</h2>
+<h2>Comprueba ambos flujos</h2>
 <ol>
-<li>Copia <a href="ejemplo/MapaConAvisos.kt">MapaConAvisos.kt</a> junto a <code>MainActivity.kt</code> y cambia el <code>package</code>. Mantén la actividad en ese paquete o importa la clase real usada por el <code>Intent</code>.</li>
-<li>Dentro del tema en <code>setContent</code>, muestra <code>MapaConAvisos()</code>. Si el contenido vive en un <code>Scaffold</code>, pasa <code>Modifier.padding(innerPadding)</code>. Prueba la superficie de mapa en el emulador o en un dispositivo con acceso a red.</li>
+<li>Ejecuta la app en el emulador o en un dispositivo con acceso a red. <code>MapaConAvisos.kt</code> abre <code>MainActivity</code> al pulsar el aviso, así que debe estar en el mismo paquete que la actividad.</li>
 <li>Toca cada marcador y observa el nombre que muestra la pantalla. Publica el aviso y comprueba su texto en la bandeja.</li>
 <li>En Android 13 o posterior, prueba también a denegar el permiso. Debe aparecer un mensaje sin perder la selección. Cuando lo concedas en los ajustes de la app, repite el aviso.</li>
 <li>Si el mapa está vacío, revisa el metadato de la clave, el SDK habilitado y las restricciones por paquete y SHA‑1. Si falta el aviso, revisa el permiso de Android y el estado del canal.</li>

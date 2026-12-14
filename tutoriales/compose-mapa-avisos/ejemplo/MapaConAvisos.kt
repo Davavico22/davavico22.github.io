@@ -1,4 +1,4 @@
-package com.example.agendadebarrio
+package com.example.miapp
 
 import android.Manifest
 import android.app.NotificationChannel

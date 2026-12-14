@@ -51,7 +51,20 @@
             </nav>
             <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
                 <!-- contenido:inicio -->
-<p>En <strong>Agenda de barrio</strong>, la pantalla de una ruta tiene un diálogo «Acerca de», confirma con un snackbar cuando añades la ruta a favoritos y muestra un código corto mediante un toast. Abre un proyecto <strong>Empty Activity</strong> con Material 3. La práctica usa el estado de la pantalla para recordar el favorito durante una recreación de la actividad.</p>
+<p>Vas a crear la pantalla de una ruta de paseo con tres tipos de mensaje: un diálogo «Acerca de», un snackbar que confirma cuando añades la ruta a favoritos y un toast que muestra un código corto. La pantalla recuerda el favorito aunque se recree la actividad, por ejemplo al girar el dispositivo.</p>
+<h2>Punto de partida</h2>
+<ol>
+<li>Crea en Android Studio un proyecto <strong>Empty Activity</strong> con Jetpack Compose y comprueba que se ejecuta en el emulador. <code>MensajesRuta</code> ya incluye su propio <code>Scaffold</code>, así que no hace falta el de la plantilla.</li>
+<li>Copia <a href="ejemplo/MensajesRuta.kt">MensajesRuta.kt</a> en la carpeta de <code>MainActivity.kt</code>. Cambia su primera línea, <code>package com.example.miapp</code>, por el paquete de tu proyecto.</li>
+<li>En <code>MainActivity.kt</code>, sustituye el bloque <code>setContent</code> por este:</li>
+</ol>
+<pre><code class="language-kotlin">setContent {
+    MiAppTheme { // Usa el nombre del tema que creó la plantilla.
+        MensajesRuta()
+    }
+}
+</code></pre>
+<p>El resto de la guía explica cada parte de <code>MensajesRuta.kt</code>.</p>
 <h2>Elige el mensaje según la acción</h2>
 <table>
 <thead>
@@ -88,13 +101,11 @@
 }
 </code></pre>
 <p>Con <code>SnackbarDuration.Long</code> el mensaje desaparece por sí solo. Si la persona toca <strong>Deshacer</strong>, la ruta vuelve a estar disponible para guardar. El estado se usa aquí para enseñar la interacción. Para conservarlo como dato de la aplicación, necesitarías escribirlo en un almacenamiento local.</p>
-<h2>Muestra el toast desde el botón</h2>
-<p>Obtén el <code>Context</code> con <code>LocalContext.current</code>. Llama a <code>Toast.makeText(...).show()</code> cuando se pulse el botón <strong>Mostrar código</strong>. Como se ejecuta en <code>onClick</code>, recomponer la pantalla no repite el mensaje. En aplicaciones que apuntan a Android 12 o superior, Android limita los toasts de texto a dos líneas.</p>
-<h2>Monta y comprueba la pantalla</h2>
+<h2>Muestra el toast desde el diálogo</h2>
+<p>El diálogo <strong>Acerca de</strong> tiene un segundo botón, <strong>Mostrar código</strong>, que cierra el diálogo y muestra el toast. Obtén el <code>Context</code> con <code>LocalContext.current</code>. Llama a <code>Toast.makeText(...).show()</code> cuando se pulse ese botón. Como se ejecuta en <code>onClick</code>, recomponer la pantalla no repite el mensaje. En aplicaciones que apuntan a Android 12 o superior, Android limita los toasts de texto a dos líneas.</p>
+<h2>Comprueba la pantalla</h2>
 <ol>
-<li>Copia <a href="ejemplo/MensajesRuta.kt">MensajesRuta.kt</a> junto a <code>MainActivity.kt</code> y cambia el <code>package</code> por el de tu app.</li>
-<li>En <code>setContent</code>, dentro del tema de tu plantilla, llama a <code>MensajesRuta()</code>. La función ya incluye <code>Scaffold</code>.</li>
-<li>Abre <strong>Acerca de</strong> y prueba <strong>Cerrar</strong>, Atrás y el toque fuera. Luego pulsa <strong>Mostrar código</strong> y comprueba el toast.</li>
+<li>Abre <strong>Acerca de</strong> y prueba <strong>Cerrar</strong>, Atrás y el toque fuera. Vuelve a abrirlo y pulsa <strong>Mostrar código</strong> para ver el toast.</li>
 <li>Añade la ruta a favoritos y pulsa <strong>Deshacer</strong>. Vuelve a añadirla y deja desaparecer el aviso. En esa segunda prueba, el favorito debe seguir activo.</li>
 </ol>
 <table>

@@ -51,7 +51,22 @@
             </nav>
             <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
                 <!-- contenido:inicio -->
-<p>Prepara la inscripción a una ruta de <strong>Agenda de barrio</strong>. El formulario comprueba el nombre, el formato del correo electrónico y el número de plazas. Tras el primer intento, cada campo indica qué debes corregir. La comprobación de la práctica se realiza en el dispositivo.</p>
+<p>Vas a crear un formulario de inscripción a una ruta de paseo. Comprueba el nombre, el formato del correo electrónico y el número de plazas. Tras el primer intento, cada campo indica qué debes corregir. La comprobación se hace en el dispositivo: la práctica no envía datos a ningún servidor.</p>
+<h2>Punto de partida</h2>
+<ol>
+<li>Crea en Android Studio un proyecto <strong>Empty Activity</strong> con Jetpack Compose y comprueba que se ejecuta en el emulador.</li>
+<li>Copia <a href="ejemplo/FormularioInscripcion.kt">FormularioInscripcion.kt</a> en la carpeta de <code>MainActivity.kt</code>. Cambia su primera línea, <code>package com.example.miapp</code>, por el paquete de tu proyecto.</li>
+<li>En <code>MainActivity.kt</code>, sustituye el bloque <code>setContent</code> por este:</li>
+</ol>
+<pre><code class="language-kotlin">setContent {
+    MiAppTheme { // Usa el nombre del tema que creó la plantilla.
+        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding -&gt;
+            FormularioInscripcion(modifier = Modifier.padding(innerPadding))
+        }
+    }
+}
+</code></pre>
+<p>El resto de la guía explica cada parte de <code>FormularioInscripcion.kt</code>.</p>
 <h2>Define las reglas del formulario</h2>
 <table>
 <thead>
@@ -91,10 +106,8 @@ val plazasValidas = cantidad != null &amp;&amp; cantidad in 1..4
 <li>Cuando la persona modifica un campo, recalcula las reglas con el valor nuevo. El error desaparece cuando el valor es válido. Borra la confirmación anterior al editar para que la pantalla no la presente como válida para los datos nuevos.</li>
 </ol>
 <p>Configura un teclado de correo y otro numérico. <code>KeyboardOptions</code> orienta al teclado, pero la regla de validación sigue siendo necesaria, por ejemplo, al pegar texto. En la muestra, la región de estado usa <code>LiveRegionMode.Polite</code> para anunciar el resultado a lectores de pantalla sin interrumpir el anuncio en curso. <a href="https://developer.android.com/develop/ui/compose/text/user-input">Campos de texto en Compose</a> · <a href="https://developer.android.com/develop/ui/compose/accessibility/semantics">Semántica de accesibilidad</a>.</p>
-<h2>Integra el código y comprueba las reglas</h2>
+<h2>Comprueba las reglas</h2>
 <ol>
-<li>Copia <a href="ejemplo/FormularioInscripcion.kt">FormularioInscripcion.kt</a> junto a <code>MainActivity.kt</code> y adapta el <code>package</code>.</li>
-<li>Dentro del tema de tu actividad, muestra <code>FormularioInscripcion()</code>. Si usas <code>Scaffold</code>, pasa <code>Modifier.padding(innerPadding)</code> al formulario.</li>
 <li>Pulsa <strong>Comprobar inscripción</strong> con todos los campos vacíos. Deben aparecer tres mensajes de error.</li>
 <li>Prueba <code>nombre@example</code>, <code>0</code>, <code>5</code> y <code>dos</code>. Corrige un campo cada vez y observa qué mensaje desaparece. Usa <code>lucia@example.com</code> y <code>2</code> para obtener la confirmación local.</li>
 <li>Gira el dispositivo mientras rellenas el formulario y verifica que los textos se conservan.</li>

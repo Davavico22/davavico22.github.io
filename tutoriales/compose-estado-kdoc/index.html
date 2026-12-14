@@ -51,7 +51,22 @@
             </nav>
             <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
                 <!-- contenido:inicio -->
-<p>En <strong>Agenda de barrio</strong>, la lista de rutas muestra cuántas has marcado como favoritas. Un <code>ViewModel</code> concentra los datos y las acciones. La interfaz observa los cambios con <code>StateFlow</code> y el código explica el contrato de las piezas públicas mediante KDoc.</p>
+<p>Vas a crear una lista de rutas de paseo que muestra cuántas has marcado como favoritas. Un <code>ViewModel</code> concentra los datos y las acciones. La interfaz observa los cambios con <code>StateFlow</code> y el código explica el contrato de las piezas públicas mediante KDoc.</p>
+<h2>Punto de partida</h2>
+<ol>
+<li>Crea en Android Studio un proyecto <strong>Empty Activity</strong> con Jetpack Compose y comprueba que se ejecuta en el emulador. El archivo del ejemplo no compilará hasta que añadas las dependencias de la sección siguiente.</li>
+<li>Copia <a href="ejemplo/RutasObservable.kt">RutasObservable.kt</a> en la carpeta de <code>MainActivity.kt</code>. Cambia su primera línea, <code>package com.example.miapp</code>, por el paquete de tu proyecto.</li>
+<li>En <code>MainActivity.kt</code>, sustituye el bloque <code>setContent</code> por este:</li>
+</ol>
+<pre><code class="language-kotlin">setContent {
+    MiAppTheme { // Usa el nombre del tema que creó la plantilla.
+        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding -&gt;
+            RutasObservable(modifier = Modifier.padding(innerPadding))
+        }
+    }
+}
+</code></pre>
+<p>El resto de la guía explica cada parte de <code>RutasObservable.kt</code>.</p>
 <h2>Añade el soporte de Lifecycle para Compose</h2>
 <p>Conserva la versión de Lifecycle de tu catálogo si es compatible con tu proyecto y añade los dos artefactos con esa misma versión. Este ejemplo usa la versión que muestra la documentación para la integración con Compose. Si la plantilla ya declara alguno, reutiliza su alias. <a href="https://developer.android.com/develop/ui/compose/state">Estado en Compose</a> · <a href="https://developer.android.com/jetpack/androidx/releases/lifecycle">Versiones de Lifecycle</a>.</p>
 <pre><code class="language-kotlin">implementation(&quot;androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1&quot;)
@@ -103,10 +118,9 @@ ListaRutas(estado, modelo::alternarFavorita, modifier)
 </tr>
 </tbody></table>
 <p>El ejemplo documenta por qué se ignora una ruta desconocida. Ese detalle ayuda más a quien llama a la función que repetir que <code>ruta</code> es un <code>String</code>. KDoc se puede leer en la documentación rápida del IDE. Dokka puede convertirlo en documentación navegable si el proyecto necesita publicarla. <a href="https://kotlinlang.org/docs/kotlin-doc.html">Referencia de KDoc</a>.</p>
-<h2>Integra, observa y comprueba</h2>
+<h2>Observa y comprueba</h2>
 <ol>
-<li>Copia <a href="ejemplo/RutasObservable.kt">RutasObservable.kt</a> junto a <code>MainActivity.kt</code> y adapta el <code>package</code>.</li>
-<li>Llama a <code>RutasObservable()</code> en el tema de tu actividad. La vista previa incluida llama a <code>ListaRutas</code> con un estado de muestra.</li>
+<li>La vista previa incluida llama a <code>ListaRutas</code> con un estado de muestra.</li>
 <li>Añade ambas rutas y quita una. La cifra de favoritas y el texto de cada botón deben actualizarse juntos.</li>
 <li>Gira el dispositivo. La selección se mantiene. Abre la documentación rápida de <code>alternarFavorita</code> para revisar su contrato.</li>
 </ol>

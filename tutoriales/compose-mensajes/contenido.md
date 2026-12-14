@@ -1,6 +1,22 @@
 # Acerca de, snackbar y toast en Jetpack Compose
 
-En **Agenda de barrio**, la pantalla de una ruta tiene un diálogo «Acerca de», confirma con un snackbar cuando añades la ruta a favoritos y muestra un código corto mediante un toast. Abre un proyecto **Empty Activity** con Material 3. La práctica usa el estado de la pantalla para recordar el favorito durante una recreación de la actividad.
+Vas a crear la pantalla de una ruta de paseo con tres tipos de mensaje: un diálogo «Acerca de», un snackbar que confirma cuando añades la ruta a favoritos y un toast que muestra un código corto. La pantalla recuerda el favorito aunque se recree la actividad, por ejemplo al girar el dispositivo.
+
+## Punto de partida
+
+1. Crea en Android Studio un proyecto **Empty Activity** con Jetpack Compose y comprueba que se ejecuta en el emulador. `MensajesRuta` ya incluye su propio `Scaffold`, así que no hace falta el de la plantilla.
+2. Copia [MensajesRuta.kt](ejemplo/MensajesRuta.kt) en la carpeta de `MainActivity.kt`. Cambia su primera línea, `package com.example.miapp`, por el paquete de tu proyecto.
+3. En `MainActivity.kt`, sustituye el bloque `setContent` por este:
+
+~~~kotlin
+setContent {
+    MiAppTheme { // Usa el nombre del tema que creó la plantilla.
+        MensajesRuta()
+    }
+}
+~~~
+
+El resto de la guía explica cada parte de `MensajesRuta.kt`.
 
 ## Elige el mensaje según la acción
 
@@ -30,16 +46,14 @@ if (resultado == SnackbarResult.ActionPerformed) {
 
 Con `SnackbarDuration.Long` el mensaje desaparece por sí solo. Si la persona toca **Deshacer**, la ruta vuelve a estar disponible para guardar. El estado se usa aquí para enseñar la interacción. Para conservarlo como dato de la aplicación, necesitarías escribirlo en un almacenamiento local.
 
-## Muestra el toast desde el botón
+## Muestra el toast desde el diálogo
 
-Obtén el `Context` con `LocalContext.current`. Llama a `Toast.makeText(...).show()` cuando se pulse el botón **Mostrar código**. Como se ejecuta en `onClick`, recomponer la pantalla no repite el mensaje. En aplicaciones que apuntan a Android 12 o superior, Android limita los toasts de texto a dos líneas.
+El diálogo **Acerca de** tiene un segundo botón, **Mostrar código**, que cierra el diálogo y muestra el toast. Obtén el `Context` con `LocalContext.current`. Llama a `Toast.makeText(...).show()` cuando se pulse ese botón. Como se ejecuta en `onClick`, recomponer la pantalla no repite el mensaje. En aplicaciones que apuntan a Android 12 o superior, Android limita los toasts de texto a dos líneas.
 
-## Monta y comprueba la pantalla
+## Comprueba la pantalla
 
-1. Copia [MensajesRuta.kt](ejemplo/MensajesRuta.kt) junto a `MainActivity.kt` y cambia el `package` por el de tu app.
-2. En `setContent`, dentro del tema de tu plantilla, llama a `MensajesRuta()`. La función ya incluye `Scaffold`.
-3. Abre **Acerca de** y prueba **Cerrar**, Atrás y el toque fuera. Luego pulsa **Mostrar código** y comprueba el toast.
-4. Añade la ruta a favoritos y pulsa **Deshacer**. Vuelve a añadirla y deja desaparecer el aviso. En esa segunda prueba, el favorito debe seguir activo.
+1. Abre **Acerca de** y prueba **Cerrar**, Atrás y el toque fuera. Vuelve a abrirlo y pulsa **Mostrar código** para ver el toast.
+2. Añade la ruta a favoritos y pulsa **Deshacer**. Vuelve a añadirla y deja desaparecer el aviso. En esa segunda prueba, el favorito debe seguir activo.
 
 | Archivo | Cambio |
 | --- | --- |

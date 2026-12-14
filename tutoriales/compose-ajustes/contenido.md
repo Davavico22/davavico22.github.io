@@ -1,6 +1,24 @@
 # Ajustes con SharedPreferences en Jetpack Compose
 
-Crea los ajustes de **Agenda de barrio**. Un interruptor cambia la apariencia y otro controla si se muestran los detalles de las rutas. Ambos se guardan en el dispositivo y se recuperan al volver a abrir la app. El ejemplo utiliza Material 3 y las preferencias de Android.
+Vas a crear una pantalla de ajustes con dos interruptores. Uno cambia la apariencia y otro decide si se muestran los detalles de una ruta de ejemplo. Ambos se guardan en el dispositivo y se recuperan al volver a abrir la app. El ejemplo utiliza Material 3 y las preferencias de Android.
+
+## Punto de partida
+
+1. Crea en Android Studio un proyecto **Empty Activity** con Jetpack Compose y comprueba que se ejecuta en el emulador. `AjustesRuta` aplica su propio `MaterialTheme` para que el cambio de apariencia se vea al momento.
+2. Copia [AjustesRuta.kt](ejemplo/AjustesRuta.kt) en la carpeta de `MainActivity.kt`. Cambia su primera línea, `package com.example.miapp`, por el paquete de tu proyecto.
+3. En `MainActivity.kt`, sustituye el bloque `setContent` por este:
+
+~~~kotlin
+setContent {
+    MiAppTheme { // Usa el nombre del tema que creó la plantilla.
+        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+            AjustesRuta(modifier = Modifier.padding(innerPadding))
+        }
+    }
+}
+~~~
+
+El resto de la guía explica cada parte de `AjustesRuta.kt`.
 
 ## Elige las claves y los valores predeterminados
 
@@ -33,12 +51,10 @@ La fila usa `Modifier.toggleable` con `Role.Switch` para activar el ajuste al to
 
 El ejemplo ofrece dos estados de apariencia. Para añadir la opción **Sistema** con una selección de tres valores, consulta la guía de [temas claro y oscuro en Compose](../compose-temas/).
 
-## Integra y prueba los ajustes
+## Prueba los ajustes
 
-1. Copia [AjustesRuta.kt](ejemplo/AjustesRuta.kt) junto a `MainActivity.kt` y adapta su `package`.
-2. Desde `setContent`, muestra `AjustesRuta()`. El ejemplo aplica su propio `MaterialTheme` para que se vea el cambio inmediatamente. Si tu app ya tiene un tema propio, pasa el valor guardado al parámetro que controle esa apariencia.
-3. Activa el tema oscuro, desactiva los detalles y vuelve a abrir la aplicación. Comprueba los interruptores y la apariencia del ejemplo.
-4. Borra los datos de la app de prácticas desde los ajustes del dispositivo. Al abrirla, los controles deben volver a sus valores iniciales.
+1. Activa el tema oscuro, desactiva los detalles y vuelve a abrir la aplicación. Comprueba los interruptores y la apariencia del ejemplo.
+2. Borra los datos de la app de prácticas desde los ajustes del dispositivo. Al abrirla, los controles deben volver a sus valores iniciales.
 
 | Archivo | Cambio |
 | --- | --- |

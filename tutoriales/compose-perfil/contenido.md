@@ -1,6 +1,24 @@
 # Perfil de usuario con foto en Jetpack Compose
 
-Crea un perfil local para **Agenda de barrio**. La pantalla permite elegir una fotografía, editar el nombre visible e indicar una actividad favorita. Al guardar se conservan los datos para el siguiente arranque de la app. Prepara un proyecto **Empty Activity** con Material 3 y un dispositivo con Android 10 o superior para este ejemplo.
+Vas a crear una pantalla de perfil que se guarda en el dispositivo. Permite elegir una fotografía, editar el nombre visible e indicar una actividad favorita. Al guardar, los datos se conservan para el siguiente arranque de la app.
+
+## Punto de partida
+
+1. Crea en Android Studio un proyecto **Empty Activity** con Jetpack Compose y comprueba que se ejecuta en el emulador. Este ejemplo necesita Android 10 o superior: en `app/build.gradle.kts`, pon `minSdk = 29`, porque la plantilla usa un valor menor y `loadThumbnail` no existe antes de esa versión.
+2. Copia [PerfilLocal.kt](ejemplo/PerfilLocal.kt) en la carpeta de `MainActivity.kt`. Cambia su primera línea, `package com.example.miapp`, por el paquete de tu proyecto.
+3. En `MainActivity.kt`, sustituye el bloque `setContent` por este:
+
+~~~kotlin
+setContent {
+    MiAppTheme { // Usa el nombre del tema que creó la plantilla.
+        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+            PerfilLocal(modifier = Modifier.padding(innerPadding))
+        }
+    }
+}
+~~~
+
+El resto de la guía explica cada parte de `PerfilLocal.kt`.
 
 ## Decide qué datos necesita la aplicación
 
@@ -10,11 +28,11 @@ Crea un perfil local para **Agenda de barrio**. La pantalla permite elegir una f
 | Actividad favorita | Personaliza los intereses de la persona. | Opcional. |
 | Foto de perfil | Ayuda a identificar visualmente el perfil. | Opcional. |
 
-El ejemplo guarda un único perfil en el dispositivo. Si tu aplicación ya tiene cuentas de Firebase Authentication, identifica cada perfil por el UID de esa cuenta al diseñar un almacenamiento multiusuario. Puedes empezar por la [guía de Firebase Authentication](../compose-firebase-auth/).
+El ejemplo guarda un único perfil en el dispositivo. Si tu app tiene cuentas de usuario, por ejemplo con Firebase Authentication, identifica cada perfil por el identificador de su cuenta.
 
 ## Abre el selector de fotos
 
-`rememberLauncherForActivityResult` registra un receptor para el resultado de `PickVisualMedia`. Lanza `ImageOnly` desde el botón **Elegir foto**. Android devuelve un URI para la imagen seleccionada. Si el usuario cancela, devuelve `null` y la selección anterior se mantiene.
+`rememberLauncherForActivityResult` registra un receptor para el resultado de `PickVisualMedia`. Lanza `ImageOnly` desde el botón **Elegir foto**. Android devuelve un URI, una dirección que identifica la imagen elegida sin copiarla a tu app. Si el usuario cancela, devuelve `null` y la selección anterior se mantiene.
 
 ~~~kotlin
 seleccionarFoto.launch(
@@ -38,12 +56,11 @@ Si la foto ya no está disponible o se revoca el acceso, aparece «Sin foto». A
 
 Guardar el URI conserva la referencia mientras la imagen siga disponible y la app mantenga su permiso. El fichero de preferencias contiene el URI, no la imagen. Consulta también [ajustes con SharedPreferences](../compose-ajustes/).
 
-## Integra el ejemplo y comprueba el perfil
+## Comprueba el perfil
 
-1. Copia [PerfilLocal.kt](ejemplo/PerfilLocal.kt) junto a `MainActivity.kt` y cambia el `package`.
-2. Dentro del tema de tu plantilla, llama a `PerfilLocal()`. En **Split** o **Design** puedes previsualizar los campos con datos ficticios.
-3. Cancela el selector y comprueba que la selección se mantiene. Después elige una foto, introduce un nombre, guarda y vuelve a abrir la app. Deben recuperarse tanto la foto como los textos.
-4. Quita la imagen, guarda y vuelve a abrir. Después intenta guardar con el nombre vacío para comprobar el mensaje del campo.
+1. En **Split** o **Design** puedes previsualizar los campos con datos ficticios.
+2. Cancela el selector y comprueba que la selección se mantiene. Después elige una foto, introduce un nombre, guarda y vuelve a abrir la app. Deben recuperarse tanto la foto como los textos.
+3. Quita la imagen, guarda y vuelve a abrir. Después intenta guardar con el nombre vacío para comprobar el mensaje del campo.
 
 | Archivo | Cambio |
 | --- | --- |

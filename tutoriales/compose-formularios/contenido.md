@@ -1,6 +1,24 @@
 # Formularios con validación en Jetpack Compose
 
-Prepara la inscripción a una ruta de **Agenda de barrio**. El formulario comprueba el nombre, el formato del correo electrónico y el número de plazas. Tras el primer intento, cada campo indica qué debes corregir. La comprobación de la práctica se realiza en el dispositivo.
+Vas a crear un formulario de inscripción a una ruta de paseo. Comprueba el nombre, el formato del correo electrónico y el número de plazas. Tras el primer intento, cada campo indica qué debes corregir. La comprobación se hace en el dispositivo: la práctica no envía datos a ningún servidor.
+
+## Punto de partida
+
+1. Crea en Android Studio un proyecto **Empty Activity** con Jetpack Compose y comprueba que se ejecuta en el emulador.
+2. Copia [FormularioInscripcion.kt](ejemplo/FormularioInscripcion.kt) en la carpeta de `MainActivity.kt`. Cambia su primera línea, `package com.example.miapp`, por el paquete de tu proyecto.
+3. En `MainActivity.kt`, sustituye el bloque `setContent` por este:
+
+~~~kotlin
+setContent {
+    MiAppTheme { // Usa el nombre del tema que creó la plantilla.
+        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+            FormularioInscripcion(modifier = Modifier.padding(innerPadding))
+        }
+    }
+}
+~~~
+
+El resto de la guía explica cada parte de `FormularioInscripcion.kt`.
 
 ## Define las reglas del formulario
 
@@ -31,13 +49,11 @@ val plazasValidas = cantidad != null && cantidad in 1..4
 
 Configura un teclado de correo y otro numérico. `KeyboardOptions` orienta al teclado, pero la regla de validación sigue siendo necesaria, por ejemplo, al pegar texto. En la muestra, la región de estado usa `LiveRegionMode.Polite` para anunciar el resultado a lectores de pantalla sin interrumpir el anuncio en curso. [Campos de texto en Compose](https://developer.android.com/develop/ui/compose/text/user-input) · [Semántica de accesibilidad](https://developer.android.com/develop/ui/compose/accessibility/semantics).
 
-## Integra el código y comprueba las reglas
+## Comprueba las reglas
 
-1. Copia [FormularioInscripcion.kt](ejemplo/FormularioInscripcion.kt) junto a `MainActivity.kt` y adapta el `package`.
-2. Dentro del tema de tu actividad, muestra `FormularioInscripcion()`. Si usas `Scaffold`, pasa `Modifier.padding(innerPadding)` al formulario.
-3. Pulsa **Comprobar inscripción** con todos los campos vacíos. Deben aparecer tres mensajes de error.
-4. Prueba `nombre@example`, `0`, `5` y `dos`. Corrige un campo cada vez y observa qué mensaje desaparece. Usa `lucia@example.com` y `2` para obtener la confirmación local.
-5. Gira el dispositivo mientras rellenas el formulario y verifica que los textos se conservan.
+1. Pulsa **Comprobar inscripción** con todos los campos vacíos. Deben aparecer tres mensajes de error.
+2. Prueba `nombre@example`, `0`, `5` y `dos`. Corrige un campo cada vez y observa qué mensaje desaparece. Usa `lucia@example.com` y `2` para obtener la confirmación local.
+3. Gira el dispositivo mientras rellenas el formulario y verifica que los textos se conservan.
 
 | Archivo | Cambio |
 | --- | --- |

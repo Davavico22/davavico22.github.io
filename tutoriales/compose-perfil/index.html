@@ -51,7 +51,22 @@
             </nav>
             <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
                 <!-- contenido:inicio -->
-<p>Crea un perfil local para <strong>Agenda de barrio</strong>. La pantalla permite elegir una fotografía, editar el nombre visible e indicar una actividad favorita. Al guardar se conservan los datos para el siguiente arranque de la app. Prepara un proyecto <strong>Empty Activity</strong> con Material 3 y un dispositivo con Android 10 o superior para este ejemplo.</p>
+<p>Vas a crear una pantalla de perfil que se guarda en el dispositivo. Permite elegir una fotografía, editar el nombre visible e indicar una actividad favorita. Al guardar, los datos se conservan para el siguiente arranque de la app.</p>
+<h2>Punto de partida</h2>
+<ol>
+<li>Crea en Android Studio un proyecto <strong>Empty Activity</strong> con Jetpack Compose y comprueba que se ejecuta en el emulador. Este ejemplo necesita Android 10 o superior: en <code>app/build.gradle.kts</code>, pon <code>minSdk = 29</code>, porque la plantilla usa un valor menor y <code>loadThumbnail</code> no existe antes de esa versión.</li>
+<li>Copia <a href="ejemplo/PerfilLocal.kt">PerfilLocal.kt</a> en la carpeta de <code>MainActivity.kt</code>. Cambia su primera línea, <code>package com.example.miapp</code>, por el paquete de tu proyecto.</li>
+<li>En <code>MainActivity.kt</code>, sustituye el bloque <code>setContent</code> por este:</li>
+</ol>
+<pre><code class="language-kotlin">setContent {
+    MiAppTheme { // Usa el nombre del tema que creó la plantilla.
+        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding -&gt;
+            PerfilLocal(modifier = Modifier.padding(innerPadding))
+        }
+    }
+}
+</code></pre>
+<p>El resto de la guía explica cada parte de <code>PerfilLocal.kt</code>.</p>
 <h2>Decide qué datos necesita la aplicación</h2>
 <table>
 <thead>
@@ -77,9 +92,9 @@
 <td>Opcional.</td>
 </tr>
 </tbody></table>
-<p>El ejemplo guarda un único perfil en el dispositivo. Si tu aplicación ya tiene cuentas de Firebase Authentication, identifica cada perfil por el UID de esa cuenta al diseñar un almacenamiento multiusuario. Puedes empezar por la <a href="../compose-firebase-auth/">guía de Firebase Authentication</a>.</p>
+<p>El ejemplo guarda un único perfil en el dispositivo. Si tu app tiene cuentas de usuario, por ejemplo con Firebase Authentication, identifica cada perfil por el identificador de su cuenta.</p>
 <h2>Abre el selector de fotos</h2>
-<p><code>rememberLauncherForActivityResult</code> registra un receptor para el resultado de <code>PickVisualMedia</code>. Lanza <code>ImageOnly</code> desde el botón <strong>Elegir foto</strong>. Android devuelve un URI para la imagen seleccionada. Si el usuario cancela, devuelve <code>null</code> y la selección anterior se mantiene.</p>
+<p><code>rememberLauncherForActivityResult</code> registra un receptor para el resultado de <code>PickVisualMedia</code>. Lanza <code>ImageOnly</code> desde el botón <strong>Elegir foto</strong>. Android devuelve un URI, una dirección que identifica la imagen elegida sin copiarla a tu app. Si el usuario cancela, devuelve <code>null</code> y la selección anterior se mantiene.</p>
 <pre><code class="language-kotlin">seleccionarFoto.launch(
     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
 )
@@ -95,10 +110,9 @@
 <li>Guarda los textos y el URI en <code>SharedPreferences</code>. Cuando se sustituye o elimina una foto, el ejemplo libera el permiso anterior. Si otra parte de tu app también utiliza ese URI, coordina la liberación con ella.</li>
 </ol>
 <p>Guardar el URI conserva la referencia mientras la imagen siga disponible y la app mantenga su permiso. El fichero de preferencias contiene el URI, no la imagen. Consulta también <a href="../compose-ajustes/">ajustes con SharedPreferences</a>.</p>
-<h2>Integra el ejemplo y comprueba el perfil</h2>
+<h2>Comprueba el perfil</h2>
 <ol>
-<li>Copia <a href="ejemplo/PerfilLocal.kt">PerfilLocal.kt</a> junto a <code>MainActivity.kt</code> y cambia el <code>package</code>.</li>
-<li>Dentro del tema de tu plantilla, llama a <code>PerfilLocal()</code>. En <strong>Split</strong> o <strong>Design</strong> puedes previsualizar los campos con datos ficticios.</li>
+<li>En <strong>Split</strong> o <strong>Design</strong> puedes previsualizar los campos con datos ficticios.</li>
 <li>Cancela el selector y comprueba que la selección se mantiene. Después elige una foto, introduce un nombre, guarda y vuelve a abrir la app. Deben recuperarse tanto la foto como los textos.</li>
 <li>Quita la imagen, guarda y vuelve a abrir. Después intenta guardar con el nombre vacío para comprobar el mensaje del campo.</li>
 </ol>

@@ -1,6 +1,24 @@
 # Estado observable y KDoc en Jetpack Compose
 
-En **Agenda de barrio**, la lista de rutas muestra cuántas has marcado como favoritas. Un `ViewModel` concentra los datos y las acciones. La interfaz observa los cambios con `StateFlow` y el código explica el contrato de las piezas públicas mediante KDoc.
+Vas a crear una lista de rutas de paseo que muestra cuántas has marcado como favoritas. Un `ViewModel` concentra los datos y las acciones. La interfaz observa los cambios con `StateFlow` y el código explica el contrato de las piezas públicas mediante KDoc.
+
+## Punto de partida
+
+1. Crea en Android Studio un proyecto **Empty Activity** con Jetpack Compose y comprueba que se ejecuta en el emulador. El archivo del ejemplo no compilará hasta que añadas las dependencias de la sección siguiente.
+2. Copia [RutasObservable.kt](ejemplo/RutasObservable.kt) en la carpeta de `MainActivity.kt`. Cambia su primera línea, `package com.example.miapp`, por el paquete de tu proyecto.
+3. En `MainActivity.kt`, sustituye el bloque `setContent` por este:
+
+~~~kotlin
+setContent {
+    MiAppTheme { // Usa el nombre del tema que creó la plantilla.
+        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+            RutasObservable(modifier = Modifier.padding(innerPadding))
+        }
+    }
+}
+~~~
+
+El resto de la guía explica cada parte de `RutasObservable.kt`.
 
 ## Añade el soporte de Lifecycle para Compose
 
@@ -47,12 +65,11 @@ Escribe un bloque `/** ... */` justo encima de la declaración. La primera frase
 
 El ejemplo documenta por qué se ignora una ruta desconocida. Ese detalle ayuda más a quien llama a la función que repetir que `ruta` es un `String`. KDoc se puede leer en la documentación rápida del IDE. Dokka puede convertirlo en documentación navegable si el proyecto necesita publicarla. [Referencia de KDoc](https://kotlinlang.org/docs/kotlin-doc.html).
 
-## Integra, observa y comprueba
+## Observa y comprueba
 
-1. Copia [RutasObservable.kt](ejemplo/RutasObservable.kt) junto a `MainActivity.kt` y adapta el `package`.
-2. Llama a `RutasObservable()` en el tema de tu actividad. La vista previa incluida llama a `ListaRutas` con un estado de muestra.
-3. Añade ambas rutas y quita una. La cifra de favoritas y el texto de cada botón deben actualizarse juntos.
-4. Gira el dispositivo. La selección se mantiene. Abre la documentación rápida de `alternarFavorita` para revisar su contrato.
+1. La vista previa incluida llama a `ListaRutas` con un estado de muestra.
+2. Añade ambas rutas y quita una. La cifra de favoritas y el texto de cada botón deben actualizarse juntos.
+3. Gira el dispositivo. La selección se mantiene. Abre la documentación rápida de `alternarFavorita` para revisar su contrato.
 
 | Archivo | Cambio |
 | --- | --- |
