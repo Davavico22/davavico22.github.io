@@ -46,6 +46,7 @@ El script inserta el HTML de cada guía dentro de su `index.html` para que los b
 | `tutoriales/compose-firebase-auth/` | Guía de Firebase Authentication en Compose con navegación preparada y acceso por correo y contraseña |
 | `tutoriales/compose-perfil/`, `compose-mensajes/` y `compose-formularios/` | Prácticas de perfil con foto, mensajes y validación de formularios en Compose |
 | `tutoriales/compose-ajustes/`, `compose-estado-kdoc/` y `compose-mapa-avisos/` | Prácticas de preferencias locales, estado observable con KDoc y mapas con notificaciones |
+| `tutoriales/compose-mapa-osm/` | La práctica de mapas con OpenStreetMap (MapLibre Compose y OpenFreeMap), sin cuenta ni pago |
 | `tutoriales/flutter-componentes/` | Página y Markdown de Flutter |
 | `tutoriales/flutter-splash-screen/` | Guía de arranque en Android e iOS con configuración, imágenes y código Dart de ejemplo |
 | `tutoriales/flutter-idiomas/` y `tutoriales/flutter-temas/` | Guías de localización y apariencia en Flutter con código Dart y archivos de ejemplo |

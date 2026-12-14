@@ -2,6 +2,8 @@
 
 Vas a mostrar un mapa con dos puntos de una ruta de paseo. Puedes tocar un marcador y publicar un aviso del punto seleccionado en la bandeja de Android. La notificación es inmediata y se dispara desde un botón. El ejemplo utiliza coordenadas fijas, así que no solicita acceso a la ubicación del dispositivo.
 
+> **Antes de empezar.** Google Maps exige un proyecto de Google Cloud con un método de pago vinculado. Si no puedes o no quieres usarlo, por ejemplo con alumnado menor de edad, sigue la [versión con OpenStreetMap](../compose-mapa-osm/): hace lo mismo sin cuenta, clave ni pago.
+
 ## Punto de partida
 
 1. Crea en Android Studio un proyecto **Empty Activity** con Jetpack Compose y comprueba que se ejecuta en el emulador. Usa Gradle Kotlin DSL, que es la opción predeterminada. El archivo del ejemplo no compilará hasta que completes la configuración de las secciones siguientes.

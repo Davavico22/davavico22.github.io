@@ -56,6 +56,7 @@ El Markdown de componentes de Flutter conserva la numeración original. Su pági
 - Las guías de idiomas y temas de Flutter incluyen ejemplos basados en el contador inicial con `material_ui`. La de idiomas incluye también un formulario de acceso con ARB. El formulario y el contador de temas guardan la preferencia con `shared_preferences`.
 - La guía de Firebase Authentication para Compose ofrece `NavigationWrapper.kt` y `PantallasAuth.kt` con explicaciones desplegables. La práctica inicializa `FirebaseAuth` en `MainActivity.kt` y conecta el inicio de sesión, el registro y la observación de la sesión en `CursoFirebaseApp.kt`. Cada lector configura su propia aplicación Firebase.
 - Las prácticas de perfil local con foto, mensajes, formularios, ajustes, estado observable con KDoc y mapas con notificaciones son independientes: no nombran ninguna app de otra guía. Cada una empieza con «Punto de partida», que parte de un proyecto Empty Activity, da el archivo del ejemplo y el `setContent` de `MainActivity.kt`. El mapa requiere una clave propia de Maps SDK for Android.
+- La práctica de mapas tiene dos versiones: Google Maps (cada lector crea su proyecto de Google Cloud con facturación) y OpenStreetMap con MapLibre Compose 0.21.0 y OpenFreeMap, sin cuenta ni pago, pensada para alumnado menor. MapLibre Compose es anterior a la 1.0: revisa su API al actualizarla. Ninguna de las dos se ha compilado aquí.
 
 ## Añadir una guía
 
