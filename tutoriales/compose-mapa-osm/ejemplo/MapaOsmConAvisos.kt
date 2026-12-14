@@ -57,10 +57,10 @@ private const val ESTILO_MAPA = "https://tiles.openfreemap.org/styles/liberty"
 
 private data class PuntoRuta(val id: String, val nombre: String, val posicion: Position)
 
-// Coordenadas de demostración en una misma zona para ver ambos puntos al abrir el mapa.
+// Dos puntos de Aguadulce (Almería), cerca uno del otro para verlos ambos al abrir el mapa.
 private val puntos = listOf(
-    PuntoRuta("encuentro", "Punto de encuentro", Position(longitude = -3.7872, latitude = 37.7804)),
-    PuntoRuta("descanso", "Parada de descanso", Position(longitude = -3.7854, latitude = 37.7818)),
+    PuntoRuta("encuentro", "Paseo marítimo de Aguadulce", Position(longitude = -2.5660, latitude = 36.8150)),
+    PuntoRuta("descanso", "Puerto deportivo de Aguadulce", Position(longitude = -2.5608, latitude = 36.8166)),
 )
 
 // Los puntos se pasan al mapa en formato GeoJSON. Cada uno guarda su ID en las propiedades.

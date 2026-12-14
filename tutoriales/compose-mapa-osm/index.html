@@ -51,7 +51,7 @@
             </nav>
             <article id="contenido" tabindex="-1" class="markdown-body" data-source="contenido.md" data-prerendered="true">
                 <!-- contenido:inicio -->
-<p>Vas a mostrar un mapa de OpenStreetMap con dos puntos de una ruta de paseo. Puedes tocar un punto y publicar un aviso con su nombre en la bandeja de Android. La notificación es inmediata y se dispara desde un botón. El mapa usa <a href="https://maplibre.org/maplibre-compose/">MapLibre Compose</a> y los mapas gratuitos de <a href="https://openfreemap.org/">OpenFreeMap</a>, así que no hace falta crear ninguna cuenta, clave de API ni método de pago. El ejemplo utiliza coordenadas fijas y no pide acceso a la ubicación del dispositivo.</p>
+<p>Vas a mostrar un mapa de OpenStreetMap centrado en Aguadulce (Almería) con dos puntos de una ruta de paseo. Puedes tocar un punto y publicar un aviso con su nombre en la bandeja de Android. La notificación es inmediata y se dispara desde un botón. El mapa usa <a href="https://maplibre.org/maplibre-compose/">MapLibre Compose</a> y los mapas gratuitos de <a href="https://openfreemap.org/">OpenFreeMap</a>, así que no hace falta crear ninguna cuenta, clave de API ni método de pago. El ejemplo utiliza coordenadas fijas y no pide acceso a la ubicación del dispositivo.</p>
 <h2>Punto de partida</h2>
 <ol>
 <li>Crea en Android Studio un proyecto <strong>Empty Activity</strong> con Jetpack Compose y comprueba que se ejecuta en el emulador. El archivo del ejemplo no compilará hasta que completes la configuración de las secciones siguientes.</li>
@@ -111,9 +111,9 @@
 <h2>Añade la dependencia</h2>
 <p>En el bloque <code>dependencies</code> de <code>app/build.gradle.kts</code>, añade la biblioteca y el motor de dibujo para Android. Mantén también la dependencia de AndroidX Core de la plantilla para <code>NotificationCompat</code>, por ejemplo <code>implementation(libs.androidx.core.ktx)</code> si el catálogo declara ese alias.</p>
 <pre><code class="language-kotlin">implementation(&quot;org.maplibre.compose:maplibre-compose:0.21.0&quot;)
-runtimeOnly(&quot;org.maplibre.compose:maplibre-compose-runtime-vulkan-android:0.21.0&quot;)
+runtimeOnly(&quot;org.maplibre.compose:maplibre-compose-runtime-opengl-android:0.21.0&quot;)
 </code></pre>
-<p>La primera línea aporta las funciones de Compose, como <code>MaplibreMap</code>. La segunda incluye el motor nativo que dibuja el mapa con Vulkan, el que recomienda la documentación. Si el mapa se queda en blanco en un equipo antiguo o en un emulador sin Vulkan, cambia <code>vulkan</code> por <code>opengl</code> en esa línea y vuelve a sincronizar. Usa siempre la misma versión en las dos líneas. <a href="https://maplibre.org/maplibre-compose/getting-started/">Configuración de MapLibre Compose</a> · <a href="https://maplibre.org/maplibre-compose/platform-setup/">Plataformas compatibles</a>.</p>
+<p>La primera línea aporta las funciones de Compose, como <code>MaplibreMap</code>. La segunda incluye el motor nativo que dibuja el mapa con OpenGL ES, que funciona en casi todos los móviles y emuladores. La documentación también ofrece un motor con Vulkan (<code>maplibre-compose-runtime-vulkan-android</code>), pero en equipos o emuladores sin un driver de Vulkan adecuado el mapa se queda en negro. Incluye solo uno de los dos motores y usa siempre la misma versión en las dos líneas. <a href="https://maplibre.org/maplibre-compose/getting-started/">Configuración de MapLibre Compose</a> · <a href="https://maplibre.org/maplibre-compose/platform-setup/">Plataformas compatibles</a>.</p>
 <p>MapLibre Compose todavía no ha publicado la versión 1.0, así que sus funciones pueden cambiar entre versiones. Si actualizas la biblioteca, revisa sus notas de versión antes de clase.</p>
 <h2>Configura el manifiesto y el icono</h2>
 <p>Dentro de <code>&lt;manifest&gt;</code> y fuera de <code>&lt;application&gt;</code>, declara el permiso de red, que necesita el mapa para descargar sus datos, y el de notificaciones.</p>
@@ -171,7 +171,7 @@ MaplibreMap(
 <li>Ejecuta la app en el emulador o en un dispositivo con acceso a red. <code>MapaOsmConAvisos.kt</code> abre <code>MainActivity</code> al pulsar el aviso, así que debe estar en el mismo paquete que la actividad.</li>
 <li>Toca cada círculo y observa el nombre que muestra la pantalla. Publica el aviso y comprueba su texto en la bandeja.</li>
 <li>En Android 13 o posterior, prueba también a denegar el permiso. Debe aparecer un mensaje sin perder la selección. Cuando lo concedas en los ajustes de la app, repite el aviso.</li>
-<li>Si el mapa está en blanco, revisa el permiso <code>INTERNET</code>, la conexión del emulador y que la imagen sea de 64 bits. Si sigue en blanco, prueba el motor <code>opengl</code>. Si falta el aviso, revisa el permiso de Android y el estado del canal.</li>
+<li>Si el mapa está en blanco o en negro, comprueba que usas el motor <code>opengl</code>, que el permiso <code>INTERNET</code> está fuera de <code>&lt;application&gt;</code>, que el emulador tiene conexión y que su imagen es de 64 bits. Después de cambiar el motor, desinstala la app y vuelve a ejecutarla. Si falta el aviso, revisa el permiso de Android y el estado del canal.</li>
 </ol>
 <table>
 <thead>

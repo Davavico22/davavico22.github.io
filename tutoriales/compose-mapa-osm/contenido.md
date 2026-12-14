@@ -1,6 +1,6 @@
 # OpenStreetMap con puntos y notificaciones en Android
 
-Vas a mostrar un mapa de OpenStreetMap con dos puntos de una ruta de paseo. Puedes tocar un punto y publicar un aviso con su nombre en la bandeja de Android. La notificación es inmediata y se dispara desde un botón. El mapa usa [MapLibre Compose](https://maplibre.org/maplibre-compose/) y los mapas gratuitos de [OpenFreeMap](https://openfreemap.org/), así que no hace falta crear ninguna cuenta, clave de API ni método de pago. El ejemplo utiliza coordenadas fijas y no pide acceso a la ubicación del dispositivo.
+Vas a mostrar un mapa de OpenStreetMap centrado en Aguadulce (Almería) con dos puntos de una ruta de paseo. Puedes tocar un punto y publicar un aviso con su nombre en la bandeja de Android. La notificación es inmediata y se dispara desde un botón. El mapa usa [MapLibre Compose](https://maplibre.org/maplibre-compose/) y los mapas gratuitos de [OpenFreeMap](https://openfreemap.org/), así que no hace falta crear ninguna cuenta, clave de API ni método de pago. El ejemplo utiliza coordenadas fijas y no pide acceso a la ubicación del dispositivo.
 
 ## Punto de partida
 
@@ -53,10 +53,10 @@ En el bloque `dependencies` de `app/build.gradle.kts`, añade la biblioteca y el
 
 ~~~kotlin
 implementation("org.maplibre.compose:maplibre-compose:0.21.0")
-runtimeOnly("org.maplibre.compose:maplibre-compose-runtime-vulkan-android:0.21.0")
+runtimeOnly("org.maplibre.compose:maplibre-compose-runtime-opengl-android:0.21.0")
 ~~~
 
-La primera línea aporta las funciones de Compose, como `MaplibreMap`. La segunda incluye el motor nativo que dibuja el mapa con Vulkan, el que recomienda la documentación. Si el mapa se queda en blanco en un equipo antiguo o en un emulador sin Vulkan, cambia `vulkan` por `opengl` en esa línea y vuelve a sincronizar. Usa siempre la misma versión en las dos líneas. [Configuración de MapLibre Compose](https://maplibre.org/maplibre-compose/getting-started/) · [Plataformas compatibles](https://maplibre.org/maplibre-compose/platform-setup/).
+La primera línea aporta las funciones de Compose, como `MaplibreMap`. La segunda incluye el motor nativo que dibuja el mapa con OpenGL ES, que funciona en casi todos los móviles y emuladores. La documentación también ofrece un motor con Vulkan (`maplibre-compose-runtime-vulkan-android`), pero en equipos o emuladores sin un driver de Vulkan adecuado el mapa se queda en negro. Incluye solo uno de los dos motores y usa siempre la misma versión en las dos líneas. [Configuración de MapLibre Compose](https://maplibre.org/maplibre-compose/getting-started/) · [Plataformas compatibles](https://maplibre.org/maplibre-compose/platform-setup/).
 
 MapLibre Compose todavía no ha publicado la versión 1.0, así que sus funciones pueden cambiar entre versiones. Si actualizas la biblioteca, revisa sus notas de versión antes de clase.
 
@@ -131,7 +131,7 @@ Un canal controla cómo se presenta un grupo de notificaciones. El ID del aviso 
 1. Ejecuta la app en el emulador o en un dispositivo con acceso a red. `MapaOsmConAvisos.kt` abre `MainActivity` al pulsar el aviso, así que debe estar en el mismo paquete que la actividad.
 2. Toca cada círculo y observa el nombre que muestra la pantalla. Publica el aviso y comprueba su texto en la bandeja.
 3. En Android 13 o posterior, prueba también a denegar el permiso. Debe aparecer un mensaje sin perder la selección. Cuando lo concedas en los ajustes de la app, repite el aviso.
-4. Si el mapa está en blanco, revisa el permiso `INTERNET`, la conexión del emulador y que la imagen sea de 64 bits. Si sigue en blanco, prueba el motor `opengl`. Si falta el aviso, revisa el permiso de Android y el estado del canal.
+4. Si el mapa está en blanco o en negro, comprueba que usas el motor `opengl`, que el permiso `INTERNET` está fuera de `<application>`, que el emulador tiene conexión y que su imagen es de 64 bits. Después de cambiar el motor, desinstala la app y vuelve a ejecutarla. Si falta el aviso, revisa el permiso de Android y el estado del canal.
 
 | Archivo | Cambio |
 | --- | --- |
